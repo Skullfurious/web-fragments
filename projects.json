@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-12-21T20:21:00.636Z",
+  "repo": "Skullfurious/web-fragments",
+  "count": 4,
+  "projects": [
+    {
+      "slug": "wow-forever-leatherworking",
+      "title": "WoW Forever: Leatherworking (180–300)",
+      "description": "Interactive US RP-PVP Alliance leveling & gold-making infographic with live ROI, vendor floors, market-share bars, and checklist.",
+      "tags": [
+        "WoW Forever",
+        "Infographic",
+        "Leatherworking"
+      ],
+      "href": "./wow-forever-leatherworking/",
+      "preview": null,
+      "featured": true,
+      "updatedAt": "2026-12-21T20:20:53.613Z"
+    },
+    {
+      "slug": "maple-trade-chat",
+      "title": "Maple Trade Chat",
+      "description": "Builds MapleStory trade chat messages with pixel-width bubble previews, presets, alternating tags, and bump timer alerts.",
+      "tags": [
+        "MapleStory",
+        "Utility",
+        "Vanilla JS"
+      ],
+      "href": "./maple-trade-chat/",
+      "preview": null,
+      "featured": true,
+      "updatedAt": "2026-12-21T20:19:37.627Z"
+    },
+    {
+      "slug": "wow-forever-blacksmithing",
+      "title": "WoW Forever: Blacksmithing (1–300)",
+      "description": "Interactive US RP-PVP Alliance leveling & gold-making infographic with live ROI, vendor floors, pattern fallbacks, and checklist.",
+      "tags": [
+        "WoW Forever",
+        "Infographic",
+        "Blacksmithing"
+      ],
+      "href": "./wow-forever-blacksmithing/",
+      "preview": null,
+      "featured": false,
+      "updatedAt": "2026-12-21T20:20:53.754Z"
+    },
+    {
+      "slug": "wow-forever-engineering",
+      "title": "WoW Forever: Engineering (1–300)",
+      "description": "Interactive US RP-PVP Alliance leveling & gold-making infographic with live ROI, market-share bars, vendor floors, and checklist.",
+      "tags": [
+        "WoW Forever",
+        "Infographic",
+        "Engineering"
+      ],
+      "href": "./wow-forever-engineering/",
+      "preview": null,
+      "featured": false,
+      "updatedAt": "2026-12-21T20:20:53.685Z"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "title": "Maple Trade Chat",
+  "description": "Builds MapleStory trade chat messages with pixel-width bubble previews, presets, alternating tags, and bump timer alerts.",
+  "tags": ["MapleStory", "Utility", "Vanilla JS"],
+  "featured": true
+}
