@@ -220,9 +220,9 @@
   let sellMode = "ah";
   let hideCompleted = false;
 
-  // Theme handling (3 themes: mocha, latte, slate)
+  // Theme handling (3 themes: slate [default], mocha, latte)
   function applyTheme(t) {
-    const valid = ["mocha", "latte", "slate"].includes(t) ? t : "mocha";
+    const valid = ["slate", "mocha", "latte"].includes(t) ? t : "slate";
     document.documentElement.setAttribute("data-theme", valid);
     localStorage.setItem("wowForever.theme", valid);
     document.querySelectorAll(".theme-btn").forEach((b) => {
@@ -232,7 +232,7 @@
   document.querySelectorAll(".theme-btn").forEach((b) => {
     b.addEventListener("click", () => applyTheme(b.dataset.theme));
   });
-  applyTheme(localStorage.getItem("wowForever.theme") || "mocha");
+  applyTheme(localStorage.getItem("wowForever.theme") || "slate");
 
   function getSkill(prof) {
     const v = parseInt(localStorage.getItem(`wowForever.skill.${prof}`) || "1", 10);
@@ -434,21 +434,57 @@
         titleRow.append(pp);
       }
 
+      // Compact Action Badge + Dynamic Vendor-vs-AH Tooltip
+      const breakevenAh = vendVal > 0 ? Math.ceil(vendVal / 0.95) : 0;
+      let actLabel = "AH";
+      let actClass = "act-ah";
+      let tipText = "";
+
+      if (s.reuseNext) {
+        actLabel = "Keep → Next";
+        actClass = "act-keep";
+        tipText = `Don't sell these — save all ${qtyForCalc} to craft the next bracket.`;
+      } else if (ahVal === 0 && vendVal === 0) {
+        actLabel = "Self-Enchant";
+        actClass = "act-self";
+        tipText = "Applied directly to your own gear for skill-ups (no tradeable item).";
+      } else if (useVendor || mktPct > 300 || (vendVal > 0 && ahVal * 0.95 <= vendVal)) {
+        actLabel = "Vendor";
+        actClass = "act-vend";
+        tipText = mktPct > 300
+          ? `Too slow for AH (${qtyForCalc} crafts = ${mktPct}% of 1d volume, ${fmtRate(spd)}). Vendor immediately for ${fmtGold(vendVal)} each instead of paying deposit fees.`
+          : `Vendor pays ${fmtGold(vendVal)} vs AH net ${fmtGold(ahVal * 0.95)}. Only AH if price rises above ${fmtGold(breakevenAh)}.`;
+      } else if (mktPct > 80 || (vendVal > 0 && ahVal * 0.95 - vendVal < 1500)) {
+        actLabel = "AH or Vendor";
+        actClass = "act-either";
+        tipText = `Close call: AH nets ${fmtGold(ahVal * 0.95)} vs Vendor ${fmtGold(vendVal)}. Vendor if AH drops below ${fmtGold(breakevenAh)} or if you don't want to drip-list (${mktPct}% of 1d vol).`;
+      } else {
+        actLabel = "AH";
+        actClass = "act-ah";
+        tipText = vendVal > 0
+          ? `Sell on AH (${fmtGold(ahVal)} clears fast at ${fmtRate(spd)}). Switch to Vendor only if AH drops under ${fmtGold(breakevenAh)}.`
+          : `Always AH — vendor pays 0c. High demand (${fmtRate(spd)}, ${mktPct}% of 1d vol). Match lowest buyout.`;
+      }
+      if (s.note) tipText += ` Note: ${s.note}`;
+
+      const badge = document.createElement("span");
+      badge.className = `action-badge ${actClass}`;
+      badge.tabIndex = 0;
+      badge.addEventListener("click", (e) => e.stopPropagation());
+      badge.append(document.createTextNode(actLabel));
+      const qMark = document.createElement("span");
+      qMark.className = "tip-q";
+      qMark.textContent = "?";
+      const tipBox = document.createElement("span");
+      tipBox.className = "tooltip-box";
+      tipBox.textContent = tipText;
+      badge.append(qMark, tipBox);
+      titleRow.append(badge);
+
       const meta = document.createElement("div");
       meta.className = "step-meta";
-      const sellTxt = s.reuseNext ? s.sell : useVendor ? `Vendor (${fmtGold(vendVal)}/ea)` : s.sell;
-      meta.append(document.createTextNode(`${s.source} • `));
-      const strong = document.createElement("strong");
-      strong.textContent = sellTxt;
-      meta.append(strong);
-
+      meta.textContent = s.source;
       info.append(titleRow, meta);
-      if (s.note) {
-        const noteEl = document.createElement("div");
-        noteEl.className = "step-meta";
-        noteEl.textContent = s.note;
-        info.append(noteEl);
-      }
 
       left.append(chk, info);
 
@@ -465,10 +501,10 @@
       const pricesEl = document.createElement("div");
       pricesEl.className = "prices";
       pricesEl.textContent = s.reuseNext
-        ? `Cost ${fmtGold(unitCost)} • Reused`
+        ? `Cost ${fmtGold(unitCost)}`
         : ahVal > 0
-        ? `Cost ${fmtGold(unitCost)} • AH ${fmtGold(ahVal)} • Vend ${fmtGold(vendVal)}`
-        : `Cost ${fmtGold(unitCost)} • Self-enchant`;
+        ? `AH ${fmtGold(ahVal)} · Vend ${fmtGold(vendVal)}`
+        : `Cost ${fmtGold(unitCost)}`;
 
       right.append(netEl, pricesEl);
       top.append(left, right);
@@ -477,22 +513,16 @@
       if (spd > 0) {
         const barWrap = document.createElement("div");
         barWrap.className = "bar-wrap";
-        const barLabels = document.createElement("div");
-        barLabels.className = "bar-labels";
-        const l1 = document.createElement("span");
-        l1.textContent = `Share of 1-day market (${fmtRate(spd)})`;
-        const l2 = document.createElement("span");
-        l2.className = "mono";
-        l2.textContent = `${mktPct}%`;
-        barLabels.append(l1, l2);
-
         const track = document.createElement("div");
         track.className = "bar-track";
         const fill = document.createElement("div");
         fill.className = `bar-fill ${fillClass}`;
         fill.style.width = `${Math.min(100, mktPct)}%`;
         track.append(fill);
-        barWrap.append(barLabels, track);
+        const stat = document.createElement("span");
+        stat.className = "bar-stat";
+        stat.textContent = `${fmtRate(spd)} · ${mktPct}% of 1d`;
+        barWrap.append(track, stat);
         el.append(barWrap);
       }
 
