@@ -39,22 +39,22 @@
       label: "Engineering",
       subtitle: "Virtually free 1–300: stackable ammo, dynamite, and engineering parts clear in <20% of a single day's AH volume.",
       steps: [
-        { from: 1,   to: 30,  name: "Rough Dynamite",             qty: 29, source: "Known",           sell: "AH (2×/craft)",      pat: 0,     vend: 60,   fCost: 39,   fAh: 176,  fSpd: 2345, countAvg: 2 },
-        { from: 30,  to: 50,  name: "Handful of Copper Bolts",    qty: 21, source: "Trainer (1s)",    sell: "AH (or keep)",       pat: 100,   vend: 12,   fCost: 149,  fAh: 212,  fSpd: 608 },
-        { from: 50,  to: 65,  name: "Copper Tube",                qty: 15, source: "Trainer (1.5s)",  sell: "AH",                 pat: 150,   vend: 50,   fCost: 398,  fAh: 223,  fSpd: 369 },
-        { from: 65,  to: 75,  name: "Copper Modulator",           qty: 10, source: "Trainer (2s)",    sell: "AH",                 pat: 200,   vend: 50,   fCost: 501,  fAh: 637,  fSpd: 352 },
-        { from: 75,  to: 105, name: "Crafted Heavy Shot",         qty: 30, source: "Trainer (2.5s)",  sell: "AH (200×/craft)",    pat: 250,   vend: 0,    fCost: 298,  fAh: 600,  fSpd: 30345, countAvg: 200 },
+        { from: 1,   to: 30,  name: "Rough Dynamite",             qty: 29, source: "Known",           sell: "AH (2×/craft)",      pat: 0,     vend: 60,   fCost: 39,   fAh: 176,  fSpd: 2345, countAvg: 2, keepAh: true },
+        { from: 30,  to: 50,  name: "Handful of Copper Bolts",    qty: 21, source: "Trainer (1s)",    sell: "AH (or keep)",       pat: 100,   vend: 12,   fCost: 149,  fAh: 212,  fSpd: 608, keepAh: true },
+        { from: 50,  to: 65,  name: "Copper Tube",                qty: 15, source: "Trainer (1.5s)",  sell: "AH",                 pat: 150,   vend: 50,   fCost: 398,  fAh: 223,  fSpd: 369, keepAh: true },
+        { from: 65,  to: 75,  name: "Copper Modulator",           qty: 10, source: "Trainer (2s)",    sell: "AH",                 pat: 200,   vend: 50,   fCost: 501,  fAh: 637,  fSpd: 352, keepAh: true },
+        { from: 75,  to: 105, name: "Crafted Heavy Shot",         qty: 30, source: "Trainer (2.5s)",  sell: "AH (200×/craft)",    pat: 250,   vend: 0,    fCost: 298,  fAh: 600,  fSpd: 30345, countAvg: 200, keepAh: true },
         { from: 105, to: 125, name: "Flying Tiger Goggles",       qty: 20, source: "Trainer (4s)",    sell: "Vendor or AH",       pat: 400,   vend: 312,  fCost: 848,  fAh: 844,  fSpd: 13.3 },
-        { from: 125, to: 150, name: "Crafted Solid Shot",         qty: 25, source: "Trainer (5s)",    sell: "AH (200×/craft)",    pat: 500,   vend: 0,    fCost: 599,  fAh: 1600, fSpd: 28290, countAvg: 200 },
-        { from: 150, to: 160, name: "Aquadynamic Fish Attractor", qty: 10, source: "Trainer (5s)",    sell: "AH (3×/craft)",      pat: 500,   vend: 186,  fCost: 703,  fAh: 1296, fSpd: 1131, countAvg: 3 },
-        { from: 160, to: 175, name: "Iron Strut",                 qty: 15, source: "Trainer (6s)",    sell: "AH",                 pat: 600,   vend: 400,  fCost: 874,  fAh: 1234, fSpd: 1173 },
-        { from: 175, to: 200, name: "Iron Grenade",               qty: 26, source: "Trainer (9s)",    sell: "AH (1–5×/craft)",    pat: 900,   vend: 375,  fCost: 1004, fAh: 2418, fSpd: 984, countAvg: 3 },
-        { from: 200, to: 220, name: "Unstable Trigger",           qty: 20, source: "Trainer (12s)",   sell: "AH",                 pat: 1200,  vend: 1000, fCost: 2308, fAh: 3360, fSpd: 431 },
+        { from: 125, to: 150, name: "Crafted Solid Shot",         qty: 25, source: "Trainer (5s)",    sell: "AH (200×/craft)",    pat: 500,   vend: 0,    fCost: 599,  fAh: 1600, fSpd: 28290, countAvg: 200, keepAh: true },
+        { from: 150, to: 160, name: "Aquadynamic Fish Attractor", qty: 10, source: "Trainer (5s)",    sell: "AH (3×/craft)",      pat: 500,   vend: 186,  fCost: 703,  fAh: 1296, fSpd: 1131, countAvg: 3, keepAh: true },
+        { from: 160, to: 175, name: "Iron Strut",                 qty: 15, source: "Trainer (6s)",    sell: "AH",                 pat: 600,   vend: 400,  fCost: 874,  fAh: 1234, fSpd: 1173, keepAh: true },
+        { from: 175, to: 200, name: "Iron Grenade",               qty: 26, source: "Trainer (9s)",    sell: "AH (1–5×/craft)",    pat: 900,   vend: 375,  fCost: 1004, fAh: 2418, fSpd: 984, countAvg: 3, keepAh: true },
+        { from: 200, to: 220, name: "Unstable Trigger",           qty: 20, source: "Trainer (12s)",   sell: "AH",                 pat: 1200,  vend: 1000, fCost: 2308, fAh: 3360, fSpd: 431, keepAh: true },
         { from: 220, to: 240, name: "Catseye Ultra Goggles",      qty: 20, source: "AH (~16s)",       sell: "Drip-list / Vendor", pat: 1600,  vend: 4398, fCost: 7308, fAh: 9371, fSpd: 13.1 },
-        { from: 240, to: 250, name: "Hi-Explosive Bomb",          qty: 10, source: "Trainer (25s)",   sell: "AH (4×/craft)",      pat: 2500,  vend: 3000, fCost: 8856, fAh: 9336, fSpd: 458, countAvg: 4 },
-        { from: 250, to: 260, name: "Dense Blasting Powder",      qty: 14, source: "Trainer (30s)",   sell: "AH",                 pat: 3000,  vend: 250,  fCost: 1168, fAh: 1557, fSpd: 869 },
-        { from: 260, to: 285, name: "Thorium Widget",             qty: 26, source: "AH (~3g 50s)",    sell: "AH",                 pat: 35000, vend: 2500, fCost: 7095, fAh: 6766, fSpd: 382 },
-        { from: 285, to: 300, name: "Thorium Shells",             qty: 15, source: "AH (~7g 99s)",    sell: "AH (200×/craft)",    pat: 79900, vend: 2000, fCost: 5548, fAh: 7600, fSpd: 83751, countAvg: 200 },
+        { from: 240, to: 250, name: "Hi-Explosive Bomb",          qty: 10, source: "Trainer (25s)",   sell: "AH (4×/craft)",      pat: 2500,  vend: 3000, fCost: 8856, fAh: 9336, fSpd: 458, countAvg: 4, keepAh: true },
+        { from: 250, to: 260, name: "Dense Blasting Powder",      qty: 14, source: "Trainer (30s)",   sell: "AH",                 pat: 3000,  vend: 250,  fCost: 1168, fAh: 1557, fSpd: 869, keepAh: true },
+        { from: 260, to: 285, name: "Thorium Widget",             qty: 26, source: "AH (~3g 50s)",    sell: "AH",                 pat: 35000, vend: 2500, fCost: 7095, fAh: 6766, fSpd: 382, keepAh: true },
+        { from: 285, to: 300, name: "Thorium Shells",             qty: 15, source: "AH (~7g 99s)",    sell: "AH (200×/craft)",    pat: 79900, vend: 2000, fCost: 5548, fAh: 7600, fSpd: 83751, countAvg: 200, keepAh: true },
       ],
       goldMakers: [
         { name: "Swiftfeather Arrow", skill: 300, fProf: 42700, fSpd: 42866, fSt: 72 },
@@ -72,25 +72,25 @@
       label: "Blacksmithing",
       subtitle: "Save 300g+ over straight-vendoring: profit from 1–275 on Stones, Rods & Shield Spikes, then vendor 275–300 Radiant gear.",
       steps: [
-        { from: 1,   to: 25,  name: "Rough Sharpening Stone",  qty: 26, source: "Known",           sell: "AH",           pat: 0,     vend: 3,     fCost: 12,    fAh: 23,    fSpd: 370 },
-        { from: 25,  to: 40,  name: "Rough Grinding Stone",    qty: 15, source: "Trainer (1s)",    sell: "AH (or keep)", pat: 100,   vend: 10,    fCost: 24,    fAh: 13,    fSpd: 796 },
-        { from: 40,  to: 50,  name: "Coarse Sharpening Stone", qty: 10, source: "Trainer (2s)",    sell: "AH",           pat: 200,   vend: 10,    fCost: 165,   fAh: 291,   fSpd: 188 },
-        { from: 50,  to: 75,  name: "Coarse Grinding Stone",   qty: 25, source: "Trainer (2s)",    sell: "AH",           pat: 200,   vend: 10,    fCost: 330,   fAh: 553,   fSpd: 617 },
-        { from: 75,  to: 80,  name: "Silver Rod",              qty: 5,  source: "Trainer (1s)",    sell: "AH",           pat: 100,   vend: 125,   fCost: 1022,  fAh: 1660,  fSpd: 83 },
+        { from: 1,   to: 25,  name: "Rough Sharpening Stone",  qty: 26, source: "Known",           sell: "AH",           pat: 0,     vend: 3,     fCost: 12,    fAh: 23,    fSpd: 370, keepAh: true },
+        { from: 25,  to: 40,  name: "Rough Grinding Stone",    qty: 15, source: "Trainer (1s)",    sell: "AH (or keep)", pat: 100,   vend: 10,    fCost: 24,    fAh: 13,    fSpd: 796, keepAh: true },
+        { from: 40,  to: 50,  name: "Coarse Sharpening Stone", qty: 10, source: "Trainer (2s)",    sell: "AH",           pat: 200,   vend: 10,    fCost: 165,   fAh: 291,   fSpd: 188, keepAh: true },
+        { from: 50,  to: 75,  name: "Coarse Grinding Stone",   qty: 25, source: "Trainer (2s)",    sell: "AH",           pat: 200,   vend: 10,    fCost: 330,   fAh: 553,   fSpd: 617, keepAh: true },
+        { from: 75,  to: 80,  name: "Silver Rod",              qty: 5,  source: "Trainer (1s)",    sell: "AH",           pat: 100,   vend: 125,   fCost: 1022,  fAh: 1660,  fSpd: 83, keepAh: true },
         { from: 80,  to: 85,  name: "Rough Bronze Leggings",   qty: 5,  source: "Trainer (3s)",    sell: "Vendor or AH", pat: 300,   vend: 400,   fCost: 1476,  fAh: 741,   fSpd: 105 },
         { from: 85,  to: 100, name: "Rough Bronze Shoulders",  qty: 15, source: "Trainer (4s)",    sell: "AH",           pat: 400,   vend: 532,   fCost: 1953,  fAh: 1978,  fSpd: 30.3 },
-        { from: 100, to: 110, name: "Heavy Sharpening Stone",  qty: 16, source: "Trainer (10s)",   sell: "AH",           pat: 1000,  vend: 40,    fCost: 353,   fAh: 387,   fSpd: 471 },
+        { from: 100, to: 110, name: "Heavy Sharpening Stone",  qty: 16, source: "Trainer (10s)",   sell: "AH",           pat: 1000,  vend: 40,    fCost: 353,   fAh: 387,   fSpd: 471, keepAh: true },
         { from: 110, to: 125, name: "Rough Bronze Shoulders",  qty: 21, source: "Learned",         sell: "AH",           pat: 0,     vend: 532,   fCost: 1953,  fAh: 1978,  fSpd: 30.3 },
-        { from: 125, to: 140, name: "Golden Rod",              qty: 15, source: "Trainer (10s)",   sell: "AH",           pat: 1000,  vend: 500,   fCost: 2217,  fAh: 5267,  fSpd: 94.4 },
-        { from: 140, to: 165, name: "Iron Shield Spike",       qty: 27, source: "AH Plans (~99s)", sell: "AH",           pat: 9900,  vend: 250,   fCost: 3942,  fAh: 5930,  fSpd: 40.2 },
+        { from: 125, to: 140, name: "Golden Rod",              qty: 15, source: "Trainer (10s)",   sell: "AH",           pat: 1000,  vend: 500,   fCost: 2217,  fAh: 5267,  fSpd: 94.4, keepAh: true },
+        { from: 140, to: 165, name: "Iron Shield Spike",       qty: 27, source: "AH Plans (~99s)", sell: "AH",           pat: 9900,  vend: 250,   fCost: 3942,  fAh: 5930,  fSpd: 40.2, keepAh: true },
         { from: 165, to: 175, name: "Green Iron Bracers",      qty: 11, source: "Trainer (10s)",   sell: "AH or Vendor", pat: 1000,  vend: 1106,  fCost: 2722,  fAh: 1856,  fSpd: 92.7 },
-        { from: 175, to: 185, name: "Solid Sharpening Stone",  qty: 30, source: "Trainer (25s)",   sell: "AH",           pat: 2500,  vend: 40,    fCost: 213,   fAh: 425,   fSpd: 2041 },
-        { from: 185, to: 195, name: "Truesilver Rod",          qty: 11, source: "Trainer (25s)",   sell: "AH",           pat: 2500,  vend: 1000,  fCost: 3439,  fAh: 7505,  fSpd: 60.2 },
-        { from: 195, to: 215, name: "Mithril Shield Spike",    qty: 20, source: "AH Plans*",       sell: "AH",           pat: 20000, vend: 250,   fCost: 13735, fAh: 24200, fSpd: 44.8 },
+        { from: 175, to: 185, name: "Solid Sharpening Stone",  qty: 30, source: "Trainer (25s)",   sell: "AH",           pat: 2500,  vend: 40,    fCost: 213,   fAh: 425,   fSpd: 2041, keepAh: true },
+        { from: 185, to: 195, name: "Truesilver Rod",          qty: 11, source: "Trainer (25s)",   sell: "AH",           pat: 2500,  vend: 1000,  fCost: 3439,  fAh: 7505,  fSpd: 60.2, keepAh: true },
+        { from: 195, to: 215, name: "Mithril Shield Spike",    qty: 20, source: "AH Plans*",       sell: "AH",           pat: 20000, vend: 250,   fCost: 13735, fAh: 24200, fSpd: 44.8, keepAh: true },
         { from: 215, to: 225, name: "Dazzling Mithril Rapier", qty: 10, source: "AH Plans (~1g)",  sell: "AH or Vendor", pat: 9995,  vend: 14600, fCost: 25970, fAh: 28800, fSpd: 28.4 },
-        { from: 225, to: 235, name: "Dense Sharpening Stone",  qty: 17, source: "Trainer (1g)",    sell: "AH",           pat: 10000, vend: 75,    fCost: 584,   fAh: 918,   fSpd: 4652 },
+        { from: 225, to: 235, name: "Dense Sharpening Stone",  qty: 17, source: "Trainer (1g)",    sell: "AH",           pat: 10000, vend: 75,    fCost: 584,   fAh: 918,   fSpd: 4652, keepAh: true },
         { from: 235, to: 250, name: "Dazzling Mithril Rapier", qty: 18, source: "Learned",         sell: "AH or Vendor", pat: 0,     vend: 14600, fCost: 25970, fAh: 28800, fSpd: 28.4 },
-        { from: 250, to: 275, name: "Thorium Shield Spike",    qty: 25, source: "AH Plans*",       sell: "AH",           pat: 50000, vend: 500,   fCost: 55644, fAh: 71500, fSpd: 68.9 },
+        { from: 250, to: 275, name: "Thorium Shield Spike",    qty: 25, source: "AH Plans*",       sell: "AH",           pat: 50000, vend: 500,   fCost: 55644, fAh: 71500, fSpd: 68.9, keepAh: true },
         { from: 275, to: 288, name: "Radiant Boots",           qty: 14, source: "AH Plans (~95s)", sell: "Just Vendor",  alwaysVend: true, pat: 9500, vend: 16400, fCost: 65700, fAh: 25400, fSpd: 2.2 },
         { from: 288, to: 300, name: "Radiant Leggings",        qty: 12, source: "AH Plans (~1g)",  sell: "Just Vendor",  alwaysVend: true, pat: 10000, vend: 25000, fCost: 78800, fAh: 45300, fSpd: 0.7 },
       ],
@@ -111,15 +111,15 @@
       label: "Alchemy",
       subtitle: "Cheapest profession in WoW Forever (~10g net AH / ~23g straight vendor) with massive daily consumable turnover.",
       steps: [
-        { from: 1,   to: 11,  name: "Elixir of Minor Force",                 qty: 10, source: "Known",          sell: "AH — Instant Clear", pat: 0,     vend: 10,  fCost: 24,   fAh: 139,  fSpd: 886 },
+        { from: 1,   to: 11,  name: "Elixir of Minor Force",                 qty: 10, source: "Known",          sell: "AH — Instant Clear", pat: 0,     vend: 10,  fCost: 24,   fAh: 139,  fSpd: 886, keepAh: true },
         { from: 11,  to: 72,  name: "Elixir of Minor Defense",               qty: 66, source: "Known",          sell: "Vendor or AH",       pat: 0,     vend: 10,  fCost: 74,   fAh: 10,   fSpd: 721 },
         { from: 72,  to: 102, name: "Lesser Discolored Healing Potion",      qty: 35, source: "Trainer (1s)",   sell: "AH or Vendor",       pat: 100,   vend: 25,  fCost: 168,  fAh: 171,  fSpd: 11.7 },
-        { from: 102, to: 110, name: "Elixir of Wisdom",                      qty: 8,  source: "Trainer (5s)",   sell: "AH",                 pat: 500,   vend: 25,  fCost: 256,  fAh: 115,  fSpd: 533 },
-        { from: 110, to: 155, name: "Discolored Healing Potion",             qty: 52, source: "Trainer (5s)",   sell: "AH — Profitable",    pat: 500,   vend: 50,  fCost: 194,  fAh: 482,  fSpd: 98.5 },
-        { from: 155, to: 198, name: "Greater Discolored Healing Potion",     qty: 54, source: "Trainer (15s)",  sell: "AH — Profitable",    pat: 1500,  vend: 125, fCost: 343,  fAh: 1090, fSpd: 172 },
+        { from: 102, to: 110, name: "Elixir of Wisdom",                      qty: 8,  source: "Trainer (5s)",   sell: "AH",                 pat: 500,   vend: 25,  fCost: 256,  fAh: 115,  fSpd: 533, keepAh: true },
+        { from: 110, to: 155, name: "Discolored Healing Potion",             qty: 52, source: "Trainer (5s)",   sell: "AH — Profitable",    pat: 500,   vend: 50,  fCost: 194,  fAh: 482,  fSpd: 98.5, keepAh: true },
+        { from: 155, to: 198, name: "Greater Discolored Healing Potion",     qty: 54, source: "Trainer (15s)",  sell: "AH — Profitable",    pat: 1500,  vend: 125, fCost: 343,  fAh: 1090, fSpd: 172, keepAh: true },
         { from: 198, to: 240, name: "Draught of Detect Lesser Invisibility", qty: 55, source: "AH (~8s)",       sell: "Vendor or AH",       pat: 799,   vend: 125, fCost: 1172, fAh: 881,  fSpd: 28.2 },
-        { from: 240, to: 265, name: "Elixir of Greater Agility",             qty: 26, source: "Trainer (1g 20s)", sell: "AH — Instant Clear", pat: 12000, vend: 250, fCost: 2591, fAh: 2779, fSpd: 808 },
-        { from: 265, to: 300, name: "Elixir of Greater Defense",             qty: 42, source: "AH (~2g 80s)",   sell: "AH — Instant Clear", pat: 28000, vend: 250, fCost: 2200, fAh: 1751, fSpd: 769 },
+        { from: 240, to: 265, name: "Elixir of Greater Agility",             qty: 26, source: "Trainer (1g 20s)", sell: "AH — Instant Clear", pat: 12000, vend: 250, fCost: 2591, fAh: 2779, fSpd: 808, keepAh: true },
+        { from: 265, to: 300, name: "Elixir of Greater Defense",             qty: 42, source: "AH (~2g 80s)",   sell: "AH — Instant Clear", pat: 28000, vend: 250, fCost: 2200, fAh: 1751, fSpd: 769, keepAh: true },
       ],
       goldMakers: [
         { name: "Transmute: Arcanite", skill: 275, extra: "Cooldown", fProf: 122900, fSpd: 293, fSt: 63 },
@@ -140,15 +140,15 @@
         { from: 1,   to: 35,  name: "Linen Bag",                qty: 34, source: "Known",           sell: "AH or Vendor",       pat: 0,     vend: 100,  fCost: 192,   fAh: 244,   fSpd: 55.2 },
         { from: 35,  to: 55,  name: "Brown Linen Vest",         qty: 20, source: "Trainer (50c)",   sell: "Vendor or AH",       pat: 50,    vend: 50,   fCost: 64,    fAh: 209,   fSpd: 10.9 },
         { from: 55,  to: 66,  name: "Reinforced Linen Cape",    qty: 12, source: "Trainer (2s)",    sell: "AH or Vendor",       pat: 200,   vend: 150,  fCost: 138,   fAh: 280,   fSpd: 32.0 },
-        { from: 66,  to: 100, name: "Red Linen Bag",            qty: 52, source: "AH (~1s)",        sell: "AH — Fast Clear",    pat: 98,    vend: 200,  fCost: 366,   fAh: 533,   fSpd: 175 },
-        { from: 100, to: 120, name: "Bolt of Silk Cloth",       qty: 26, source: "Trainer (5s)",    sell: "AH — Instant Clear", pat: 500,   vend: 150,  fCost: 856,   fAh: 1139,  fSpd: 1707 },
+        { from: 66,  to: 100, name: "Red Linen Bag",            qty: 52, source: "AH (~1s)",        sell: "AH — Fast Clear",    pat: 98,    vend: 200,  fCost: 366,   fAh: 533,   fSpd: 175, keepAh: true },
+        { from: 100, to: 120, name: "Bolt of Silk Cloth",       qty: 26, source: "Trainer (5s)",    sell: "AH — Instant Clear", pat: 500,   vend: 150,  fCost: 856,   fAh: 1139,  fSpd: 1707, keepAh: true },
         { from: 120, to: 135, name: "Azure Silk Hood",          qty: 15, source: "Trainer (6s)",    sell: "AH — Fast Clear",    pat: 600,   vend: 1050, fCost: 1912,  fAh: 2151,  fSpd: 142 },
         { from: 135, to: 185, name: "Azure Silk Cloak",         qty: 62, source: "Vendor (15s)",    sell: "Vendor (high floor)",pat: 1500,  vend: 1650, fCost: 2868,  fAh: 2975,  fSpd: 5.0 },
         { from: 185, to: 205, name: "Black Mageweave Leggings", qty: 34, source: "Trainer (40s)",   sell: "Vendor or AH",       pat: 4000,  vend: 4800, fCost: 7096,  fAh: 6152,  fSpd: 7.6 },
-        { from: 205, to: 215, name: "Bolt of Runecloth",        qty: 12, source: "Trainer (1g)",    sell: "AH — Instant Clear", pat: 10000, vend: 400,  fCost: 2625,  fAh: 3209,  fSpd: 2203 },
-        { from: 215, to: 235, name: "Runecloth Reagent Bag",    qty: 22, source: "Trainer / Vendor",sell: "AH — Fast Clear",    pat: 10000, vend: 2000, fCost: 14500, fAh: 20500, fSpd: 208 },
+        { from: 205, to: 215, name: "Bolt of Runecloth",        qty: 12, source: "Trainer (1g)",    sell: "AH — Instant Clear", pat: 10000, vend: 400,  fCost: 2625,  fAh: 3209,  fSpd: 2203, keepAh: true },
+        { from: 215, to: 235, name: "Runecloth Reagent Bag",    qty: 22, source: "Trainer / Vendor",sell: "AH — Fast Clear",    pat: 10000, vend: 2000, fCost: 14500, fAh: 20500, fSpd: 208, keepAh: true },
         { from: 235, to: 260, name: "Brightcloth Robe",         qty: 35, source: "AH (~50s)",       sell: "Just Vendor",        alwaysVend: true, pat: 5000, vend: 12500, fCost: 21200, fAh: 18400, fSpd: 0.4 },
-        { from: 260, to: 300, name: "Runecloth Reagent Bag",    qty: 55, source: "Learned",         sell: "AH — Fast Clear",    pat: 0,     vend: 2000, fCost: 14500, fAh: 20500, fSpd: 208, note: "Or craft Cenarion Herb Bags / Mooncloth Bags if patterns owned." },
+        { from: 260, to: 300, name: "Runecloth Reagent Bag",    qty: 55, source: "Learned",         sell: "AH — Fast Clear",    pat: 0,     vend: 2000, fCost: 14500, fAh: 20500, fSpd: 208, keepAh: true, note: "Or craft Cenarion Herb Bags / Mooncloth Bags if patterns owned." },
       ],
       goldMakers: [
         { name: "Mooncloth", skill: 230, extra: "Cooldown", fProf: 357000, fSpd: 155, fSt: 60 },
@@ -171,10 +171,10 @@
         { from: 86,  to: 130, name: "Greater Magic Wand",                qty: 51, source: "Trainer (2s)",   sell: "AH or Vendor",       pat: 200,   vend: 280,  fCost: 456,  fAh: 382,  fSpd: 74.1 },
         { from: 130, to: 160, name: "Enchant Bracer - Lesser Stamina",   qty: 30, source: "Trainer (15s)",  sell: "Self-enchant",       pat: 1500,  vend: 0,    fCost: 420,  fAh: 0,    fSpd: 0 },
         { from: 160, to: 200, name: "Enchant Boots - Lesser Agility",    qty: 47, source: "Trainer (28s)",  sell: "Self-enchant",       pat: 2800,  vend: 0,    fCost: 650,  fAh: 0,    fSpd: 0 },
-        { from: 200, to: 215, name: "Lesser Wizard Oil",                 qty: 15, source: "Vendor (40s)",   sell: "AH — Fast Clear",    pat: 4000,  vend: 250,  fCost: 1825, fAh: 1630, fSpd: 136 },
+        { from: 200, to: 215, name: "Lesser Wizard Oil",                 qty: 15, source: "Vendor (40s)",   sell: "AH — Fast Clear",    pat: 4000,  vend: 250,  fCost: 1825, fAh: 1630, fSpd: 136, keepAh: true },
         { from: 215, to: 250, name: "Enchant Gloves - Agility",          qty: 45, source: "Trainer (44s)",  sell: "Self-enchant",       pat: 4400,  vend: 0,    fCost: 1100, fAh: 0,    fSpd: 0 },
-        { from: 250, to: 275, name: "Lesser Mana Oil",                   qty: 28, source: "Vendor (1g)",    sell: "AH — Profitable",    pat: 10000, vend: 500,  fCost: 4333, fAh: 4833, fSpd: 209 },
-        { from: 275, to: 300, name: "Wizard Oil",                        qty: 36, source: "Vendor (2g)",    sell: "AH — Profitable",    pat: 20000, vend: 750,  fCost: 13700,fAh: 15000,fSpd: 231 },
+        { from: 250, to: 275, name: "Lesser Mana Oil",                   qty: 28, source: "Vendor (1g)",    sell: "AH — Profitable",    pat: 10000, vend: 500,  fCost: 4333, fAh: 4833, fSpd: 209, keepAh: true },
+        { from: 275, to: 300, name: "Wizard Oil",                        qty: 36, source: "Vendor (2g)",    sell: "AH — Profitable",    pat: 20000, vend: 750,  fCost: 13700,fAh: 15000,fSpd: 231, keepAh: true },
       ],
       goldMakers: [
         { name: "Enchanted Leather", skill: 250, fProf: 1676, fSpd: 1335, fSt: 44 },
@@ -322,7 +322,7 @@
     els.title.textContent = `${cfg.label} 1 → 300 Leveling & Gold Guide`;
     els.sub.textContent = cfg.subtitle;
     els.skillInput.value = String(currentSkill);
-    els.modeWrap.hidden = !cfg.hasVendMode;
+    els.modeWrap.hidden = false;
     els.modeAh.classList.toggle("active", sellMode === "ah");
     els.modeVend.classList.toggle("active", sellMode === "vend");
 
@@ -337,14 +337,13 @@
       els.kpiVendSub.textContent = "Full 1–300 straight-vendor baseline";
     }
 
-    // Compute remaining steps & totals
+    // Compute remaining steps & totals (strictly fresh from current skill / unchecked steps — starts at 0)
     let remainingNet = 0;
     let remainingCrafts = 0;
     let totalCraftsAll = 0;
     let doneCount = 0;
-
-    // Add 5g Artisan training fee only if currentSkill < 200
-    if (currentSkill < 200) remainingNet -= 50000;
+    let needsArtisanTrain = false;
+    const activeReusePool = new Map();
 
     els.steps.textContent = "";
 
@@ -363,6 +362,13 @@
       }
       const remQty = isDone ? 0 : Math.max(1, Math.ceil(s.qty * fraction));
 
+      if (!isDone && currentSkill < 200 && s.to > 200) {
+        needsArtisanTrain = true;
+      }
+      if (!isDone && s.reuseNext) {
+        activeReusePool.set(s.name, (activeReusePool.get(s.name) || 0) + remQty);
+      }
+
       const r = getRecipe(activeProf, s.name);
       const unitCost = r && r.cost != null ? r.cost : s.fCost;
       const ahVal = r && r.value != null ? r.value : s.fAh;
@@ -373,14 +379,16 @@
 
       const qtyForCalc = isDone ? s.qty : remQty;
       let matTotal = unitCost * qtyForCalc;
-      if (s.creditFrom) {
+      // Only credit reused intermediates if that earlier step is actually in the user's remaining run
+      if (!isDone && s.creditFrom) {
+        const avail = activeReusePool.get(s.creditFrom.name) || 0;
         const cr = getRecipe(activeProf, s.creditFrom.name);
-        if (cr && cr.value != null) {
-          matTotal -= cr.value * Math.min(s.creditFrom.qty, qtyForCalc);
+        if (avail > 0 && cr && cr.value != null) {
+          matTotal -= cr.value * Math.min(avail, s.creditFrom.qty, qtyForCalc);
         }
       }
 
-      const useVendor = s.alwaysVend || (cfg.hasVendMode && sellMode === "vend" && !s.keepAh);
+      const useVendor = s.alwaysVend || (sellMode === "vend" && !s.keepAh);
       let stepNet = 0;
       if (s.reuseNext) {
         stepNet = -matTotal - patCost;
@@ -540,10 +548,13 @@
       els.steps.appendChild(el);
     });
 
+    // Include 5g Artisan training fee only if crossing 200 in remaining steps
+    if (needsArtisanTrain) remainingNet -= 50000;
+
     // Update top KPIs dynamically!
     els.kpiNet.textContent = fmtGold(remainingNet, true);
     els.kpiNet.className = `kpi-val ${remainingNet >= 0 ? "c-ok" : remainingNet > -150000 ? "c-warn" : "c-err"}`;
-    els.kpiNetSub.textContent = `Remaining from skill ${currentSkill} → 300 (${sellMode === "vend" && cfg.hasVendMode ? "AH Kits + Vendor Gear" : "Live AH −5% cut"})`;
+    els.kpiNetSub.textContent = `Remaining from skill ${currentSkill} → 300 (${sellMode === "vend" ? "Fast AH + Vendor Gear" : "Live AH −5% cut"})`;
     els.kpiCrafts.textContent = String(remainingCrafts);
     els.kpiCraftsSub.textContent = `${totalCraftsAll - remainingCrafts} completed of ${totalCraftsAll} total`;
     els.kpiProg.textContent = `${doneCount} / ${cfg.steps.length}`;
