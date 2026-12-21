@@ -99,18 +99,45 @@ body {
   scrollbar-width: thin;
 }
 .prof-tab {
+  display: inline-flex; align-items: center; gap: 0.45rem;
   border: 1px solid var(--border); background: var(--card); color: var(--muted);
-  font: inherit; font-size: 0.86rem; font-weight: 650; padding: 0.55rem 1rem; border-radius: 10px;
+  font: inherit; font-size: 0.86rem; font-weight: 650; padding: 0.52rem 0.95rem; border-radius: 10px;
   cursor: pointer; white-space: nowrap; transition: all 140ms ease;
 }
 .prof-tab:hover { color: var(--fg); border-color: var(--border-strong); }
 .prof-tab.active {
   background: var(--primary); border-color: var(--primary); color: var(--primary-fg);
 }
+.tab-icon { width: 17px; height: 17px; opacity: 0.72; flex-shrink: 0; transition: opacity 140ms ease; }
+.prof-tab:hover .tab-icon,
+.prof-tab.active .tab-icon { opacity: 1; }
 
 /* Panels & Controls */
 .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem; }
-.header-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.header-panel {
+  position: relative; overflow: hidden;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.header-content,
+.header-actions { position: relative; z-index: 1; }
+.hero-watermark {
+  position: absolute; right: -14px; top: 50%; transform: translateY(-50%) rotate(-8deg);
+  width: 175px; height: 175px; opacity: 0.13; pointer-events: none; user-select: none; z-index: 0;
+  filter: saturate(0.75) drop-shadow(0 0 18px var(--bg-glow));
+  -webkit-mask-image: radial-gradient(circle at 65% 50%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 85%);
+  mask-image: radial-gradient(circle at 65% 50%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 85%);
+  transition: opacity 220ms ease;
+}
+:root[data-theme="latte"] .hero-watermark { opacity: 0.15; filter: saturate(0.85); }
+
+.bg-watermark {
+  position: fixed; right: -36px; bottom: -36px; width: 320px; height: 320px;
+  opacity: 0.04; pointer-events: none; user-select: none; z-index: 0;
+  transform: rotate(10deg); filter: saturate(0.6);
+}
+:root[data-theme="latte"] .bg-watermark { opacity: 0.055; }
+.wrap { position: relative; z-index: 1; }
+@media (max-width: 640px) { .bg-watermark { display: none; } .hero-watermark { width: 130px; height: 130px; opacity: 0.1; } }
 .eyebrow { font-size: 0.74rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
 h1 { margin: 0.2rem 0 0; font-size: clamp(1.3rem, 2.6vw, 1.8rem); line-height: 1.2; }
 h2 { margin: 0; font-size: 1rem; font-weight: 700; }

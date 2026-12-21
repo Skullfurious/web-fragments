@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#d8e2e8"/><stop offset="1" stop-color="#627987"/></linearGradient></defs>
+<path d="M128 25 145 42 169 35 181 58 205 66 204 92 224 110 213 134 222 158 199 174 194 199 168 201 151 223 128 213 105 223 88 201 62 199 57 174 34 158 43 134 32 110 52 92 51 66 75 58 87 35 111 42Z" fill="url(#steel)" stroke="#344b58" stroke-width="7"/>
+<circle cx="128" cy="128" r="59" fill="#344b58"/><circle cx="128" cy="128" r="39" fill="#b9c9d1" stroke="#263b46" stroke-width="7"/>
+<circle cx="128" cy="128" r="13" fill="#344b58"/>
+<path d="M128 89 V105 M128 151 V167 M89 128 H105 M151 128 H167 M100 100 L111 111 M145 145 L156 156 M156 100 L145 111 M111 145 L100 156" stroke="#344b58" stroke-width="8" stroke-linecap="round"/>
+</svg>

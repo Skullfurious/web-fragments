@@ -210,6 +210,8 @@
     goldList: document.getElementById("gold-list"),
     notesList: document.getElementById("notes-list"),
     resetBtn: document.getElementById("reset-checks"),
+    heroWatermark: document.getElementById("hero-watermark"),
+    bgWatermark: document.getElementById("bg-watermark"),
   };
 
   let liveData = null;
@@ -290,7 +292,12 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `prof-tab${key === activeProf ? " active" : ""}`;
-      btn.textContent = cfg.label;
+      const ico = document.createElement("img");
+      ico.className = "tab-icon";
+      ico.src = `../assets/icons/${key}.svg`;
+      ico.alt = "";
+      ico.setAttribute("aria-hidden", "true");
+      btn.append(ico, document.createTextNode(cfg.label));
       btn.addEventListener("click", () => {
         activeProf = key;
         localStorage.setItem("wowForever.activeProf", key);
@@ -307,6 +314,10 @@
     const cfg = PROFESSIONS[activeProf];
     const currentSkill = getSkill(activeProf);
     const manualDone = getManualDone(activeProf);
+
+    const iconSrc = `../assets/icons/${activeProf}.svg`;
+    if (els.heroWatermark) els.heroWatermark.src = iconSrc;
+    if (els.bgWatermark) els.bgWatermark.src = iconSrc;
 
     els.title.textContent = `${cfg.label} 1 → 300 Leveling & Gold Guide`;
     els.sub.textContent = cfg.subtitle;

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs><linearGradient id="leather" x2="1" y2="1"><stop stop-color="#c58a4b"/><stop offset="1" stop-color="#6f3c20"/></linearGradient></defs>
+<path d="M52 43 Q128 18 204 43 L218 190 Q128 230 38 190Z" fill="url(#leather)" stroke="#3d2419" stroke-width="8" stroke-linejoin="round"/>
+<path d="M66 58 Q128 39 190 58 L201 177 Q128 204 55 177Z" fill="none" stroke="#e9bd7b" stroke-width="4" stroke-dasharray="7 8"/>
+<path d="M78 89 L178 167 M178 89 L78 167" stroke="#f0d5a6" stroke-width="12" stroke-linecap="round"/>
+<circle cx="78" cy="89" r="7" fill="#3d2419"/><circle cx="178" cy="167" r="7" fill="#3d2419"/>
+<path d="M128 69 L128 187" stroke="#4c2c1c" stroke-width="5" opacity=".55"/>
+</svg>
