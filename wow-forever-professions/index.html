@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="mocha">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Auto-updating WoW Forever US RP-PVP Alliance 1-300 profession leveling & gold-making guide for all 6 crafting professions." />
+  <title>WoW Forever — Profession Leveling (1–300)</title>
+  <script>
+    (function () {
+      var t = localStorage.getItem("wowForever.theme");
+      if (t === "mocha" || t === "latte" || t === "slate") {
+        document.documentElement.setAttribute("data-theme", t);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/wow-professions.css" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top bar: 3 Themes top-left + Back link + Live timestamp -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" class="theme-btn active" data-theme="mocha">Catppuccin Mocha</button>
+          <button type="button" class="theme-btn" data-theme="latte">Catppuccin Latte</button>
+          <button type="button" class="theme-btn" data-theme="slate">Midnight Slate</button>
+        </div>
+        <a class="back-link" href="../">← web-fragments</a>
+      </div>
+      <span id="live-updated" class="live-pill">Loading live prices…</span>
+    </div>
+
+    <!-- Horizontal Profession Tabs -->
+    <nav id="prof-tabs" class="prof-tabs" aria-label="Choose profession"></nav>
+
+    <!-- Header -->
+    <header class="panel header-panel">
+      <div>
+        <div class="eyebrow">WoW Forever • US RP-PVP Alliance • Auto-Updates Every 3 Hours</div>
+        <h1 id="prof-title">Leatherworking 1 → 300 Leveling &amp; Gold Guide</h1>
+        <p id="prof-sub" class="sub"></p>
+      </div>
+      <div id="mode-wrap" class="btn-group">
+        <button id="mode-ah" class="btn active" type="button">Hybrid AH Mode</button>
+        <button id="mode-vend" class="btn" type="button">AH Kits + Vendor Gear</button>
+      </div>
+    </header>
+
+    <!-- Current Skill & Progress Bar -->
+    <section class="skill-bar" aria-label="Current skill level">
+      <div class="skill-input-group">
+        <label for="skill-input">My Current Skill:</label>
+        <input id="skill-input" class="skill-num" type="number" min="1" max="300" value="1" />
+        <div class="preset-btns">
+          <button type="button" class="preset-btn" data-skill="1">1</button>
+          <button type="button" class="preset-btn" data-skill="100">100</button>
+          <button type="button" class="preset-btn" data-skill="150">150</button>
+          <button type="button" class="preset-btn" data-skill="180">180</button>
+          <button type="button" class="preset-btn" data-skill="225">225</button>
+          <button type="button" class="preset-btn" data-skill="250">250</button>
+        </div>
+      </div>
+      <div class="skill-right">
+        <label class="toggle-label">
+          <input id="hide-done" type="checkbox" />
+          Hide completed
+        </label>
+        <button id="reset-checks" class="btn" type="button">Reset</button>
+      </div>
+    </section>
+
+    <!-- Dynamic Remaining KPIs -->
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Remaining Net Result</div>
+        <div id="kpi-net" class="kpi-val c-ok">…</div>
+        <div id="kpi-net-sub" class="kpi-sub">Updates as you level or check steps</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Straight-Vendor Baseline (1–300)</div>
+        <div id="kpi-vend" class="kpi-val c-err">…</div>
+        <div id="kpi-vend-sub" class="kpi-sub">Zero AH selling</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Remaining Crafts</div>
+        <div id="kpi-crafts" class="kpi-val">…</div>
+        <div id="kpi-crafts-sub" class="kpi-sub">Scales automatically mid-bracket</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Steps Completed</div>
+        <div id="kpi-prog" class="kpi-val">0 / 0</div>
+        <div class="kpi-sub">Click any step to check off</div>
+      </div>
+    </section>
+
+    <!-- Step-by-Step Route -->
+    <section class="panel">
+      <div class="section-head">
+        <h2>Step-by-Step Route</h2>
+        <div class="legend">
+          <span><span class="dot bg-ok"></span>Instant Clear (&lt;25% of 1d vol)</span>
+          <span><span class="dot bg-pri"></span>Moderate (25–80%)</span>
+          <span><span class="dot bg-warn"></span>Drip-List (&gt;80%)</span>
+          <span><span class="dot bg-err"></span>Just Vendor (&gt;400%)</span>
+        </div>
+      </div>
+      <div id="steps" class="steps"></div>
+    </section>
+
+    <!-- Bottom Grid -->
+    <section class="two-col">
+      <div class="panel">
+        <h2>Top Gold-Makers (Live Profit &amp; Volume)</h2>
+        <div id="gold-list" class="mini-list"></div>
+      </div>
+      <div class="panel">
+        <h2>Market Rules &amp; Fallbacks</h2>
+        <div id="notes-list" class="mini-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../assets/wow-professions.js"></script>
+</body>
+</html>

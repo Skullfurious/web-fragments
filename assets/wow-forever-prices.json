@@ -1,16 +1,88 @@
 {
-  "updatedAt": "2026-12-21T20:26:53.263Z",
+  "updatedAt": "2026-12-21T20:33:06.469Z",
   "realm": "rp-pvp-forever-us",
   "faction": "alliance",
   "professions": {
     "leatherworking": {
       "vendorBaseline": {
-        "cost": 3181059,
-        "afterVendor": 996907,
-        "afterAh": 418256,
-        "crafts": 198
+        "cost": 3393315,
+        "afterVendor": 1092647,
+        "afterAh": 511233,
+        "crafts": 385
       },
       "recipes": {
+        "Light Armor Kit": {
+          "cost": 74,
+          "value": 22,
+          "profit": -54,
+          "spd": 152.7,
+          "st": 30.4,
+          "countAvg": 1
+        },
+        "Handstitched Leather Cloak": {
+          "cost": 158,
+          "value": 148,
+          "profit": -18,
+          "spd": 6.8,
+          "st": 21.4,
+          "countAvg": 1
+        },
+        "Embossed Leather Gloves": {
+          "cost": 242,
+          "value": 223,
+          "profit": -31,
+          "spd": 233.1,
+          "st": 70.3,
+          "countAvg": 1
+        },
+        "Forceful Medium Armor Kit": {
+          "cost": 1214,
+          "value": 1763,
+          "profit": 460,
+          "spd": 347.2,
+          "st": 81.2,
+          "countAvg": 1
+        },
+        "Tanning Rack": {
+          "cost": 1196,
+          "value": 2070,
+          "profit": 770,
+          "spd": 1715.3,
+          "st": 75.7,
+          "countAvg": 1
+        },
+        "Cured Heavy Hide": {
+          "cost": 1911,
+          "value": 2439,
+          "profit": 406,
+          "spd": 699.1,
+          "st": 66,
+          "countAvg": 1
+        },
+        "Hillman's Leather Gloves": {
+          "cost": 2696,
+          "value": 1825,
+          "profit": -963,
+          "spd": 44.2,
+          "st": 32.1,
+          "countAvg": 1
+        },
+        "Barbaric Harness": {
+          "cost": 6857,
+          "value": 6381,
+          "profit": -796,
+          "spd": 14,
+          "st": 23,
+          "countAvg": 1
+        },
+        "Thick Armor Kit": {
+          "cost": 3090,
+          "value": 2789,
+          "profit": -441,
+          "spd": 383.2,
+          "st": 57.2,
+          "countAvg": 1
+        },
         "Nightscape Headband": {
           "cost": 3590,
           "value": 4804,
@@ -485,6 +557,340 @@
           "profit": 22298,
           "spd": 6.4,
           "st": 32.7,
+          "countAvg": 1
+        }
+      }
+    },
+    "alchemy": {
+      "vendorBaseline": {
+        "cost": 289809,
+        "afterVendor": 231716,
+        "afterAh": 97597,
+        "crafts": 348
+      },
+      "recipes": {
+        "Elixir of Minor Force": {
+          "cost": 24,
+          "value": 139,
+          "profit": 108,
+          "spd": 885.9,
+          "st": 70.1,
+          "countAvg": 1
+        },
+        "Elixir of Minor Defense": {
+          "cost": 74,
+          "value": 10,
+          "profit": -65,
+          "spd": 721.4,
+          "st": 40.4,
+          "countAvg": 1
+        },
+        "Lesser Discolored Healing Potion": {
+          "cost": 168,
+          "value": 171,
+          "profit": -6,
+          "spd": 11.7,
+          "st": 26.4,
+          "countAvg": 1
+        },
+        "Elixir of Wisdom": {
+          "cost": 256,
+          "value": 115,
+          "profit": -147,
+          "spd": 533.1,
+          "st": 55.9,
+          "countAvg": 1
+        },
+        "Discolored Healing Potion": {
+          "cost": 194,
+          "value": 482,
+          "profit": 263,
+          "spd": 98.5,
+          "st": 38.1,
+          "countAvg": 1
+        },
+        "Greater Discolored Healing Potion": {
+          "cost": 343,
+          "value": 1090,
+          "profit": 692,
+          "spd": 171.6,
+          "st": 59.3,
+          "countAvg": 1
+        },
+        "Draught of Detect Lesser Invisibility": {
+          "cost": 1172,
+          "value": 881,
+          "profit": -336,
+          "spd": 28.2,
+          "st": 33.9,
+          "countAvg": 1
+        },
+        "Elixir of Greater Agility": {
+          "cost": 2591,
+          "value": 2779,
+          "profit": 49,
+          "spd": 807.5,
+          "st": 60.4,
+          "countAvg": 1
+        },
+        "Elixir of Greater Defense": {
+          "cost": 2200,
+          "value": 1751,
+          "profit": -537,
+          "spd": 769.1,
+          "st": 55,
+          "countAvg": 1
+        },
+        "Transmute: Arcanite": {
+          "cost": 76446,
+          "value": 209873,
+          "profit": 122933,
+          "spd": 292.6,
+          "st": 63.2,
+          "countAvg": 1
+        },
+        "Transmute: Undeath to Water": {
+          "cost": 6404,
+          "value": 29951,
+          "profit": 22049,
+          "spd": 718.3,
+          "st": 46.2,
+          "countAvg": 1
+        },
+        "Flask of Natural Aggression": {
+          "cost": 319573,
+          "value": 403134,
+          "profit": 63404,
+          "spd": 123.9,
+          "st": 47.8,
+          "countAvg": 1
+        },
+        "Flask of Distilled Wisdom": {
+          "cost": 185239,
+          "value": 232226,
+          "profit": 35375,
+          "spd": 263.2,
+          "st": 44.2,
+          "countAvg": 1
+        },
+        "Flask of the Titans": {
+          "cost": 159023,
+          "value": 202537,
+          "profit": 33387,
+          "spd": 313.6,
+          "st": 51.2,
+          "countAvg": 1
+        },
+        "Flask of Supreme Power": {
+          "cost": 179521,
+          "value": 217584,
+          "profit": 27183,
+          "spd": 399.4,
+          "st": 50.5,
+          "countAvg": 1
+        }
+      }
+    },
+    "tailoring": {
+      "vendorBaseline": {
+        "cost": 8104635,
+        "afterVendor": 5012852,
+        "afterAh": 4938400,
+        "crafts": 451
+      },
+      "recipes": {
+        "Linen Bag": {
+          "cost": 192,
+          "value": 244,
+          "profit": 39,
+          "spd": 55.2,
+          "st": 40.1,
+          "countAvg": 1
+        },
+        "Brown Linen Vest": {
+          "cost": 64,
+          "value": 209,
+          "profit": 134,
+          "spd": 10.9,
+          "st": 47.4,
+          "countAvg": 1
+        },
+        "Reinforced Linen Cape": {
+          "cost": 138,
+          "value": 280,
+          "profit": 128,
+          "spd": 32,
+          "st": 26,
+          "countAvg": 1
+        },
+        "Red Linen Bag": {
+          "cost": 366,
+          "value": 533,
+          "profit": 140,
+          "spd": 174.5,
+          "st": 51.9,
+          "countAvg": 1
+        },
+        "Bolt of Silk Cloth": {
+          "cost": 856,
+          "value": 1139,
+          "profit": 226,
+          "spd": 1706.6,
+          "st": 62.2,
+          "countAvg": 1
+        },
+        "Azure Silk Hood": {
+          "cost": 1912,
+          "value": 2151,
+          "profit": 131,
+          "spd": 141.7,
+          "st": 61,
+          "countAvg": 1
+        },
+        "Small Silk Pack": {
+          "cost": 3778,
+          "value": 2462,
+          "profit": -1440,
+          "spd": 203.5,
+          "st": 60.7,
+          "countAvg": 1
+        },
+        "Azure Silk Cloak": {
+          "cost": 2868,
+          "value": 2975,
+          "profit": -42,
+          "spd": 5,
+          "st": 7.5,
+          "countAvg": 1
+        },
+        "Black Mageweave Leggings": {
+          "cost": 7096,
+          "value": null,
+          "profit": null,
+          "spd": 0,
+          "st": 0,
+          "countAvg": 1
+        },
+        "Bolt of Runecloth": {
+          "cost": 2625,
+          "value": 3209,
+          "profit": 423,
+          "spd": 2203.1,
+          "st": 46.1,
+          "countAvg": 1
+        },
+        "Runecloth Reagent Bag": {
+          "cost": 21669,
+          "value": 28483,
+          "profit": 5389,
+          "spd": 208.1,
+          "st": 41.1,
+          "countAvg": 1
+        },
+        "Brightcloth Robe": {
+          "cost": 21239,
+          "value": 18474,
+          "profit": -3689,
+          "spd": 0.4,
+          "st": 6.7,
+          "countAvg": 1
+        },
+        "Mooncloth": {
+          "cost": 10204,
+          "value": 386614,
+          "profit": 357079,
+          "spd": 155.3,
+          "st": 60.4,
+          "countAvg": 1
+        },
+        "Cenarion Herb Bag": {
+          "cost": 54059,
+          "value": 107005,
+          "profit": 47595,
+          "spd": 38.3,
+          "st": 52.7,
+          "countAvg": 1
+        },
+        "Mooncloth Bag": {
+          "cost": 475228,
+          "value": 534653,
+          "profit": 32692,
+          "spd": 29.9,
+          "st": 37.2,
+          "countAvg": 1
+        },
+        "Green Winter Clothes": {
+          "cost": 16174,
+          "value": 77292,
+          "profit": 57253,
+          "spd": 45.9,
+          "st": 41.7,
+          "countAvg": 1
+        }
+      }
+    },
+    "enchanting": {
+      "vendorBaseline": {
+        "cost": 826564,
+        "afterVendor": 731177,
+        "afterAh": -60179,
+        "crafts": 360
+      },
+      "recipes": {
+        "Lesser Magic Wand": {
+          "cost": 247,
+          "value": 291,
+          "profit": 29,
+          "spd": 112.4,
+          "st": 43.7,
+          "countAvg": 1
+        },
+        "Greater Magic Wand": {
+          "cost": 456,
+          "value": 382,
+          "profit": -94,
+          "spd": 74.1,
+          "st": 35.8,
+          "countAvg": 1
+        },
+        "Lesser Wizard Oil": {
+          "cost": 1825,
+          "value": 1630,
+          "profit": -277,
+          "spd": 136.4,
+          "st": 53,
+          "countAvg": 1
+        },
+        "Lesser Mana Oil": {
+          "cost": 4333,
+          "value": 4833,
+          "profit": 258,
+          "spd": 208.6,
+          "st": 44.9,
+          "countAvg": 1
+        },
+        "Wizard Oil": {
+          "cost": 13760,
+          "value": 15003,
+          "profit": 492,
+          "spd": 230.7,
+          "st": 38.7,
+          "countAvg": 1
+        },
+        "Enchanted Leather": {
+          "cost": 16025,
+          "value": 18633,
+          "profit": 1676,
+          "spd": 1334.5,
+          "st": 43.8,
+          "countAvg": 1
+        },
+        "Enchanted Thorium": {
+          "cost": 11100,
+          "value": 14820,
+          "profit": 2979,
+          "spd": 528,
+          "st": 44,
           "countAvg": 1
         }
       }

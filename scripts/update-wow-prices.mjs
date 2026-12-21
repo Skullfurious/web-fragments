@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency live market data updater for WoW Forever infographics.
+ * Zero-dependency live market data updater for WoW Forever Professions (1-300).
  * Pulls live crafting costs, AH prices, profit, sales velocity, and vendor
  * leveling baselines from WoWAuctions v2 API (rp-pvp-forever-us / alliance)
- * and writes assets/wow-forever-prices.json.
+ * for all 6 main crafting professions and writes assets/wow-forever-prices.json.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -13,16 +13,25 @@ const OUT_FILE = path.join(ROOT, "assets", "wow-forever-prices.json");
 const REALM = "rp-pvp-forever-us";
 const FACTION = "alliance";
 const HEADERS = {
-  "User-Agent": "web-fragments-price-updater/1.0",
+  "User-Agent": "web-fragments-price-updater/2.0",
   Accept: "application/json",
 };
 
 const TRACKED = {
   leatherworking: {
     skillId: 165,
-    from: 170,
+    from: 1,
     to: 300,
     recipes: [
+      "Light Armor Kit",
+      "Handstitched Leather Cloak",
+      "Embossed Leather Gloves",
+      "Forceful Medium Armor Kit",
+      "Tanning Rack",
+      "Cured Heavy Hide",
+      "Hillman's Leather Gloves",
+      "Barbaric Harness",
+      "Thick Armor Kit",
       "Nightscape Headband",
       "Mystic Thick Armor Kit",
       "Nightscape Pants",
@@ -96,6 +105,65 @@ const TRACKED = {
       "Ebon Shiv",
     ],
   },
+  alchemy: {
+    skillId: 171,
+    from: 1,
+    to: 300,
+    recipes: [
+      "Elixir of Minor Force",
+      "Elixir of Minor Defense",
+      "Lesser Discolored Healing Potion",
+      "Elixir of Wisdom",
+      "Discolored Healing Potion",
+      "Greater Discolored Healing Potion",
+      "Draught of Detect Lesser Invisibility",
+      "Elixir of Greater Agility",
+      "Elixir of Greater Defense",
+      "Transmute: Arcanite",
+      "Transmute: Undeath to Water",
+      "Flask of Natural Aggression",
+      "Flask of Distilled Wisdom",
+      "Flask of the Titans",
+      "Flask of Supreme Power",
+    ],
+  },
+  tailoring: {
+    skillId: 197,
+    from: 1,
+    to: 300,
+    recipes: [
+      "Linen Bag",
+      "Brown Linen Vest",
+      "Reinforced Linen Cape",
+      "Red Linen Bag",
+      "Bolt of Silk Cloth",
+      "Azure Silk Hood",
+      "Small Silk Pack",
+      "Azure Silk Cloak",
+      "Black Mageweave Leggings",
+      "Bolt of Runecloth",
+      "Runecloth Reagent Bag",
+      "Brightcloth Robe",
+      "Mooncloth",
+      "Cenarion Herb Bag",
+      "Mooncloth Bag",
+      "Green Winter Clothes",
+    ],
+  },
+  enchanting: {
+    skillId: 333,
+    from: 1,
+    to: 300,
+    recipes: [
+      "Lesser Magic Wand",
+      "Greater Magic Wand",
+      "Lesser Wizard Oil",
+      "Lesser Mana Oil",
+      "Wizard Oil",
+      "Enchanted Leather",
+      "Enchanted Thorium",
+    ],
+  },
 };
 
 async function fetchJson(url) {
@@ -156,8 +224,6 @@ async function main() {
 
 main().catch((err) => {
   console.error("Price update failed (keeping existing snapshot if present):", err.message);
-  if (fs.existsSync(OUT_FILE)) {
-    process.exit(0);
-  }
+  if (fs.existsSync(OUT_FILE)) process.exit(0);
   process.exit(1);
 });

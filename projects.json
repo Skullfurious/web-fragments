@@ -1,8 +1,22 @@
 {
-  "generatedAt": "2026-12-21T20:26:54.645Z",
+  "generatedAt": "2026-12-21T20:33:13.046Z",
   "repo": "Skullfurious/web-fragments",
-  "count": 4,
+  "count": 2,
   "projects": [
+    {
+      "slug": "wow-forever-professions",
+      "title": "WoW Forever: Profession Leveling (1–300)",
+      "description": "Auto-updating US RP-PVP Alliance 1–300 leveling & gold-making hub for Leatherworking, Engineering, Blacksmithing, Alchemy, Tailoring, and Enchanting.",
+      "tags": [
+        "WoW Forever",
+        "Professions",
+        "Live Prices"
+      ],
+      "href": "./wow-forever-professions/",
+      "preview": null,
+      "featured": true,
+      "updatedAt": "2026-12-21T20:33:00.693Z"
+    },
     {
       "slug": "maple-trade-chat",
       "title": "Maple Trade Chat",
@@ -15,48 +29,6 @@
       "href": "./maple-trade-chat/",
       "preview": null,
       "featured": true,
-      "updatedAt": "2026-12-21T16:21:43-04:00"
-    },
-    {
-      "slug": "wow-forever-leatherworking",
-      "title": "WoW Forever: Leatherworking (180–300)",
-      "description": "Interactive US RP-PVP Alliance leveling & gold-making infographic with live ROI, vendor floors, market-share bars, and checklist.",
-      "tags": [
-        "WoW Forever",
-        "Infographic",
-        "Leatherworking"
-      ],
-      "href": "./wow-forever-leatherworking/",
-      "preview": null,
-      "featured": true,
-      "updatedAt": "2026-12-21T16:21:43-04:00"
-    },
-    {
-      "slug": "wow-forever-blacksmithing",
-      "title": "WoW Forever: Blacksmithing (1–300)",
-      "description": "Interactive US RP-PVP Alliance leveling & gold-making infographic with live ROI, vendor floors, pattern fallbacks, and checklist.",
-      "tags": [
-        "WoW Forever",
-        "Infographic",
-        "Blacksmithing"
-      ],
-      "href": "./wow-forever-blacksmithing/",
-      "preview": null,
-      "featured": false,
-      "updatedAt": "2026-12-21T16:21:43-04:00"
-    },
-    {
-      "slug": "wow-forever-engineering",
-      "title": "WoW Forever: Engineering (1–300)",
-      "description": "Interactive US RP-PVP Alliance leveling & gold-making infographic with live ROI, market-share bars, vendor floors, and checklist.",
-      "tags": [
-        "WoW Forever",
-        "Infographic",
-        "Engineering"
-      ],
-      "href": "./wow-forever-engineering/",
-      "preview": null,
-      "featured": false,
       "updatedAt": "2026-12-21T16:21:43-04:00"
     }
   ]
