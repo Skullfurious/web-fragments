@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <meta name="description" content="Interactive WoW Forever US RP-PVP Alliance Leatherworking 180-300 leveling & gold-making infographic." />
+  <meta name="description" content="Auto-updating WoW Forever US RP-PVP Alliance Leatherworking 180-300 leveling & gold-making infographic." />
   <title>WoW Forever — Leatherworking 180–300</title>
   <link rel="stylesheet" href="../assets/infographic.css" />
 </head>
@@ -12,11 +12,12 @@
   <div class="wrap">
     <div class="back-row">
       <a class="back-link" href="../">← Back to web-fragments</a>
+      <span id="live-updated" class="eyebrow">Loading live prices…</span>
     </div>
 
     <header class="panel header-panel">
       <div>
-        <div class="eyebrow">WoW Forever • US RP-PVP Alliance • Live Market Data</div>
+        <div class="eyebrow">WoW Forever • US RP-PVP Alliance • Auto-Updating Market Data</div>
         <h1>Leatherworking 180 → 300 Leveling Infographic</h1>
         <p class="sub">High-volume Mystic Armor Kits fund the 180–300 push while vendor-floored Nightscape gear caps downside risk.</p>
       </div>
@@ -28,14 +29,14 @@
 
     <section class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-label">Estimated Net Result</div>
-        <div id="kpi-net" class="kpi-val c-ok">+7g to +37g</div>
-        <div id="kpi-net-sub" class="kpi-sub">Conservative AH (−5% cut)</div>
+        <div class="kpi-label">Live Route Net Result</div>
+        <div id="kpi-net" class="kpi-val c-ok">…</div>
+        <div id="kpi-net-sub" class="kpi-sub">Live AH (−5% cut, incl. 5g train)</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Straight-Vendor Baseline</div>
-        <div class="kpi-val c-err">−90g 87s</div>
-        <div class="kpi-sub">Zero AH selling (170–300)</div>
+        <div id="kpi-vend" class="kpi-val c-err">−90g 87s</div>
+        <div id="kpi-vend-sub" class="kpi-sub">Zero AH selling (170–300)</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Total Crafts</div>
@@ -45,7 +46,7 @@
       <div class="kpi">
         <div class="kpi-label">Your Progress</div>
         <div id="kpi-prog" class="kpi-val">0 / 7</div>
-        <div class="kpi-sub">Click steps below to check off</div>
+        <div class="kpi-sub">Saved locally in your browser</div>
       </div>
     </section>
 
@@ -63,31 +64,14 @@
     <section class="two-col">
       <div class="panel">
         <h2>Best Gold-Makers (Live Profit &amp; Cast Time)</h2>
-        <div class="mini-list">
-          <div class="mini-row">
-            <div><div class="mini-title">Mystic Thick Armor Kit (185)</div><div class="mini-sub">726/day • 77% ST • 12.5s cast (213g/hr)</div></div>
-            <div class="mono c-ok">+74s/craft</div>
-          </div>
-          <div class="mini-row">
-            <div><div class="mini-title">Mystic Rugged Armor Kit (235)</div><div class="mini-sub">272/day • 59% ST • 12.5s cast (171–603g/hr)</div></div>
-            <div class="mono c-ok">+60s to +2g 10s</div>
-          </div>
-          <div class="mini-row">
-            <div><div class="mini-title">Wild Leather Armor Kit (300)</div><div class="mini-sub">266/day • 95% ST • 3.0s cast (BoP pattern)</div></div>
-            <div class="mono c-ok">+12g 85s to +18g</div>
-          </div>
-          <div class="mini-row">
-            <div><div class="mini-title">Sewing Machine (300)</div><div class="mini-sub">104/day • 59% ST • 10s cast (260g/hr)</div></div>
-            <div class="mono c-ok">+72s/craft</div>
-          </div>
-        </div>
+        <div id="gold-list" class="mini-list"></div>
       </div>
 
       <div class="panel">
         <h2>Market Rules &amp; Traps to Avoid</h2>
         <div class="mini-list">
           <div class="note-item"><strong>LIFO Commodity Queue:</strong> Match lowest buyout on Armor Kits — 1c undercutting is unnecessary.</div>
-          <div class="note-item"><strong>280–300 Bonus Swap (Blue Suede Hat):</strong> +96s/craft (17.5/day), requires a placed Sewing Machine (300 LW to deploy) + Winterfall drop pattern.</div>
+          <div class="note-item"><strong>280–300 Bonus Swap (Blue Suede Hat):</strong> Requires a placed Sewing Machine (300 LW to deploy) + Winterfall drop pattern.</div>
           <div class="note-item"><strong class="c-err">Skip Winter Boots (285):</strong> Cosmetic holiday craft — lacks standard progression to 300.</div>
           <div class="note-item"><strong class="c-err">Skip Devilsaur Patterns for Leveling:</strong> Patterns cost 75g–81g on AH.</div>
         </div>
@@ -95,76 +79,31 @@
     </section>
   </div>
 
+  <script src="../assets/infographic-live.js"></script>
   <script>
-    const STEPS = [
-      { range: "180 → 185", name: "Nightscape Headband", qty: 5, source: "Trainer (25s)", sellAH: "AH (or Vendor)", sellVend: "Vendor (29s 22c)", mktPct: 3.2, spd: "157/day", vendor: "29s 22c", ah: "45s 00c", netAH: "+5s", netVend: "−63s", posAH: true, posVend: false, note: "Only 8s max vendor loss per craft." },
-      { range: "185 → 205", name: "Mystic Thick Armor Kit", qty: 20, source: "Desolace Quest (1× Barbaric Harness)", sellAH: "AH — Instant Clear", sellVend: "AH — Instant Clear", mktPct: 2.8, spd: "726/day", vendor: "0c", ah: "1g 28s", netAH: "+14g 39s", netVend: "+14g 39s", posAH: true, posVend: true, note: "77% sell-through. 4.2 min total craft time." },
-      { range: "205 → 225", name: "Nightscape Pants", qty: 20, source: "Trainer (40s)", sellAH: "Vendor or AH", sellVend: "Vendor (91% ROI)", mktPct: 22.2, spd: "90/day", vendor: "87s 08c", ah: "1g 00s", netAH: "−44s", netVend: "−1g 62s", posAH: false, posVend: false, note: "91% vendor recovery — zero reason to fight undercuts." },
-      { range: "225 → 235", name: "Rugged Armor Kit", qty: 10, source: "Trainer (35s)", sellAH: "Keep → Feeds 235–255", sellVend: "Keep → Feeds 235–255", mktPct: 3.3, spd: "300/day", vendor: "10s 00c", ah: "Reused", netAH: "Feeds Next", netVend: "Feeds Next", posAH: true, posVend: true, note: "Save all 10 kits to craft Mystic Rugged Armor Kits." },
-      { range: "235 → 255", name: "Mystic Rugged Armor Kit", qty: 20, source: "Vendor: Daniel Stitchsong, Redridge (10.1, 72.6)", sellAH: "AH — Fast Clear", sellVend: "AH — Fast Clear", mktPct: 7.4, spd: "272/day", vendor: "0c", ah: "9g 79s (avg 11g 37s)", netAH: "+10g 03s", netVend: "+10g 03s", posAH: true, posVend: true, note: "Up to +40g net if sold near 11g 37s market avg." },
-      { range: "255 → 275", name: "Runic Leather Bracers", qty: 21, source: "AH Pattern (~61s)", sellAH: "Drip-list 3–4/day", sellVend: "Vendor (76s 56c)", mktPct: 147, spd: "14.3/day", vendor: "76s 56c", ah: "2g 01s", netAH: "+77s", netVend: "−23g 33s", posAH: true, posVend: false, note: "Over 1d market volume — drip-list slowly or vendor." },
-      { range: "275 → 300", name: "Wicked Leather Belt", qty: 26, source: "AH Pattern (~2g 70s)", sellAH: "Drip-list 2–3/day", sellVend: "Vendor (99s 01c)", mktPct: 257, spd: "10.1/day", vendor: "99s 01c", ah: "2g 98s", netAH: "−12g 74s", netVend: "−60g 53s", posAH: false, posVend: false, note: "Swap to Blue Suede Hat at 280 if Sewing Machine is up." },
-    ];
-    let mode = "ah";
-    const done = new Set();
-    const list = document.getElementById("steps");
-    const kpiNet = document.getElementById("kpi-net");
-    const kpiSub = document.getElementById("kpi-net-sub");
-    const kpiProg = document.getElementById("kpi-prog");
-
-    function render() {
-      list.textContent = "";
-      STEPS.forEach((s, i) => {
-        const isDone = done.has(i);
-        const net = mode === "ah" ? s.netAH : s.netVend;
-        const pos = mode === "ah" ? s.posAH : s.posVend;
-        const sell = mode === "ah" ? s.sellAH : s.sellVend;
-        const fillClass = s.mktPct <= 25 ? "bg-ok" : "bg-warn";
-        const el = document.createElement("div");
-        el.className = "step" + (isDone ? " done" : "");
-        el.onclick = () => { isDone ? done.delete(i) : done.add(i); render(); };
-        el.innerHTML = `
-          <div class="step-top">
-            <div class="step-left">
-              <div class="check">${isDone ? "✓" : i + 1}</div>
-              <div>
-                <div class="title-row">
-                  <span class="range-pill">${s.range}</span>
-                  <span class="step-name">${s.name}</span>
-                  <span class="qty">×${s.qty}</span>
-                </div>
-                <div class="step-meta">${s.source} • <strong>${sell}</strong></div>
-                <div class="step-meta">${s.note}</div>
-              </div>
-            </div>
-            <div class="step-right">
-              <div class="net ${pos ? "c-ok" : "c-err"}">${net}</div>
-              <div class="prices">AH ${s.ah} • Vend ${s.vendor}</div>
-            </div>
-          </div>
-          <div class="bar-wrap">
-            <div class="bar-labels"><span>Share of 1-day market (${s.spd})</span><span class="mono">${s.mktPct}%</span></div>
-            <div class="bar-track"><div class="bar-fill ${fillClass}" style="width:${Math.min(100, s.mktPct)}%"></div></div>
-          </div>`;
-        list.appendChild(el);
-      });
-      kpiProg.textContent = `${done.size} / ${STEPS.length}`;
-      if (mode === "ah") {
-        kpiNet.textContent = "+7g to +37g"; kpiNet.className = "kpi-val c-ok";
-        kpiSub.textContent = "Conservative AH (−5% cut, incl. 5g train)";
-      } else {
-        kpiNet.textContent = "−36g to −66g"; kpiNet.className = "kpi-val c-warn";
-        kpiSub.textContent = "AH Kits only + Vendor all gear";
-      }
-    }
-
-    document.getElementById("mode-ah").onclick = (e) => {
-      mode = "ah"; e.target.classList.add("active"); document.getElementById("mode-vend").classList.remove("active"); render();
-    };
-    document.getElementById("mode-vend").onclick = (e) => {
-      mode = "vend"; e.target.classList.add("active"); document.getElementById("mode-ah").classList.remove("active"); render();
-    };
-    render();
+    initWoWInfographic({
+      profession: "leatherworking",
+      trainFeeCopper: 50000,
+      modes: [
+        { id: "ah", btnId: "mode-ah", sub: "Live AH prices (−5% cut, incl. 5g train)" },
+        { id: "vend", btnId: "mode-vend", sub: "AH Kits only + Vendor all gear (zero AH babysitting)" },
+      ],
+      steps: [
+        { range: "180 → 185", name: "Nightscape Headband", qty: 5, source: "Trainer (25s)", sell: "AH (or Vendor)", patternCopper: 2500, vendorCopper: 2922, fallbackCost: 3685, fallbackAh: 4500, fallbackSpd: 157, note: "Only ~8s max vendor loss per craft." },
+        { range: "185 → 205", name: "Mystic Thick Armor Kit", qty: 20, source: "Desolace Quest (1× Barbaric Harness)", sell: "AH — Instant Clear", keepAhInVendMode: true, patternCopper: 0, vendorCopper: 0, fallbackCost: 4937, fallbackAh: 12771, fallbackSpd: 726, note: "77% sell-through. 4.2 min total craft time." },
+        { range: "205 → 225", name: "Nightscape Pants", qty: 20, source: "Trainer (40s)", sell: "Vendor or AH", patternCopper: 4000, vendorCopper: 8708, fallbackCost: 9518, fallbackAh: 10000, fallbackSpd: 90, note: "91% vendor recovery — zero reason to fight undercuts." },
+        { range: "225 → 235", name: "Rugged Armor Kit", qty: 10, source: "Trainer (35s)", sell: "Keep → Feeds 235–255", reuseNext: true, patternCopper: 3500, vendorCopper: 1000, fallbackCost: 7250, fallbackAh: 6726, fallbackSpd: 300, note: "Save all 10 kits to craft Mystic Rugged Armor Kits." },
+        { range: "235 → 255", name: "Mystic Rugged Armor Kit", qty: 20, source: "Vendor: Daniel Stitchsong, Redridge (10.1, 72.6)", sell: "AH — Fast Clear", keepAhInVendMode: true, reusedCreditFrom: { name: "Rugged Armor Kit", qty: 10 }, patternCopper: 10000, vendorCopper: 0, fallbackCost: 87049, fallbackAh: 113701, fallbackSpd: 272, note: "Uses the 10 Rugged Armor Kits from 225–235." },
+        { range: "255 → 275", name: "Runic Leather Bracers", qty: 21, source: "AH Pattern (~61s)", sell: "Drip-list 3–4/day", patternCopper: 6100, vendorCopper: 7656, fallbackCost: 18477, fallbackAh: 20140, fallbackSpd: 14.3, note: "Over 1d market volume — drip-list slowly or vendor." },
+        { range: "275 → 300", name: "Wicked Leather Belt", qty: 26, source: "AH Pattern (~2g 70s)", sell: "Drip-list 2–3/day", patternCopper: 27000, vendorCopper: 9901, fallbackCost: 32146, fallbackAh: 29772, fallbackSpd: 10.1, note: "Swap to Blue Suede Hat at 280 if Sewing Machine is up." },
+      ],
+      goldMakers: [
+        { name: "Mystic Thick Armor Kit", skill: 185, castSec: 12.5, fallbackProfit: 7195, fallbackSpd: 726, fallbackSt: 77 },
+        { name: "Mystic Rugged Armor Kit", skill: 235, castSec: 12.5, fallbackProfit: 20966, fallbackSpd: 272, fallbackSt: 59 },
+        { name: "Wild Leather Armor Kit", skill: 300, castSec: 3.0, extra: "BoP pattern", fallbackProfit: 183052, fallbackSpd: 266, fallbackSt: 95 },
+        { name: "Sewing Machine", skill: 300, castSec: 10.0, fallbackProfit: 7906, fallbackSpd: 104, fallbackSt: 59 },
+      ],
+    });
   </script>
 </body>
 </html>

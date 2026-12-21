@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <meta name="description" content="Interactive WoW Forever US RP-PVP Alliance Engineering 1-300 leveling & gold-making infographic." />
+  <meta name="description" content="Auto-updating WoW Forever US RP-PVP Alliance Engineering 1-300 leveling & gold-making infographic." />
   <title>WoW Forever — Engineering 1–300</title>
   <link rel="stylesheet" href="../assets/infographic.css" />
 </head>
@@ -12,11 +12,12 @@
   <div class="wrap">
     <div class="back-row">
       <a class="back-link" href="../">← Back to web-fragments</a>
+      <span id="live-updated" class="eyebrow">Loading live prices…</span>
     </div>
 
     <header class="panel header-panel">
       <div>
-        <div class="eyebrow">WoW Forever • US RP-PVP Alliance • Dec 21, 2026 Market Data</div>
+        <div class="eyebrow">WoW Forever • US RP-PVP Alliance • Auto-Updating Market Data</div>
         <h1>Engineering 1 → 300 Leveling Infographic</h1>
         <p class="sub">Virtually free 1–300: stackable ammo, dynamite, and engineering parts clear in &lt;20% of a single day's AH volume.</p>
       </div>
@@ -28,14 +29,14 @@
 
     <section class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-label">Hybrid AH Net Result</div>
-        <div class="kpi-val c-ok">−4g to +5g</div>
-        <div class="kpi-sub">~85g upfront, ~81g–91g back</div>
+        <div class="kpi-label">Live Hybrid AH Net Result</div>
+        <div id="kpi-net" class="kpi-val c-ok">…</div>
+        <div id="kpi-net-sub" class="kpi-sub">Live AH (−5% cut, incl. training)</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Straight-Vendor Baseline</div>
-        <div class="kpi-val c-warn">−60g 43s</div>
-        <div class="kpi-sub">100g upfront, 40g vendor back</div>
+        <div id="kpi-vend" class="kpi-val c-warn">−60g 43s</div>
+        <div id="kpi-vend-sub" class="kpi-sub">100g upfront, 40g vendor back</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Total Crafts</div>
@@ -45,7 +46,7 @@
       <div class="kpi">
         <div class="kpi-label">Your Progress</div>
         <div id="kpi-prog" class="kpi-val">0 / 16</div>
-        <div class="kpi-sub">Click steps below to check off</div>
+        <div class="kpi-sub">Saved locally in your browser</div>
       </div>
     </section>
 
@@ -62,105 +63,55 @@
 
     <section class="two-col">
       <div class="panel">
-        <h2>Top 300 Engineering Gold-Makers</h2>
-        <div class="mini-list">
-          <div class="mini-row">
-            <div><div class="mini-title">Swiftfeather Arrow (300)</div><div class="mini-sub">42,866/day • 72% ST • Cost 4g 65s</div></div>
-            <div class="mono c-ok">+4g 27s/craft</div>
-          </div>
-          <div class="mini-row">
-            <div><div class="mini-title">Swiftstrike Shot (300)</div><div class="mini-sub">2,375/day • 53% ST • Cost 4g 63s</div></div>
-            <div class="mono c-ok">+5g 82s/craft</div>
-          </div>
-          <div class="mini-row">
-            <div><div class="mini-title">Ultrasafe Rechargeable Battery (300)</div><div class="mini-sub">17.3/day • 66% ST • Cost 3g 83s</div></div>
-            <div class="mono c-ok">+6g 09s/craft</div>
-          </div>
-          <div class="mini-row">
-            <div><div class="mini-title">Anarchist's Workbench (300)</div><div class="mini-sub">78.5/day • 52% ST • Cost 2g 05s</div></div>
-            <div class="mono c-ok">+1g 01s/craft</div>
-          </div>
-        </div>
+        <h2>Top 300 Engineering Gold-Makers (Live)</h2>
+        <div id="gold-list" class="mini-list"></div>
       </div>
 
       <div class="panel">
         <h2>Key Engineering Notes</h2>
         <div class="mini-list">
           <div class="note-item"><strong>Ammo &amp; Parts Are Commodities:</strong> Match lowest AH price on Heavy/Solid Shot, Thorium Shells, and Thorium Widgets — LIFO queue clears them fast.</div>
-          <div class="note-item"><strong>Thorium Widget Live Spike:</strong> 1g 11s MinBO vs 71s cost (+35s/craft), turning 260–285 profitable even after the 3g 50s schematic.</div>
           <div class="note-item"><strong>Goggles Brackets (105–125 &amp; 220–240):</strong> Catseye Ultra Goggles has a 44s vendor floor — drip-list 2–3/day or vendor.</div>
+          <div class="note-item"><strong>Auto-Refreshed Every 3 Hours:</strong> Prices pull directly from WoWAuctions v2 via GitHub Actions.</div>
         </div>
       </div>
     </section>
   </div>
 
+  <script src="../assets/infographic-live.js"></script>
   <script>
-    const STEPS = [
-      { min: 1,   range: "1 → 30",    name: "Rough Dynamite",             qty: 29, source: "Known",           sell: "AH (2×/craft)",      mktPct: 2.5,  spd: "2,345/d", ah: "1s 76c",     vend: "60c",     net: "+37s",     pos: true },
-      { min: 30,  range: "30 → 50",   name: "Handful of Copper Bolts",    qty: 21, source: "Trainer (1s)",    sell: "AH (or keep)",       mktPct: 3.5,  spd: "608/d",   ah: "2s 12c",     vend: "12c",     net: "+10s",     pos: true },
-      { min: 50,  range: "50 → 65",   name: "Copper Tube",                qty: 15, source: "Trainer (1.5s)",  sell: "AH",                 mktPct: 4.1,  spd: "369/d",   ah: "2s 23c",     vend: "50c",     net: "−29s",     pos: false },
-      { min: 65,  range: "65 → 75",   name: "Copper Modulator",           qty: 10, source: "Trainer (2s)",    sell: "AH",                 mktPct: 2.8,  spd: "352/d",   ah: "6s 37c",     vend: "50c",     net: "+8s",      pos: true },
-      { min: 75,  range: "75 → 105",  name: "Crafted Heavy Shot",         qty: 30, source: "Trainer (2.5s)",  sell: "AH (200×/craft)",    mktPct: 19.8, spd: "30k/d",   ah: "6s 00c",     vend: "0c",      net: "+79s",     pos: true },
-      { min: 105, range: "105 → 125", name: "Flying Tiger Goggles",       qty: 20, source: "Trainer (4s)",    sell: "Vendor or AH",       mktPct: 150,  spd: "13/d",    ah: "8s 44c",     vend: "3s 12c",  net: "−13s",     pos: false },
-      { min: 125, range: "125 → 150", name: "Crafted Solid Shot",         qty: 25, source: "Trainer (5s)",    sell: "AH (200×/craft)",    mktPct: 17.7, spd: "28k/d",   ah: "16s 00c",    vend: "0c",      net: "+2g 25s",  pos: true },
-      { min: 150, range: "150 → 160", name: "Aquadynamic Fish Attractor", qty: 10, source: "Trainer (5s)",    sell: "AH (3×/craft)",      mktPct: 2.7,  spd: "1,131/d", ah: "12s 96c",    vend: "1s 86c",  net: "+48s",     pos: true },
-      { min: 160, range: "160 → 175", name: "Iron Strut",                 qty: 15, source: "Trainer (6s)",    sell: "AH",                 mktPct: 1.3,  spd: "1,173/d", ah: "12s 34c",    vend: "4s 00c",  net: "+39s",     pos: true },
-      { min: 175, range: "175 → 200", name: "Iron Grenade",               qty: 26, source: "Trainer (9s)",    sell: "AH (1–5×/craft)",    mktPct: 7.9,  spd: "984/d",   ah: "24s 18c",    vend: "~3s 75c", net: "+3g 27s",  pos: true },
-      { min: 200, range: "200 → 220", name: "Unstable Trigger",           qty: 20, source: "Trainer (12s)",   sell: "AH",                 mktPct: 4.6,  spd: "431/d",   ah: "33s 60c",    vend: "10s 00c", net: "+1g 64s",  pos: true },
-      { min: 220, range: "220 → 240", name: "Catseye Ultra Goggles",      qty: 20, source: "AH (~16s)",       sell: "Drip-list / Vendor", mktPct: 153,  spd: "13/d",    ah: "93s 71c",    vend: "43s 98c", net: "+3g 02s",  pos: true },
-      { min: 240, range: "240 → 250", name: "Hi-Explosive Bomb",          qty: 10, source: "Trainer (25s)",   sell: "AH (4×/craft)",      mktPct: 8.7,  spd: "458/d",   ah: "93s 36c",    vend: "30s 00c", net: "−24s",     pos: false },
-      { min: 250, range: "250 → 260", name: "Dense Blasting Powder",      qty: 14, source: "Trainer (30s)",   sell: "AH",                 mktPct: 1.6,  spd: "869/d",   ah: "15s 57c",    vend: "2s 50c",  net: "+14s",     pos: true },
-      { min: 260, range: "260 → 285", name: "Thorium Widget",             qty: 26, source: "AH (~3g 50s)",    sell: "AH (MinBO 1g 11s!)", mktPct: 6.8,  spd: "382/d",   ah: "68s–1g 11s", vend: "25s",     net: "−5g / +5g",pos: true },
-      { min: 285, range: "285 → 300", name: "Thorium Shells",             qty: 15, source: "AH (~7g 99s)",    sell: "AH (200×/craft)",    mktPct: 3.6,  spd: "83.7k/d", ah: "76s 00c",    vend: "20s 00c", net: "−5g 48s*", pos: false },
-    ];
-    let minF = 1;
-    const done = new Set();
-    const list = document.getElementById("steps");
-    const kpiProg = document.getElementById("kpi-prog");
-
-    function render() {
-      list.textContent = "";
-      STEPS.forEach((s, i) => {
-        if (s.min < minF) return;
-        const isDone = done.has(i);
-        const fillClass = s.mktPct <= 25 ? "bg-ok" : "bg-warn";
-        const el = document.createElement("div");
-        el.className = "step" + (isDone ? " done" : "");
-        el.onclick = () => { isDone ? done.delete(i) : done.add(i); render(); };
-        el.innerHTML = `
-          <div class="step-top">
-            <div class="step-left">
-              <div class="check">${isDone ? "✓" : i + 1}</div>
-              <div>
-                <div class="title-row">
-                  <span class="range-pill">${s.range}</span>
-                  <span class="step-name">${s.name}</span>
-                  <span class="qty">×${s.qty}</span>
-                </div>
-                <div class="step-meta">${s.source} • <strong>${s.sell}</strong></div>
-              </div>
-            </div>
-            <div class="step-right">
-              <div class="net ${s.pos ? "c-ok" : "c-err"}">${s.net}</div>
-              <div class="prices">AH ${s.ah} • Vend ${s.vend}</div>
-            </div>
-          </div>
-          <div class="bar-wrap">
-            <div class="bar-labels"><span>Share of 1-day market (${s.spd})</span><span class="mono">${s.mktPct}%</span></div>
-            <div class="bar-track"><div class="bar-fill ${fillClass}" style="width:${Math.min(100, s.mktPct)}%"></div></div>
-          </div>`;
-        list.appendChild(el);
-      });
-      kpiProg.textContent = `${done.size} / ${STEPS.length}`;
-    }
-
-    document.getElementById("f-all").onclick = (e) => {
-      minF = 1; e.target.classList.add("active"); document.getElementById("f-mid").classList.remove("active"); render();
-    };
-    document.getElementById("f-mid").onclick = (e) => {
-      minF = 150; e.target.classList.add("active"); document.getElementById("f-all").classList.remove("active"); render();
-    };
-    render();
+    initWoWInfographic({
+      profession: "engineering",
+      trainFeeCopper: 56000,
+      filters: [
+        { btnId: "f-all", min: 1 },
+        { btnId: "f-mid", min: 150 },
+      ],
+      steps: [
+        { min: 1,   range: "1 → 30",    name: "Rough Dynamite",             qty: 29, source: "Known",           sell: "AH (2×/craft)",      patternCopper: 0,     vendorCopper: 60,   fallbackCost: 39,   fallbackAh: 176,  fallbackSpd: 2345, countAvg: 2 },
+        { min: 30,  range: "30 → 50",   name: "Handful of Copper Bolts",    qty: 21, source: "Trainer (1s)",    sell: "AH (or keep)",       patternCopper: 100,   vendorCopper: 12,   fallbackCost: 149,  fallbackAh: 212,  fallbackSpd: 608 },
+        { min: 50,  range: "50 → 65",   name: "Copper Tube",                qty: 15, source: "Trainer (1.5s)",  sell: "AH",                 patternCopper: 150,   vendorCopper: 50,   fallbackCost: 398,  fallbackAh: 223,  fallbackSpd: 369 },
+        { min: 65,  range: "65 → 75",   name: "Copper Modulator",           qty: 10, source: "Trainer (2s)",    sell: "AH",                 patternCopper: 200,   vendorCopper: 50,   fallbackCost: 501,  fallbackAh: 637,  fallbackSpd: 352 },
+        { min: 75,  range: "75 → 105",  name: "Crafted Heavy Shot",         qty: 30, source: "Trainer (2.5s)",  sell: "AH (200×/craft)",    patternCopper: 250,   vendorCopper: 0,    fallbackCost: 298,  fallbackAh: 600,  fallbackSpd: 30345, countAvg: 200 },
+        { min: 105, range: "105 → 125", name: "Flying Tiger Goggles",       qty: 20, source: "Trainer (4s)",    sell: "Vendor or AH",       patternCopper: 400,   vendorCopper: 312,  fallbackCost: 848,  fallbackAh: 844,  fallbackSpd: 13.3 },
+        { min: 125, range: "125 → 150", name: "Crafted Solid Shot",         qty: 25, source: "Trainer (5s)",    sell: "AH (200×/craft)",    patternCopper: 500,   vendorCopper: 0,    fallbackCost: 599,  fallbackAh: 1600, fallbackSpd: 28290, countAvg: 200 },
+        { min: 150, range: "150 → 160", name: "Aquadynamic Fish Attractor", qty: 10, source: "Trainer (5s)",    sell: "AH (3×/craft)",      patternCopper: 500,   vendorCopper: 186,  fallbackCost: 703,  fallbackAh: 1296, fallbackSpd: 1131, countAvg: 3 },
+        { min: 160, range: "160 → 175", name: "Iron Strut",                 qty: 15, source: "Trainer (6s)",    sell: "AH",                 patternCopper: 600,   vendorCopper: 400,  fallbackCost: 874,  fallbackAh: 1234, fallbackSpd: 1173 },
+        { min: 175, range: "175 → 200", name: "Iron Grenade",               qty: 26, source: "Trainer (9s)",    sell: "AH (1–5×/craft)",    patternCopper: 900,   vendorCopper: 375,  fallbackCost: 1004, fallbackAh: 2418, fallbackSpd: 984, countAvg: 3 },
+        { min: 200, range: "200 → 220", name: "Unstable Trigger",           qty: 20, source: "Trainer (12s)",   sell: "AH",                 patternCopper: 1200,  vendorCopper: 1000, fallbackCost: 2308, fallbackAh: 3360, fallbackSpd: 431 },
+        { min: 220, range: "220 → 240", name: "Catseye Ultra Goggles",      qty: 20, source: "AH (~16s)",       sell: "Drip-list / Vendor", patternCopper: 1600,  vendorCopper: 4398, fallbackCost: 7308, fallbackAh: 9371, fallbackSpd: 13.1 },
+        { min: 240, range: "240 → 250", name: "Hi-Explosive Bomb",          qty: 10, source: "Trainer (25s)",   sell: "AH (4×/craft)",      patternCopper: 2500,  vendorCopper: 3000, fallbackCost: 8856, fallbackAh: 9336, fallbackSpd: 458, countAvg: 4 },
+        { min: 250, range: "250 → 260", name: "Dense Blasting Powder",      qty: 14, source: "Trainer (30s)",   sell: "AH",                 patternCopper: 3000,  vendorCopper: 250,  fallbackCost: 1168, fallbackAh: 1557, fallbackSpd: 869 },
+        { min: 260, range: "260 → 285", name: "Thorium Widget",             qty: 26, source: "AH (~3g 50s)",    sell: "AH",                 patternCopper: 35000, vendorCopper: 2500, fallbackCost: 7095, fallbackAh: 6766, fallbackSpd: 382 },
+        { min: 285, range: "285 → 300", name: "Thorium Shells",             qty: 15, source: "AH (~7g 99s)",    sell: "AH (200×/craft)",    patternCopper: 79900, vendorCopper: 2000, fallbackCost: 5548, fallbackAh: 7600, fallbackSpd: 83751, countAvg: 200 },
+      ],
+      goldMakers: [
+        { name: "Swiftfeather Arrow", skill: 300, fallbackProfit: 42700, fallbackSpd: 42866, fallbackSt: 72 },
+        { name: "Swiftstrike Shot", skill: 300, fallbackProfit: 58200, fallbackSpd: 2375, fallbackSt: 53 },
+        { name: "Ultrasafe Rechargeable Battery", skill: 300, fallbackProfit: 60900, fallbackSpd: 17.3, fallbackSt: 66 },
+        { name: "Anarchist's Workbench", skill: 300, fallbackProfit: 10100, fallbackSpd: 78.5, fallbackSt: 52 },
+      ],
+    });
   </script>
 </body>
 </html>

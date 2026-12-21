@@ -1,22 +1,8 @@
 {
-  "generatedAt": "2026-12-21T20:21:00.636Z",
+  "generatedAt": "2026-12-21T20:26:54.645Z",
   "repo": "Skullfurious/web-fragments",
   "count": 4,
   "projects": [
-    {
-      "slug": "wow-forever-leatherworking",
-      "title": "WoW Forever: Leatherworking (180–300)",
-      "description": "Interactive US RP-PVP Alliance leveling & gold-making infographic with live ROI, vendor floors, market-share bars, and checklist.",
-      "tags": [
-        "WoW Forever",
-        "Infographic",
-        "Leatherworking"
-      ],
-      "href": "./wow-forever-leatherworking/",
-      "preview": null,
-      "featured": true,
-      "updatedAt": "2026-12-21T20:20:53.613Z"
-    },
     {
       "slug": "maple-trade-chat",
       "title": "Maple Trade Chat",
@@ -29,7 +15,21 @@
       "href": "./maple-trade-chat/",
       "preview": null,
       "featured": true,
-      "updatedAt": "2026-12-21T20:19:37.627Z"
+      "updatedAt": "2026-12-21T16:21:43-04:00"
+    },
+    {
+      "slug": "wow-forever-leatherworking",
+      "title": "WoW Forever: Leatherworking (180–300)",
+      "description": "Interactive US RP-PVP Alliance leveling & gold-making infographic with live ROI, vendor floors, market-share bars, and checklist.",
+      "tags": [
+        "WoW Forever",
+        "Infographic",
+        "Leatherworking"
+      ],
+      "href": "./wow-forever-leatherworking/",
+      "preview": null,
+      "featured": true,
+      "updatedAt": "2026-12-21T16:21:43-04:00"
     },
     {
       "slug": "wow-forever-blacksmithing",
@@ -43,7 +43,7 @@
       "href": "./wow-forever-blacksmithing/",
       "preview": null,
       "featured": false,
-      "updatedAt": "2026-12-21T20:20:53.754Z"
+      "updatedAt": "2026-12-21T16:21:43-04:00"
     },
     {
       "slug": "wow-forever-engineering",
@@ -57,7 +57,7 @@
       "href": "./wow-forever-engineering/",
       "preview": null,
       "featured": false,
-      "updatedAt": "2026-12-21T20:20:53.685Z"
+      "updatedAt": "2026-12-21T16:21:43-04:00"
     }
   ]
 }

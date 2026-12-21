@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <meta name="description" content="Interactive WoW Forever US RP-PVP Alliance Blacksmithing 1-300 leveling & gold-making infographic." />
+  <meta name="description" content="Auto-updating WoW Forever US RP-PVP Alliance Blacksmithing 1-300 leveling & gold-making infographic." />
   <title>WoW Forever — Blacksmithing 1–300</title>
   <link rel="stylesheet" href="../assets/infographic.css" />
 </head>
@@ -12,13 +12,14 @@
   <div class="wrap">
     <div class="back-row">
       <a class="back-link" href="../">← Back to web-fragments</a>
+      <span id="live-updated" class="eyebrow">Loading live prices…</span>
     </div>
 
     <header class="panel header-panel">
       <div>
-        <div class="eyebrow">WoW Forever • US RP-PVP Alliance • Dec 21, 2026 Market Data</div>
+        <div class="eyebrow">WoW Forever • US RP-PVP Alliance • Auto-Updating Market Data</div>
         <h1>Blacksmithing 1 → 300 Leveling Infographic</h1>
-        <p class="sub">Save 300g+ over straight-vendoring: profit ~+50g from 1–275 on Stones, Rods &amp; Shield Spikes, then vendor 275–300 Radiant gear.</p>
+        <p class="sub">Save 300g+ over straight-vendoring: profit from 1–275 on Stones, Rods &amp; Shield Spikes, then vendor 275–300 Radiant gear.</p>
       </div>
       <div class="btn-group">
         <button id="f-all" class="btn active" type="button">All (1–300)</button>
@@ -28,24 +29,24 @@
 
     <section class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-label">Hybrid Net Cost</div>
-        <div class="kpi-val c-ok">−53g to −90g</div>
-        <div class="kpi-sub">−90g if you vendor 275–300</div>
+        <div class="kpi-label">Live Hybrid Net Cost</div>
+        <div id="kpi-net" class="kpi-val c-warn">…</div>
+        <div id="kpi-net-sub" class="kpi-sub">AH 1–275 + Vendor 275–300</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Straight-Vendor Baseline</div>
-        <div class="kpi-val c-err">−394g 11s</div>
-        <div class="kpi-sub">592g upfront, 198g vendor back</div>
+        <div id="kpi-vend" class="kpi-val c-err">−394g 11s</div>
+        <div id="kpi-vend-sub" class="kpi-sub">592g upfront, 198g vendor back</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">1 → 275 Profit Cushion</div>
-        <div class="kpi-val c-ok">+50g</div>
-        <div class="kpi-sub">Stones, Rods &amp; Shield Spikes</div>
+        <div class="kpi-label">Total Crafts</div>
+        <div class="kpi-val">348</div>
+        <div class="kpi-sub">1–275 commodities fund 275–300</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Your Progress</div>
         <div id="kpi-prog" class="kpi-val">0 / 21</div>
-        <div class="kpi-sub">Click steps below to check off</div>
+        <div class="kpi-sub">Saved locally in your browser</div>
       </div>
     </section>
 
@@ -63,110 +64,60 @@
 
     <section class="two-col">
       <div class="panel">
-        <h2>Top 300 Blacksmithing Gold-Makers</h2>
-        <div class="mini-list">
-          <div class="mini-row">
-            <div><div class="mini-title">Elemental Sharpening Stone (300)</div><div class="mini-sub">124/day • 86% ST • Cost 1g 41s</div></div>
-            <div class="mono c-ok">+3g 60s/craft</div>
-          </div>
-          <div class="mini-row">
-            <div><div class="mini-title">Master Forge (300)</div><div class="mini-sub">73/day • 40% ST • Cost 2g 15s</div></div>
-            <div class="mono c-ok">+3g 36s/craft</div>
-          </div>
-          <div class="mini-row">
-            <div><div class="mini-title">Arcanite Rod (250)</div><div class="mini-sub">22/day • 56% ST • Cost 63g 19s</div></div>
-            <div class="mono c-ok">+12g 27s/craft</div>
-          </div>
-          <div class="mini-row">
-            <div><div class="mini-title">Ironwood Blade / Lionheart Helm (300)</div><div class="mini-sub">5.8–6.3/day • 36–63% ST • High capital</div></div>
-            <div class="mono c-ok">+91g to +159g</div>
-          </div>
-        </div>
+        <h2>Top 300 Blacksmithing Gold-Makers (Live)</h2>
+        <div id="gold-list" class="mini-list"></div>
       </div>
 
       <div class="panel">
         <h2>Pattern Fallbacks &amp; 275–300 Strategy</h2>
         <div class="mini-list">
           <div class="note-item"><strong>If Mithril Shield Spike plans &gt;25g:</strong> Swap 195–215 to <strong>Mithril Coif</strong> (Trainer, 205–225).</div>
-          <div class="note-item"><strong>If Thorium Shield Spike plans &gt;25g:</strong> Swap 250–275 to <strong>Ebon Shiv</strong> (1g vendor pattern, +1g 57s to +2g 22s profit, 2g 48s vendor floor).</div>
-          <div class="note-item"><strong class="c-err">Don't AH Radiant Boots / Leggings (275–300):</strong> Server only buys 0.7–2.2/day. Vendor immediately for ~1g 64s–2g 50s each.</div>
+          <div class="note-item"><strong>If Thorium Shield Spike plans &gt;25g:</strong> Swap 250–275 to <strong>Ebon Shiv</strong> (1g vendor pattern, 2g 48s vendor floor).</div>
+          <div class="note-item"><strong class="c-err">Don't AH Radiant Boots / Leggings (275–300):</strong> Server only buys 0.7–2.2/day. Vendor immediately to recover ~1g 64s–2g 50s each.</div>
         </div>
       </div>
     </section>
   </div>
 
+  <script src="../assets/infographic-live.js"></script>
   <script>
-    const STEPS = [
-      { min: 1,   range: "1 → 25",    name: "Rough Sharpening Stone",  qty: 26, source: "Known",           sell: "AH",               mktPct: 7.0,  spd: "370/d",   ah: "23c",      vend: "3c",      net: "+3s",     pos: true },
-      { min: 25,  range: "25 → 40",   name: "Rough Grinding Stone",    qty: 15, source: "Trainer (1s)",    sell: "AH (or keep)",     mktPct: 1.9,  spd: "796/d",   ah: "13c",      vend: "10c",     net: "−3s",     pos: false },
-      { min: 40,  range: "40 → 50",   name: "Coarse Sharpening Stone", qty: 10, source: "Trainer (2s)",    sell: "AH",               mktPct: 5.3,  spd: "188/d",   ah: "2s 91c",   vend: "10c",     net: "+9s",     pos: true },
-      { min: 50,  range: "50 → 75",   name: "Coarse Grinding Stone",   qty: 25, source: "Trainer (2s)",    sell: "AH",               mktPct: 4.1,  spd: "617/d",   ah: "5s 53c",   vend: "10c",     net: "+47s",    pos: true },
-      { min: 75,  range: "75 → 80",   name: "Silver Rod",              qty: 5,  source: "Trainer (1s)",    sell: "AH",               mktPct: 6.1,  spd: "83/d",    ah: "16s 60c",  vend: "1s 25c",  net: "+27s",    pos: true },
-      { min: 80,  range: "80 → 85",   name: "Rough Bronze Leggings",   qty: 5,  source: "Trainer (3s)",    sell: "Vendor or AH",     mktPct: 4.8,  spd: "105/d",   ah: "7s 41c",   vend: "4s 00c",  net: "−42s",    pos: false },
-      { min: 85,  range: "85 → 100",  name: "Rough Bronze Shoulders",  qty: 15, source: "Trainer (4s)",    sell: "AH (MinBO 35s)",   mktPct: 49.5, spd: "30/d",    ah: "20s–35s",  vend: "5s 32c",  net: "−15s",    pos: false },
-      { min: 100, range: "100 → 110", name: "Heavy Sharpening Stone",  qty: 16, source: "Trainer (10s)",   sell: "AH",               mktPct: 3.4,  spd: "471/d",   ah: "3s 87c",   vend: "40c",     net: "−8s",     pos: false },
-      { min: 110, range: "110 → 125", name: "Rough Bronze Shoulders",  qty: 21, source: "Learned",         sell: "AH",               mktPct: 69.3, spd: "30/d",    ah: "20s–35s",  vend: "5s 32c",  net: "−16s",    pos: false },
-      { min: 125, range: "125 → 140", name: "Golden Rod",              qty: 15, source: "Trainer (10s)",   sell: "AH",               mktPct: 15.9, spd: "94/d",    ah: "52s 67c",  vend: "5s 00c",  net: "+4g 08s", pos: true },
-      { min: 140, range: "140 → 165", name: "Iron Shield Spike",       qty: 27, source: "AH Plans (~99s)", sell: "AH",               mktPct: 67.2, spd: "40/d",    ah: "59s 30c",  vend: "2s 50c",  net: "+3g 57s", pos: true },
-      { min: 165, range: "165 → 175", name: "Green Iron Bracers",      qty: 11, source: "Trainer (10s)",   sell: "AH or Vendor",     mktPct: 11.9, spd: "93/d",    ah: "18s 56c",  vend: "11s 06c", net: "−1g 15s", pos: false },
-      { min: 175, range: "175 → 185", name: "Solid Sharpening Stone",  qty: 30, source: "Trainer (25s)",   sell: "AH",               mktPct: 1.5,  spd: "2,041/d", ah: "4s 25c",   vend: "40c",     net: "+32s",    pos: true },
-      { min: 185, range: "185 → 195", name: "Truesilver Rod",          qty: 11, source: "Trainer (25s)",   sell: "AH",               mktPct: 18.3, spd: "60/d",    ah: "75s 05c",  vend: "10s 00c", net: "+3g 80s", pos: true },
-      { min: 195, range: "195 → 215", name: "Mithril Shield Spike",    qty: 20, source: "AH Plans*",       sell: "AH",               mktPct: 44.6, spd: "45/d",    ah: "2g 42s",   vend: "2s 50c",  net: "+16g 65s",pos: true },
-      { min: 215, range: "215 → 225", name: "Dazzling Mithril Rapier", qty: 10, source: "AH Plans (~1g)",  sell: "AH or Vendor",     mktPct: 35.2, spd: "28/d",    ah: "2g 88s",   vend: "1g 46s",  net: "+45s",    pos: true },
-      { min: 225, range: "225 → 235", name: "Dense Sharpening Stone",  qty: 17, source: "Trainer (1g)",    sell: "AH",               mktPct: 0.4,  spd: "4,652/d", ah: "9s 18c",   vend: "75c",     net: "−51s",    pos: false },
-      { min: 235, range: "235 → 250", name: "Dazzling Mithril Rapier", qty: 18, source: "Learned",         sell: "AH or Vendor",     mktPct: 63.4, spd: "28/d",    ah: "2g 88s",   vend: "1g 46s",  net: "+2g 60s", pos: true },
-      { min: 250, range: "250 → 275", name: "Thorium Shield Spike",    qty: 25, source: "AH Plans*",       sell: "AH (MinBO 12g!)",  mktPct: 36.3, spd: "69/d",    ah: "7g 15s+",  vend: "5s 00c",  net: "+25g 83s",pos: true },
-      { min: 275, range: "275 → 288", name: "Radiant Boots",           qty: 14, source: "AH Plans (~95s)", sell: "Just Vendor",      mktPct: 636,  spd: "2.2/d",   ah: "Too slow", vend: "1g 64s",  net: "−69g",    pos: false },
-      { min: 288, range: "288 → 300", name: "Radiant Leggings",        qty: 12, source: "AH Plans (~1g)",  sell: "Just Vendor",      mktPct: 1714, spd: "0.7/d",   ah: "Too slow", vend: "~2g 50s", net: "−65g",    pos: false },
-    ];
-    let minF = 1;
-    const done = new Set();
-    const list = document.getElementById("steps");
-    const kpiProg = document.getElementById("kpi-prog");
-
-    function render() {
-      list.textContent = "";
-      STEPS.forEach((s, i) => {
-        if (s.min < minF) return;
-        const isDone = done.has(i);
-        const fillClass = s.mktPct <= 25 ? "bg-ok" : s.mktPct <= 80 ? "bg-pri" : "bg-err";
-        const el = document.createElement("div");
-        el.className = "step" + (isDone ? " done" : "");
-        el.onclick = () => { isDone ? done.delete(i) : done.add(i); render(); };
-        el.innerHTML = `
-          <div class="step-top">
-            <div class="step-left">
-              <div class="check">${isDone ? "✓" : i + 1}</div>
-              <div>
-                <div class="title-row">
-                  <span class="range-pill">${s.range}</span>
-                  <span class="step-name">${s.name}</span>
-                  <span class="qty">×${s.qty}</span>
-                </div>
-                <div class="step-meta">${s.source} • <strong>${s.sell}</strong></div>
-              </div>
-            </div>
-            <div class="step-right">
-              <div class="net ${s.pos ? "c-ok" : "c-err"}">${s.net}</div>
-              <div class="prices">AH ${s.ah} • Vend ${s.vend}</div>
-            </div>
-          </div>
-          <div class="bar-wrap">
-            <div class="bar-labels"><span>Share of 1-day market (${s.spd})</span><span class="mono">${s.mktPct}%</span></div>
-            <div class="bar-track"><div class="bar-fill ${fillClass}" style="width:${Math.min(100, s.mktPct)}%"></div></div>
-          </div>`;
-        list.appendChild(el);
-      });
-      kpiProg.textContent = `${done.size} / ${STEPS.length}`;
-    }
-
-    document.getElementById("f-all").onclick = (e) => {
-      minF = 1; e.target.classList.add("active"); document.getElementById("f-high").classList.remove("active"); render();
-    };
-    document.getElementById("f-high").onclick = (e) => {
-      minF = 175; e.target.classList.add("active"); document.getElementById("f-all").classList.remove("active"); render();
-    };
-    render();
+    initWoWInfographic({
+      profession: "blacksmithing",
+      trainFeeCopper: 56000,
+      filters: [
+        { btnId: "f-all", min: 1 },
+        { btnId: "f-high", min: 175 },
+      ],
+      steps: [
+        { min: 1,   range: "1 → 25",    name: "Rough Sharpening Stone",  qty: 26, source: "Known",           sell: "AH",           patternCopper: 0,     vendorCopper: 3,     fallbackCost: 12,    fallbackAh: 23,    fallbackSpd: 370 },
+        { min: 25,  range: "25 → 40",   name: "Rough Grinding Stone",    qty: 15, source: "Trainer (1s)",    sell: "AH (or keep)", patternCopper: 100,   vendorCopper: 10,    fallbackCost: 24,    fallbackAh: 13,    fallbackSpd: 796 },
+        { min: 40,  range: "40 → 50",   name: "Coarse Sharpening Stone", qty: 10, source: "Trainer (2s)",    sell: "AH",           patternCopper: 200,   vendorCopper: 10,    fallbackCost: 165,   fallbackAh: 291,   fallbackSpd: 188 },
+        { min: 50,  range: "50 → 75",   name: "Coarse Grinding Stone",   qty: 25, source: "Trainer (2s)",    sell: "AH",           patternCopper: 200,   vendorCopper: 10,    fallbackCost: 330,   fallbackAh: 553,   fallbackSpd: 617 },
+        { min: 75,  range: "75 → 80",   name: "Silver Rod",              qty: 5,  source: "Trainer (1s)",    sell: "AH",           patternCopper: 100,   vendorCopper: 125,   fallbackCost: 1022,  fallbackAh: 1660,  fallbackSpd: 83 },
+        { min: 80,  range: "80 → 85",   name: "Rough Bronze Leggings",   qty: 5,  source: "Trainer (3s)",    sell: "Vendor or AH", patternCopper: 300,   vendorCopper: 400,   fallbackCost: 1476,  fallbackAh: 741,   fallbackSpd: 105 },
+        { min: 85,  range: "85 → 100",  name: "Rough Bronze Shoulders",  qty: 15, source: "Trainer (4s)",    sell: "AH",           patternCopper: 400,   vendorCopper: 532,   fallbackCost: 1953,  fallbackAh: 1978,  fallbackSpd: 30.3 },
+        { min: 100, range: "100 → 110", name: "Heavy Sharpening Stone",  qty: 16, source: "Trainer (10s)",   sell: "AH",           patternCopper: 1000,  vendorCopper: 40,    fallbackCost: 353,   fallbackAh: 387,   fallbackSpd: 471 },
+        { min: 110, range: "110 → 125", name: "Rough Bronze Shoulders",  qty: 21, source: "Learned",         sell: "AH",           patternCopper: 0,     vendorCopper: 532,   fallbackCost: 1953,  fallbackAh: 1978,  fallbackSpd: 30.3 },
+        { min: 125, range: "125 → 140", name: "Golden Rod",              qty: 15, source: "Trainer (10s)",   sell: "AH",           patternCopper: 1000,  vendorCopper: 500,   fallbackCost: 2217,  fallbackAh: 5267,  fallbackSpd: 94.4 },
+        { min: 140, range: "140 → 165", name: "Iron Shield Spike",       qty: 27, source: "AH Plans (~99s)", sell: "AH",           patternCopper: 9900,  vendorCopper: 250,   fallbackCost: 3942,  fallbackAh: 5930,  fallbackSpd: 40.2 },
+        { min: 165, range: "165 → 175", name: "Green Iron Bracers",      qty: 11, source: "Trainer (10s)",   sell: "AH or Vendor", patternCopper: 1000,  vendorCopper: 1106,  fallbackCost: 2722,  fallbackAh: 1856,  fallbackSpd: 92.7 },
+        { min: 175, range: "175 → 185", name: "Solid Sharpening Stone",  qty: 30, source: "Trainer (25s)",   sell: "AH",           patternCopper: 2500,  vendorCopper: 40,    fallbackCost: 213,   fallbackAh: 425,   fallbackSpd: 2041 },
+        { min: 185, range: "185 → 195", name: "Truesilver Rod",          qty: 11, source: "Trainer (25s)",   sell: "AH",           patternCopper: 2500,  vendorCopper: 1000,  fallbackCost: 3439,  fallbackAh: 7505,  fallbackSpd: 60.2 },
+        { min: 195, range: "195 → 215", name: "Mithril Shield Spike",    qty: 20, source: "AH Plans*",       sell: "AH",           patternCopper: 20000, vendorCopper: 250,   fallbackCost: 13735, fallbackAh: 24200, fallbackSpd: 44.8 },
+        { min: 215, range: "215 → 225", name: "Dazzling Mithril Rapier", qty: 10, source: "AH Plans (~1g)",  sell: "AH or Vendor", patternCopper: 9995,  vendorCopper: 14600, fallbackCost: 25970, fallbackAh: 28800, fallbackSpd: 28.4 },
+        { min: 225, range: "225 → 235", name: "Dense Sharpening Stone",  qty: 17, source: "Trainer (1g)",    sell: "AH",           patternCopper: 10000, vendorCopper: 75,    fallbackCost: 584,   fallbackAh: 918,   fallbackSpd: 4652 },
+        { min: 235, range: "235 → 250", name: "Dazzling Mithril Rapier", qty: 18, source: "Learned",         sell: "AH or Vendor", patternCopper: 0,     vendorCopper: 14600, fallbackCost: 25970, fallbackAh: 28800, fallbackSpd: 28.4 },
+        { min: 250, range: "250 → 275", name: "Thorium Shield Spike",    qty: 25, source: "AH Plans*",       sell: "AH",           patternCopper: 50000, vendorCopper: 500,   fallbackCost: 55644, fallbackAh: 71500, fallbackSpd: 68.9 },
+        { min: 275, range: "275 → 288", name: "Radiant Boots",           qty: 14, source: "AH Plans (~95s)", sell: "Just Vendor",  alwaysVendor: true, patternCopper: 9500,  vendorCopper: 16400, fallbackCost: 65700, fallbackAh: 25400, fallbackSpd: 2.2 },
+        { min: 288, range: "288 → 300", name: "Radiant Leggings",        qty: 12, source: "AH Plans (~1g)",  sell: "Just Vendor",  alwaysVendor: true, patternCopper: 10000, vendorCopper: 25000, fallbackCost: 78800, fallbackAh: 45300, fallbackSpd: 0.7 },
+      ],
+      goldMakers: [
+        { name: "Elemental Sharpening Stone", skill: 300, fallbackProfit: 36000, fallbackSpd: 124, fallbackSt: 86 },
+        { name: "Master Forge", skill: 300, fallbackProfit: 33600, fallbackSpd: 73, fallbackSt: 40 },
+        { name: "Arcanite Rod", skill: 250, fallbackProfit: 122700, fallbackSpd: 22.3, fallbackSt: 56 },
+        { name: "Ironwood Blade", skill: 300, extra: "High capital", fallbackProfit: 1589700, fallbackSpd: 5.8, fallbackSt: 63 },
+      ],
+    });
   </script>
 </body>
 </html>

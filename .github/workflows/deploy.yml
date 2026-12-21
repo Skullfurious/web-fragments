@@ -1,8 +1,10 @@
-name: Build Manifest & Deploy Hub
+name: Update Prices, Build Manifest & Deploy Hub
 
 on:
   push:
     branches: ["main"]
+  schedule:
+    - cron: "0 */3 * * *" # Auto-refresh live WoW Forever prices every 3 hours
   workflow_dispatch:
 
 permissions:
@@ -30,6 +32,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Fetch live WoW Forever market prices
+        run: node scripts/update-wow-prices.mjs
 
       - name: Generate projects.json manifest
         run: node scripts/build-manifest.mjs

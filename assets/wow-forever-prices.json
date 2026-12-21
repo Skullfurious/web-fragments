@@ -1,0 +1,493 @@
+{
+  "updatedAt": "2026-12-21T20:26:53.263Z",
+  "realm": "rp-pvp-forever-us",
+  "faction": "alliance",
+  "professions": {
+    "leatherworking": {
+      "vendorBaseline": {
+        "cost": 3181059,
+        "afterVendor": 996907,
+        "afterAh": 418256,
+        "crafts": 198
+      },
+      "recipes": {
+        "Nightscape Headband": {
+          "cost": 3590,
+          "value": 4804,
+          "profit": 973,
+          "spd": 156.9,
+          "st": 54.5,
+          "countAvg": 1
+        },
+        "Mystic Thick Armor Kit": {
+          "cost": 5165,
+          "value": 12214,
+          "profit": 6438,
+          "spd": 736.7,
+          "st": 76.7,
+          "countAvg": 1
+        },
+        "Nightscape Pants": {
+          "cost": 9252,
+          "value": 11155,
+          "profit": 1345,
+          "spd": 103.1,
+          "st": 55.3,
+          "countAvg": 1
+        },
+        "Rugged Armor Kit": {
+          "cost": 7425,
+          "value": 8920,
+          "profit": 1049,
+          "spd": 348.1,
+          "st": 61.2,
+          "countAvg": 1
+        },
+        "Mystic Rugged Armor Kit": {
+          "cost": 86334,
+          "value": 108254,
+          "profit": 16507,
+          "spd": 291.2,
+          "st": 58.3,
+          "countAvg": 1
+        },
+        "Runic Leather Bracers": {
+          "cost": 19003,
+          "value": 20439,
+          "profit": 414,
+          "spd": 13,
+          "st": 40.7,
+          "countAvg": 1
+        },
+        "Wicked Leather Belt": {
+          "cost": 32574,
+          "value": 26232,
+          "profit": -7654,
+          "spd": 9.9,
+          "st": 24.7,
+          "countAvg": 1
+        },
+        "Wild Leather Armor Kit": {
+          "cost": 56118,
+          "value": 235242,
+          "profit": 167361,
+          "spd": 309.2,
+          "st": 92,
+          "countAvg": 1
+        },
+        "Sewing Machine": {
+          "cost": 20860,
+          "value": 29470,
+          "profit": 7136,
+          "spd": 130.5,
+          "st": 60,
+          "countAvg": 1
+        },
+        "Blue Suede Hat": {
+          "cost": 28960,
+          "value": 36990,
+          "profit": 6180,
+          "spd": 17.4,
+          "st": 51.3,
+          "countAvg": 1
+        },
+        "Timbermaw Tunic": {
+          "cost": 1621136,
+          "value": 2183667,
+          "profit": 453347,
+          "spd": 11.8,
+          "st": 39.9,
+          "countAvg": 1
+        },
+        "Hide of the Wild": {
+          "cost": 1175425,
+          "value": 1596660,
+          "profit": 341402,
+          "spd": 19.5,
+          "st": 60,
+          "countAvg": 1
+        }
+      }
+    },
+    "engineering": {
+      "vendorBaseline": {
+        "cost": 1004431,
+        "afterVendor": 604322,
+        "afterAh": 255609,
+        "crafts": 411
+      },
+      "recipes": {
+        "Rough Dynamite": {
+          "cost": 39,
+          "value": 176,
+          "profit": 128,
+          "spd": 2344.6,
+          "st": 65.7,
+          "countAvg": 2
+        },
+        "Handful of Copper Bolts": {
+          "cost": 149,
+          "value": 212,
+          "profit": 52,
+          "spd": 608.2,
+          "st": 60.7,
+          "countAvg": 1
+        },
+        "Copper Tube": {
+          "cost": 398,
+          "value": 223,
+          "profit": -187,
+          "spd": 368.6,
+          "st": 58.1,
+          "countAvg": 1
+        },
+        "Copper Modulator": {
+          "cost": 501,
+          "value": 637,
+          "profit": 104,
+          "spd": 351.8,
+          "st": 62.8,
+          "countAvg": 1
+        },
+        "Crafted Heavy Shot": {
+          "cost": 298,
+          "value": 600,
+          "profit": 272,
+          "spd": 30345.1,
+          "st": 48,
+          "countAvg": 200
+        },
+        "Flying Tiger Goggles": {
+          "cost": 846,
+          "value": 844,
+          "profit": -45,
+          "spd": 13.3,
+          "st": 20.6,
+          "countAvg": 1
+        },
+        "Crafted Solid Shot": {
+          "cost": 599,
+          "value": 1600,
+          "profit": 921,
+          "spd": 28289.6,
+          "st": 67.4,
+          "countAvg": 200
+        },
+        "Aquadynamic Fish Attractor": {
+          "cost": 703,
+          "value": 1296,
+          "profit": 528,
+          "spd": 1130.6,
+          "st": 61.5,
+          "countAvg": 3
+        },
+        "Iron Strut": {
+          "cost": 874,
+          "value": 1234,
+          "profit": 298,
+          "spd": 1172.5,
+          "st": 56.2,
+          "countAvg": 1
+        },
+        "Iron Grenade": {
+          "cost": 1004,
+          "value": 2418,
+          "profit": 1293,
+          "spd": 984.2,
+          "st": 48.6,
+          "countAvg": 3
+        },
+        "Unstable Trigger": {
+          "cost": 2308,
+          "value": 3360,
+          "profit": 884,
+          "spd": 431.4,
+          "st": 64.8,
+          "countAvg": 1
+        },
+        "Catseye Ultra Goggles": {
+          "cost": 7308,
+          "value": 9371,
+          "profit": 1594,
+          "spd": 13.1,
+          "st": 28.2,
+          "countAvg": 1
+        },
+        "Hi-Explosive Bomb": {
+          "cost": 8856,
+          "value": 9336,
+          "profit": 13,
+          "spd": 458.4,
+          "st": 58.5,
+          "countAvg": 4
+        },
+        "Dense Blasting Powder": {
+          "cost": 1168,
+          "value": 1557,
+          "profit": 311,
+          "spd": 868.6,
+          "st": 46.6,
+          "countAvg": 1
+        },
+        "Thorium Widget": {
+          "cost": 7095,
+          "value": 6766,
+          "profit": -668,
+          "spd": 382.4,
+          "st": 47.2,
+          "countAvg": 1
+        },
+        "Thorium Shells": {
+          "cost": 5548,
+          "value": 7600,
+          "profit": 1672,
+          "spd": 83750.7,
+          "st": 63.8,
+          "countAvg": 200
+        },
+        "Swiftfeather Arrow": {
+          "cost": 46551,
+          "value": 94000,
+          "profit": 42749,
+          "spd": 42866.4,
+          "st": 71.9,
+          "countAvg": 200
+        },
+        "Swiftstrike Shot": {
+          "cost": 46391,
+          "value": 110200,
+          "profit": 58299,
+          "spd": 2374.5,
+          "st": 53.3,
+          "countAvg": 200
+        },
+        "Ultrasafe Rechargeable Battery": {
+          "cost": 38362,
+          "value": 104533,
+          "profit": 60944,
+          "spd": 17.3,
+          "st": 65.7,
+          "countAvg": 1
+        },
+        "Anarchist's Workbench": {
+          "cost": 20566,
+          "value": 32361,
+          "profit": 10176,
+          "spd": 78.5,
+          "st": 51.8,
+          "countAvg": 1
+        }
+      }
+    },
+    "blacksmithing": {
+      "vendorBaseline": {
+        "cost": 5923185,
+        "afterVendor": 3941131,
+        "afterAh": 3593549,
+        "crafts": 395
+      },
+      "recipes": {
+        "Rough Sharpening Stone": {
+          "cost": 12,
+          "value": 23,
+          "profit": 9,
+          "spd": 369.7,
+          "st": 46.2,
+          "countAvg": 1
+        },
+        "Rough Grinding Stone": {
+          "cost": 24,
+          "value": 13,
+          "profit": -12,
+          "spd": 796.1,
+          "st": 52.3,
+          "countAvg": 1
+        },
+        "Coarse Sharpening Stone": {
+          "cost": 165,
+          "value": 291,
+          "profit": 111,
+          "spd": 188,
+          "st": 50.7,
+          "countAvg": 1
+        },
+        "Coarse Grinding Stone": {
+          "cost": 330,
+          "value": 553,
+          "profit": 195,
+          "spd": 616.8,
+          "st": 61.2,
+          "countAvg": 1
+        },
+        "Silver Rod": {
+          "cost": 1022,
+          "value": 1660,
+          "profit": 555,
+          "spd": 82.5,
+          "st": 56.6,
+          "countAvg": 1
+        },
+        "Rough Bronze Leggings": {
+          "cost": 1476,
+          "value": 741,
+          "profit": -773,
+          "spd": 104.7,
+          "st": 40.9,
+          "countAvg": 1
+        },
+        "Rough Bronze Shoulders": {
+          "cost": 1953,
+          "value": 1978,
+          "profit": -74,
+          "spd": 30.3,
+          "st": 55.2,
+          "countAvg": 1
+        },
+        "Heavy Sharpening Stone": {
+          "cost": 353,
+          "value": 387,
+          "profit": 14,
+          "spd": 470.9,
+          "st": 46.2,
+          "countAvg": 1
+        },
+        "Golden Rod": {
+          "cost": 2217,
+          "value": 5267,
+          "profit": 2786,
+          "spd": 94.4,
+          "st": 45.6,
+          "countAvg": 1
+        },
+        "Iron Shield Spike": {
+          "cost": 3942,
+          "value": 5930,
+          "profit": 1691,
+          "spd": 40.2,
+          "st": 55.9,
+          "countAvg": 1
+        },
+        "Green Iron Bracers": {
+          "cost": 2722,
+          "value": 1856,
+          "profit": -959,
+          "spd": 92.7,
+          "st": 34.7,
+          "countAvg": 1
+        },
+        "Solid Sharpening Stone": {
+          "cost": 213,
+          "value": 425,
+          "profit": 190,
+          "spd": 2041.1,
+          "st": 45.5,
+          "countAvg": 1
+        },
+        "Truesilver Rod": {
+          "cost": 3439,
+          "value": 7505,
+          "profit": 3690,
+          "spd": 60.2,
+          "st": 42.7,
+          "countAvg": 1
+        },
+        "Mithril Shield Spike": {
+          "cost": 13736,
+          "value": 24275,
+          "profit": 9325,
+          "spd": 44.8,
+          "st": 31.1,
+          "countAvg": 1
+        },
+        "Dazzling Mithril Rapier": {
+          "cost": 25970,
+          "value": 28860,
+          "profit": 1447,
+          "spd": 28.4,
+          "st": 50.4,
+          "countAvg": 1
+        },
+        "Dense Sharpening Stone": {
+          "cost": 584,
+          "value": 918,
+          "profit": 288,
+          "spd": 4652.3,
+          "st": 41.4,
+          "countAvg": 1
+        },
+        "Thorium Shield Spike": {
+          "cost": 55644,
+          "value": 71554,
+          "profit": 12332,
+          "spd": 68.9,
+          "st": 50.6,
+          "countAvg": 1
+        },
+        "Radiant Boots": {
+          "cost": 65704,
+          "value": 25454,
+          "profit": -41523,
+          "spd": 2.2,
+          "st": 19.2,
+          "countAvg": 1
+        },
+        "Radiant Leggings": {
+          "cost": 78844,
+          "value": 45373,
+          "profit": -35740,
+          "spd": 0.7,
+          "st": 7.3,
+          "countAvg": 1
+        },
+        "Elemental Sharpening Stone": {
+          "cost": 14150,
+          "value": 52832,
+          "profit": 36040,
+          "spd": 124.1,
+          "st": 85.9,
+          "countAvg": 1
+        },
+        "Master Forge": {
+          "cost": 21595,
+          "value": 58149,
+          "profit": 33646,
+          "spd": 73.1,
+          "st": 40.2,
+          "countAvg": 1
+        },
+        "Arcanite Rod": {
+          "cost": 631955,
+          "value": 794426,
+          "profit": 122749,
+          "spd": 22.3,
+          "st": 55.6,
+          "countAvg": 1
+        },
+        "Ironwood Blade": {
+          "cost": 1916857,
+          "value": 3691204,
+          "profit": 1589786,
+          "spd": 5.8,
+          "st": 63.4,
+          "countAvg": 1
+        },
+        "Lionheart Helm": {
+          "cost": 3382414,
+          "value": 4517480,
+          "profit": 909192,
+          "spd": 6.3,
+          "st": 36.3,
+          "countAvg": 1
+        },
+        "Ebon Shiv": {
+          "cost": 46004,
+          "value": 71897,
+          "profit": 22298,
+          "spd": 6.4,
+          "st": 32.7,
+          "countAvg": 1
+        }
+      }
+    }
+  }
+}
