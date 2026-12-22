@@ -177,7 +177,83 @@ async function scourWikimedia(query, limit = 10) {
     .filter(Boolean);
 }
 
-export async function scourWebSounds(query, selectedSources = ['openverse', 'archive', 'wikimedia']) {
+async function scourVoicemodTuna(query, limit = 16) {
+  const params = new URLSearchParams({
+    search: query,
+    page: '1',
+    size: String(limit),
+  });
+  const url = `https://tuna-api.voicemod.net/v1/sounds/search?${params.toString()}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Voicemod Tuna HTTP ${res.status}`);
+  const data = await res.json();
+
+  return (data.items || [])
+    .filter((item) => item && (item.path || item.oggPath) && !item.dmca)
+    .map((item) => {
+      const audioUrl = item.path || item.oggPath;
+      const ext = /\.ogg(\?|$)/i.test(audioUrl) ? 'OGG' : 'MP3';
+      const durMs = item.properties?.duration || item.duration || null;
+      const durSec = durMs ? (durMs > 1000 ? durMs / 1000 : durMs) : null;
+      return {
+        id: `tuna-${item.id}`,
+        title: cleanTitle(item.title),
+        audioUrl,
+        pageUrl: item.permalink ? `https://tuna.voicemod.net/sound/${item.permalink}` : 'https://tuna.voicemod.net/',
+        source: 'tuna',
+        sourceLabel: 'Voicemod Tuna',
+        creator: item.owner?.name || 'Tuna Community',
+        license: 'Community Soundboard',
+        duration: durSec,
+        durationText: formatDuration(durSec),
+        format: ext,
+        tags: (item.tags || []).slice(0, 4),
+      };
+    });
+}
+
+async function scourBBCSfx(query, limit = 10) {
+  const res = await fetch('https://sound-effects-api.bbcrewind.co.uk/api/sfx/search', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      criteria: {
+        from: 0,
+        size: limit,
+        query,
+      },
+    }),
+  });
+  if (!res.ok) throw new Error(`BBC SFX HTTP ${res.status}`);
+  const data = await res.json();
+
+  return (data.results || [])
+    .filter((item) => item && item.id)
+    .map((item) => {
+      const durSec = item.duration ? item.duration / 1000 : null;
+      const desc = item.description || `BBC SFX ${item.id}`;
+      const shortTitle = desc.length > 72 ? desc.slice(0, 69).trim() + '…' : desc;
+      return {
+        id: `bbc-${item.id}`,
+        title: cleanTitle(shortTitle),
+        audioUrl: `https://sound-effects-media.bbcrewind.co.uk/mp3/${item.id}.mp3`,
+        pageUrl: `https://sound-effects.bbcrewind.co.uk/search?q=${encodeURIComponent(item.id)}`,
+        source: 'bbc',
+        sourceLabel: 'BBC Sound Effects',
+        creator: 'BBC Archive',
+        license: 'BBC RemArc (Personal/Ed)',
+        duration: durSec,
+        durationText: formatDuration(durSec),
+        format: 'MP3',
+        tags: (item.categories || []).slice(0, 3).map((c) => c.className).filter(Boolean),
+      };
+    });
+}
+
+export async function scourWebSounds(
+  query,
+  selectedSources = ['tuna', 'openverse', 'bbc', 'archive', 'wikimedia']
+) {
   const trimmed = (query || '').trim() || 'sound effect';
   const cacheKey = `${trimmed.toLowerCase()}::${[...selectedSources].sort().join(',')}`;
   if (searchCache.has(cacheKey)) {
@@ -185,14 +261,20 @@ export async function scourWebSounds(query, selectedSources = ['openverse', 'arc
   }
 
   const tasks = [];
+  if (selectedSources.includes('tuna')) {
+    tasks.push(scourVoicemodTuna(trimmed, 16).then((items) => ({ source: 'tuna', items })));
+  }
   if (selectedSources.includes('openverse')) {
-    tasks.push(scourOpenverse(trimmed, 18).then((items) => ({ source: 'openverse', items })));
+    tasks.push(scourOpenverse(trimmed, 16).then((items) => ({ source: 'openverse', items })));
+  }
+  if (selectedSources.includes('bbc')) {
+    tasks.push(scourBBCSfx(trimmed, 10).then((items) => ({ source: 'bbc', items })));
   }
   if (selectedSources.includes('archive')) {
     tasks.push(scourInternetArchive(trimmed, 8).then((items) => ({ source: 'archive', items })));
   }
   if (selectedSources.includes('wikimedia')) {
-    tasks.push(scourWikimedia(trimmed, 10).then((items) => ({ source: 'wikimedia', items })));
+    tasks.push(scourWikimedia(trimmed, 8).then((items) => ({ source: 'wikimedia', items })));
   }
 
   const settled = await Promise.allSettled(tasks);
