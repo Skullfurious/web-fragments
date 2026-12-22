@@ -101,6 +101,10 @@ export function analyzeAudioBuffer(buffer) {
     recommendedVolume = Math.max(0.1, Math.min(0.9, linearFromDb(gainDb)));
   }
 
+  // Detect leading and trailing dead air (silence below -45 dBFS)
+  const trimBounds = detectDeadAirBounds(buffer, -45, 0.015);
+  const deadAirSeconds = Math.max(0, buffer.duration - (trimBounds.endSample - trimBounds.startSample) / sampleRate);
+
   return {
     duration: buffer.duration,
     sampleRate,
@@ -115,7 +119,137 @@ export function analyzeAudioBuffer(buffer) {
     isBitcrushed,
     isNoisy,
     recommendedVolume,
+    trimBounds,
+    deadAirSeconds,
+    hasDeadAir: deadAirSeconds >= 0.08,
   };
+}
+
+/**
+ * Detect leading and trailing silence ("dead air") across all channels.
+ * Uses a 10ms RMS/peak sliding window below thresholdDb, preserving a small padSec margin.
+ */
+export function detectDeadAirBounds(buffer, thresholdDb = -45, padSec = 0.015) {
+  const numChannels = buffer.numberOfChannels;
+  const length = buffer.length;
+  const sampleRate = buffer.sampleRate;
+  const threshold = linearFromDb(thresholdDb);
+  const channels = [];
+  for (let ch = 0; ch < numChannels; ch++) {
+    channels.push(buffer.getChannelData(ch));
+  }
+
+  const winSize = Math.max(64, Math.floor(sampleRate * 0.01)); // 10ms
+  const padSamples = Math.floor(sampleRate * padSec);
+
+  let firstActive = 0;
+  let foundStart = false;
+  for (let i = 0; i < length; i += winSize) {
+    const end = Math.min(length, i + winSize);
+    let maxAbs = 0;
+    for (let ch = 0; ch < numChannels; ch++) {
+      const data = channels[ch];
+      for (let j = i; j < end; j++) {
+        const a = Math.abs(data[j]);
+        if (a > maxAbs) maxAbs = a;
+      }
+    }
+    if (maxAbs >= threshold) {
+      // Refine exact sample inside this window
+      let exact = i;
+      for (let j = i; j < end; j++) {
+        let sMax = 0;
+        for (let ch = 0; ch < numChannels; ch++) {
+          const a = Math.abs(channels[ch][j]);
+          if (a > sMax) sMax = a;
+        }
+        if (sMax >= threshold) {
+          exact = j;
+          break;
+        }
+      }
+      firstActive = Math.max(0, exact - padSamples);
+      foundStart = true;
+      break;
+    }
+  }
+
+  if (!foundStart) {
+    return { startSample: 0, endSample: length, trimmedLeadingSec: 0, trimmedTrailingSec: 0 };
+  }
+
+  let lastActive = length;
+  for (let i = length; i > firstActive; i -= winSize) {
+    const start = Math.max(firstActive, i - winSize);
+    let maxAbs = 0;
+    for (let ch = 0; ch < numChannels; ch++) {
+      const data = channels[ch];
+      for (let j = start; j < i; j++) {
+        const a = Math.abs(data[j]);
+        if (a > maxAbs) maxAbs = a;
+      }
+    }
+    if (maxAbs >= threshold) {
+      let exact = i;
+      for (let j = i - 1; j >= start; j--) {
+        let sMax = 0;
+        for (let ch = 0; ch < numChannels; ch++) {
+          const a = Math.abs(channels[ch][j]);
+          if (a > sMax) sMax = a;
+        }
+        if (sMax >= threshold) {
+          exact = j + 1;
+          break;
+        }
+      }
+      lastActive = Math.min(length, exact + padSamples);
+      break;
+    }
+  }
+
+  // Ensure at least 50ms remains
+  const minSamples = Math.min(length, Math.floor(sampleRate * 0.05));
+  if (lastActive - firstActive < minSamples) {
+    return { startSample: 0, endSample: length, trimmedLeadingSec: 0, trimmedTrailingSec: 0 };
+  }
+
+  return {
+    startSample: firstActive,
+    endSample: lastActive,
+    trimmedLeadingSec: firstActive / sampleRate,
+    trimmedTrailingSec: (length - lastActive) / sampleRate,
+  };
+}
+
+/**
+ * Slice an AudioBuffer to [startSample, endSample) with a subtle 5ms edge micro-fade to avoid clicks.
+ */
+function trimBufferRegion(buffer, startSample, endSample) {
+  const numChannels = buffer.numberOfChannels;
+  const sampleRate = buffer.sampleRate;
+  const newLen = Math.max(1, endSample - startSample);
+  const ctx = new OfflineAudioContext(numChannels, newLen, sampleRate);
+  const trimmed = ctx.createBuffer(numChannels, newLen, sampleRate);
+  const fadeSamples = Math.min(Math.floor(sampleRate * 0.005), Math.floor(newLen / 4));
+
+  for (let ch = 0; ch < numChannels; ch++) {
+    const src = buffer.getChannelData(ch);
+    const dst = trimmed.getChannelData(ch);
+    for (let i = 0; i < newLen; i++) {
+      dst[i] = src[startSample + i];
+    }
+    if (startSample > 0 && fadeSamples > 1) {
+      for (let i = 0; i < fadeSamples; i++) {
+        dst[i] *= i / fadeSamples;
+      }
+    }
+    if (endSample < buffer.length && fadeSamples > 1) {
+      for (let i = 0; i < fadeSamples; i++) {
+        dst[newLen - 1 - i] *= i / fadeSamples;
+      }
+    }
+  }
+  return trimmed;
 }
 
 // --- Radix-2 In-Place Cooley-Tukey FFT ---
@@ -397,28 +531,39 @@ export async function processAudioBuffer(sourceBuffer, settings) {
     deBitcrush = 0,
     enhance = 0,
     safetyLimiter = true,
+    autoTrim = true,
   } = settings;
 
-  const numChannels = sourceBuffer.numberOfChannels;
-  const length = sourceBuffer.length;
+  // Step 0: Auto-trim leading/trailing dead air if enabled
+  let workingBuffer = sourceBuffer;
+  if (autoTrim) {
+    const bounds = detectDeadAirBounds(sourceBuffer, -45, 0.015);
+    const trimmedTotal = bounds.trimmedLeadingSec + bounds.trimmedTrailingSec;
+    if (trimmedTotal >= 0.04) {
+      workingBuffer = trimBufferRegion(sourceBuffer, bounds.startSample, bounds.endSample);
+    }
+  }
+
+  const numChannels = workingBuffer.numberOfChannels;
+  const length = workingBuffer.length;
   // Upsample low-sample-rate lo-fi clips to 44.1 kHz when de-bitcrush or enhance is active
   const targetSampleRate =
-    sourceBuffer.sampleRate < 44100 && (deBitcrush > 0 || enhance > 0)
+    workingBuffer.sampleRate < 44100 && (deBitcrush > 0 || enhance > 0)
       ? 44100
-      : sourceBuffer.sampleRate;
+      : workingBuffer.sampleRate;
 
   // Step 1: Sample-level DSP (De-Bitcrush + Spectral Noise Reduction)
   const nrAmt = Math.max(0, Math.min(1, noiseReduction / 100));
   const dbAmt = Math.max(0, Math.min(1, deBitcrush / 100));
   const enhAmt = Math.max(0, Math.min(1, enhance / 100));
 
-  const tempCtx = new OfflineAudioContext(numChannels, length, sourceBuffer.sampleRate);
-  const stageBuffer = tempCtx.createBuffer(numChannels, length, sourceBuffer.sampleRate);
+  const tempCtx = new OfflineAudioContext(numChannels, length, workingBuffer.sampleRate);
+  const stageBuffer = tempCtx.createBuffer(numChannels, length, workingBuffer.sampleRate);
 
   for (let ch = 0; ch < numChannels; ch++) {
-    let data = new Float32Array(sourceBuffer.getChannelData(ch));
+    let data = new Float32Array(workingBuffer.getChannelData(ch));
     if (dbAmt > 0) {
-      data = applyDeBitcrush(data, dbAmt, sourceBuffer.sampleRate);
+      data = applyDeBitcrush(data, dbAmt, workingBuffer.sampleRate);
     }
     if (nrAmt > 0) {
       data = applySpectralNoiseReduction(data, nrAmt);
@@ -427,7 +572,7 @@ export async function processAudioBuffer(sourceBuffer, settings) {
   }
 
   // Step 2: OfflineAudioContext Mastering Chain (EQ, Enhancement, Dynamics, Exact Volume)
-  const outLength = Math.ceil((length / sourceBuffer.sampleRate) * targetSampleRate);
+  const outLength = Math.ceil((length / workingBuffer.sampleRate) * targetSampleRate);
   const offline = new OfflineAudioContext(numChannels, outLength, targetSampleRate);
 
   const src = offline.createBufferSource();

@@ -44,6 +44,7 @@ const metricArtifacts = document.getElementById('metricArtifacts');
 const volumeSlider = document.getElementById('volumeSlider');
 const volumeReadout = document.getElementById('volumeReadout');
 const safetyLimiterCheck = document.getElementById('safetyLimiterCheck');
+const autoTrimCheck = document.getElementById('autoTrimCheck');
 const nrSlider = document.getElementById('nrSlider');
 const nrReadout = document.getElementById('nrReadout');
 const deBitcrushSlider = document.getElementById('deBitcrushSlider');
@@ -101,6 +102,7 @@ function getDspSettings() {
     deBitcrush: Number(deBitcrushSlider.value),
     enhance: Number(enhanceSlider.value),
     safetyLimiter: safetyLimiterCheck.checked,
+    autoTrim: autoTrimCheck.checked,
   };
 }
 
@@ -315,6 +317,7 @@ function resetSliders(triggerRecompute = true) {
   deBitcrushSlider.value = '0';
   enhanceSlider.value = '0';
   safetyLimiterCheck.checked = true;
+  autoTrimCheck.checked = true;
   updateSliderReadouts();
   if (triggerRecompute && originalBuffer) {
     recomputeProcessedBuffer();
@@ -338,6 +341,16 @@ function renderDiagnostics(info) {
 
   if (info.isNoisy) {
     badges.push({ text: 'BACKGROUND NOISE', cls: 'badge-warn' });
+  }
+
+  if (info.hasDeadAir) {
+    const trimmedStr = info.deadAirSeconds.toFixed(2);
+    badges.push({
+      text: autoTrimCheck.checked
+        ? `DEAD AIR TRIMMED (-${trimmedStr}s)`
+        : `DEAD AIR DETECTED (${trimmedStr}s)`,
+      cls: 'badge-ok',
+    });
   }
 
   for (const b of badges) {
@@ -396,7 +409,8 @@ async function recomputeProcessedBuffer() {
     settings.noiseReduction === 0 &&
     settings.deBitcrush === 0 &&
     settings.enhance === 0 &&
-    !settings.safetyLimiter;
+    !settings.safetyLimiter &&
+    !settings.autoTrim;
 
   waveformOverlay.textContent = 'Applying DSP…';
   waveformOverlay.classList.remove('hidden');
@@ -726,6 +740,11 @@ abOriginalBtn.addEventListener('click', () => {
 });
 
 safetyLimiterCheck.addEventListener('change', () => {
+  scheduleDspRecompute(40);
+});
+
+autoTrimCheck.addEventListener('change', () => {
+  if (originalAnalysis) renderDiagnostics(originalAnalysis);
   scheduleDspRecompute(40);
 });
 
