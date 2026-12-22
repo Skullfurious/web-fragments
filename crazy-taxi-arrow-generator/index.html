@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Render a spinning 3D taxi-style arrow and export transparent sprite sheets.">
+<title>3D Crazy Taxi Arrow Sprite Sheet Generator (v11)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #22c55e;
+    --accent-hover: #16a34a;
+    --secondary: #3b82f6;
+    --secondary-hover: #2563eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 340px; background: var(--panel); border-right: 1px solid var(--border);
+    padding: 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; flex-shrink: 0;
+  }
+  h1 { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .badge { background: #14532d; color: #86efac; font-size: 0.7rem; padding: 2px 7px; border-radius: 999px; }
+  .control-group { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 0.8rem; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; }
+  label span { color: var(--text); font-variant-numeric: tabular-nums; }
+  select, input[type="range"], input[type="color"] {
+    width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 6px 8px; font-size: 0.85rem;
+  }
+  input[type="range"] { padding: 0; height: 6px; accent-color: var(--accent); cursor: pointer; }
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .swatch {
+    height: 28px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; transition: transform 0.1s;
+  }
+  .swatch:hover { transform: scale(1.06); }
+  .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px #0f172a; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; cursor: pointer; }
+  .checkbox-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .btn {
+    padding: 10px 14px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.85rem;
+    cursor: pointer; transition: background 0.15s; text-align: center;
+  }
+  .btn-primary { background: var(--accent); color: #052e16; }
+  .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+  .btn-secondary { background: var(--secondary); color: #fff; }
+  .btn-secondary:hover { background: var(--secondary-hover); }
+  .main { flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 20px; overflow: auto; }
+  .top-cards { display: grid; grid-template-columns: 220px 1fr; gap: 20px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  }
+  .checkerboard {
+    background-image:
+      linear-gradient(45deg, #162032 25%, transparent 25%),
+      linear-gradient(-45deg, #162032 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #162032 75%),
+      linear-gradient(-45deg, transparent 75%, #162032 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    background-color: #0b1120;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .info-box { align-items: flex-start; justify-content: space-between; font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+  .info-box strong { color: var(--text); }
+  .sheet-wrap {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px; overflow: auto;
+  }
+  #sheetCanvas { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .status { font-size: 0.8rem; color: #86efac; min-height: 1.2em; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <a href="../" style="color:var(--muted);text-decoration:none;font-size:0.85rem">← web-fragments</a>
+  <h1>3D Arrow Generator <span class="badge">v11 Miter Bevel Fix</span></h1>
+
+  <div class="control-group">
+    <label>Arrow Silhouette</label>
+    <select id="shapeSelect">
+      <option value="classic">Classic Crazy Taxi</option>
+      <option value="chevron">Sleek Chevron</option>
+      <option value="circle">Circular Ring Pointer</option>
+      <option value="dart">Navigation Arrowhead</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>Surface Finish</label>
+    <select id="shaderSelect">
+      <option value="arcade">Arcade Shaded</option>
+      <option value="metallic">Glossy Metallic</option>
+      <option value="cel">Flat Cel-Shaded</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>Color Presets & Custom</label>
+    <div class="swatches" id="swatches">
+      <div class="swatch active" data-color="#4ade22" style="background:#4ade22;" title="Crazy Green"></div>
+      <div class="swatch" data-color="#facc15" style="background:#facc15;" title="Taxi Yellow"></div>
+      <div class="swatch" data-color="#ef4444" style="background:#ef4444;" title="Urgent Red"></div>
+      <div class="swatch" data-color="#38bdf8" style="background:#38bdf8;" title="Cyan Neon"></div>
+      <div class="swatch" data-color="#f97316" style="background:#f97316;" title="Arcade Orange"></div>
+      <div class="swatch" data-color="#ffffff" style="background:#ffffff;" title="Pure White"></div>
+    </div>
+    <input type="color" id="colorPicker" value="#4ade22">
+  </div>
+
+  <div class="control-group">
+    <label>Brightness / Luminance <span id="brightnessVal">100%</span></label>
+    <input type="range" id="brightnessRange" min="50" max="150" value="100">
+  </div>
+
+  <div class="row-2">
+    <div class="control-group">
+      <label>Frame Count</label>
+      <select id="framesSelect">
+        <option value="16">16 (22.5°)</option>
+        <option value="24">24 (15°)</option>
+        <option value="36" selected>36 (10°)</option>
+        <option value="48">48 (7.5°)</option>
+        <option value="64">64 (5.6°)</option>
+        <option value="72">72 (5°)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Cell Size</label>
+      <select id="sizeSelect">
+        <option value="64">64 × 64 px</option>
+        <option value="128" selected>128 × 128 px</option>
+        <option value="256">256 × 256 px</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="control-group">
+      <label>Camera Pitch <span id="pitchVal">30°</span></label>
+      <input type="range" id="pitchRange" min="10" max="65" value="30">
+    </div>
+    <div class="control-group">
+      <label>Thickness <span id="thickVal">0.36</span></label>
+      <input type="range" id="thickRange" min="15" max="65" value="36">
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="control-group">
+      <label>Edge Bevel <span id="bevelVal">24%</span></label>
+      <input type="range" id="bevelRange" min="0" max="60" value="24">
+    </div>
+    <div class="control-group">
+      <label>Outline Width <span id="outlineVal">3px</span></label>
+      <input type="range" id="outlineRange" min="0" max="8" value="3">
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="control-group">
+      <label>Anti-Aliasing</label>
+      <select id="aaSelect">
+        <option value="1">1x (Off)</option>
+        <option value="2">2x SSAA</option>
+        <option value="4" selected>4x SSAA</option>
+      </select>
+    </div>
+    <div class="control-group" style="justify-content: flex-end; padding-bottom: 4px;">
+      <label class="checkbox-row">
+        <input type="checkbox" id="shadowCheck" checked> Drop Shadow
+      </label>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" id="downloadBtn">Download Active Sprite Sheet</button>
+  <button class="btn btn-secondary" id="batchBtn">Export All 4 Silhouettes (PNG)</button>
+  <div class="status" id="statusText"></div>
+</div>
+
+<div class="main">
+  <div class="top-cards">
+    <div class="card">
+      <canvas id="previewCanvas" class="checkerboard" width="160" height="160"></canvas>
+      <div style="font-size:0.8rem; color:var(--muted);" id="angleLabel">Live Spin Preview: 0°</div>
+    </div>
+    <div class="card info-box">
+      <div>
+        <strong>v11 Exact Miter-Join Bevel &amp; Tip Alignment:</strong>
+        <ul style="margin-left:18px; margin-top:6px;">
+          <li><strong>True 2D Straight-Skeleton / Miter Bevel Inset:</strong> Sharp vertices (including the Circular Ring tip, Chevron wings, and Classic Crazy Taxi corners) now inset along exact bisector miter vectors (<code>d / sin(θ/2)</code>) instead of radial scaling—so beveled top faces align symmetrically with the outer tip at every bevel size.</li>
+          <li><strong>Smooth Radial Edge Groups:</strong> Both the inner cutout cylinder and outer circular arc use smooth interpolated radial vertex normals, while the pointer tip and flat bevel chamfers retain crisp specular facets.</li>
+          <li><strong>4x SSAA + Sub-Pixel Silhouette Outline:</strong> Hardware WebGL depth-tested rendering downsampled with anti-aliased distance-field outlines.</li>
+        </ul>
+      </div>
+      <div id="metaLabel"><strong>Sheet Size:</strong> 768 × 768 px (6 × 6 grid, 36 frames @ 128×128 px)</div>
+    </div>
+  </div>
+
+  <div class="sheet-wrap">
+    <canvas id="sheetCanvas" class="checkerboard"></canvas>
+  </div>
+</div>
+
+<script>
+// --- WebGL Setup ---
+const glCanvas = document.createElement('canvas');
+const gl = glCanvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: false, preserveDrawingBuffer: true });
+
+const vsSource = `
+  attribute vec3 aPos;
+  attribute vec3 aNorm;
+  uniform float uYaw;
+  uniform float uPitch;
+  uniform float uScale;
+  varying vec3 vNorm;
+  varying vec3 vViewPos;
+
+  void main() {
+    float cy = cos(uYaw), sy = sin(uYaw);
+    vec3 p1 = vec3(aPos.x * cy + aPos.z * sy, aPos.y, -aPos.x * sy + aPos.z * cy);
+    vec3 n1 = vec3(aNorm.x * cy + aNorm.z * sy, aNorm.y, -aNorm.x * sy + aNorm.z * cy);
+
+    float cp = cos(uPitch), sp = sin(uPitch);
+    vec3 p2 = vec3(p1.x, p1.y * cp - p1.z * sp, p1.y * sp + p1.z * cp);
+    vec3 n2 = vec3(n1.x, n1.y * cp - n1.z * sp, n1.y * sp + n1.z * cp);
+
+    vNorm = normalize(n2);
+    vViewPos = p2;
+    gl_Position = vec4(p2.x * uScale, p2.y * uScale, -p2.z * 0.25, 1.0);
+  }
+`;
+
+const fsSource = `
+  precision mediump float;
+  varying vec3 vNorm;
+  varying vec3 vViewPos;
+  uniform vec3 uColor;
+  uniform float uBrightness;
+  uniform int uShader;
+
+  void main() {
+    vec3 N = normalize(vNorm);
+    vec3 L = normalize(vec3(0.35, 0.82, 0.45));
+    vec3 V = vec3(0.0, 0.0, 1.0);
+    float diff = max(dot(N, L), 0.0);
+    vec3 base = uColor * uBrightness;
+    vec3 col;
+
+    if (uShader == 2) {
+      float band = diff > 0.65 ? 1.05 : (diff > 0.25 ? 0.80 : 0.56);
+      col = base * band;
+    } else if (uShader == 1) {
+      vec3 H = normalize(L + V);
+      float spec = pow(max(dot(N, H), 0.0), 28.0);
+      float rim = pow(1.0 - max(dot(N, V), 0.0), 2.5) * 0.25;
+      col = base * (0.42 + 0.62 * diff) + vec3(0.55) * spec + base * rim;
+    } else {
+      vec3 H = normalize(L + V);
+      float spec = pow(max(dot(N, H), 0.0), 16.0) * 0.16;
+      col = base * (0.52 + 0.52 * diff) + vec3(spec);
+    }
+
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+  }
+`;
+
+function compileShader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  return s;
+}
+
+const prog = gl.createProgram();
+gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSource));
+gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSource));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+
+const aPosLoc = gl.getAttribLocation(prog, 'aPos');
+const aNormLoc = gl.getAttribLocation(prog, 'aNorm');
+const uYawLoc = gl.getUniformLocation(prog, 'uYaw');
+const uPitchLoc = gl.getUniformLocation(prog, 'uPitch');
+const uScaleLoc = gl.getUniformLocation(prog, 'uScale');
+const uColorLoc = gl.getUniformLocation(prog, 'uColor');
+const uBrightnessLoc = gl.getUniformLocation(prog, 'uBrightness');
+const uShaderLoc = gl.getUniformLocation(prog, 'uShader');
+
+const posBuf = gl.createBuffer();
+const normBuf = gl.createBuffer();
+let vertexCount = 0;
+
+// --- Geometry Helpers ---
+function pushTri(pos, norm, a, b, c, na, nb, nc) {
+  if (!na) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    na = nb = nc = [nx, ny, nz];
+  }
+  pos.push(...a, ...b, ...c);
+  norm.push(...na, ...nb, ...nc);
+}
+
+function pushQuad(pos, norm, a, b, c, d, na, nb, nc, nd) {
+  pushTri(pos, norm, a, b, c, na, nb, nc);
+  pushTri(pos, norm, a, c, d, na, nc, nd);
+}
+
+// Signed area in XZ plane (positive = CCW when viewed from +Y)
+function signedAreaXZ(pts) {
+  let area = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, z1] = pts[i];
+    const [x2, z2] = pts[(i + 1) % pts.length];
+    area += (x1 * z2 - x2 * z1);
+  }
+  return area * 0.5;
+}
+
+// Exact 2D polygon inward offset using bisector miter vectors
+function insetPolygonCCW(pts, dist, maxMiterRatio = 3.2) {
+  const n = pts.length;
+  if (dist <= 1e-6) return pts.map(p => [...p]);
+  const res = [];
+  for (let i = 0; i < n; i++) {
+    const prev = pts[(i - 1 + n) % n];
+    const curr = pts[i];
+    const next = pts[(i + 1) % n];
+
+    let e1x = curr[0] - prev[0], e1z = curr[1] - prev[1];
+    const l1 = Math.hypot(e1x, e1z) || 1;
+    e1x /= l1; e1z /= l1;
+
+    let e2x = next[0] - curr[0], e2z = next[1] - curr[1];
+    const l2 = Math.hypot(e2x, e2z) || 1;
+    e2x /= l2; e2z /= l2;
+
+    // For CCW in (x, z) viewed from +Y (right-handed: X right, Y up, Z toward viewer):
+    // Left-hand inward normal of edge (ex, ez) is (ez, -ex).
+    const n1x = e1z, n1z = -e1x;
+    const n2x = e2z, n2z = -e2x;
+
+    let bx = n1x + n2x, bz = n1z + n2z;
+    const bl = Math.hypot(bx, bz);
+    if (bl < 1e-5) {
+      res.push([curr[0] + n1x * dist, curr[1] + n1z * dist]);
+    } else {
+      bx /= bl; bz /= bl;
+      const cosHalf = Math.max(0.25, bx * n1x + bz * n1z);
+      const miterLen = Math.min(dist / cosHalf, dist * maxMiterRatio);
+      res.push([curr[0] + bx * miterLen, curr[1] + bz * miterLen]);
+    }
+  }
+  return res;
+}
+
+// Ear-clipping triangulation for simple CCW polygons in XZ
+function triangulateCCW(pts) {
+  const idx = pts.map((_, i) => i);
+  const tris = [];
+  function cross(a, b, c) {
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  }
+  function inTri(p, a, b, c) {
+    const c1 = cross(a, b, p), c2 = cross(b, c, p), c3 = cross(c, a, p);
+    return (c1 >= -1e-6 && c2 >= -1e-6 && c3 >= -1e-6) || (c1 <= 1e-6 && c2 <= 1e-6 && c3 <= 1e-6);
+  }
+  let guard = 0;
+  while (idx.length > 3 && guard++ < 500) {
+    let clipped = false;
+    for (let i = 0; i < idx.length; i++) {
+      const i0 = idx[(i - 1 + idx.length) % idx.length];
+      const i1 = idx[i];
+      const i2 = idx[(i + 1) % idx.length];
+      const a = pts[i0], b = pts[i1], c = pts[i2];
+      // CCW in right-handed (X, Y, Z) viewed from +Y means cross(a, b, c) < 0
+      if (cross(a, b, c) >= -1e-6) continue;
+      let empty = true;
+      for (let j = 0; j < idx.length; j++) {
+        const k = idx[j];
+        if (k === i0 || k === i1 || k === i2) continue;
+        if (inTri(pts[k], a, b, c)) { empty = false; break; }
+      }
+      if (empty) {
+        tris.push([i0, i1, i2]);
+        idx.splice(i, 1);
+        clipped = true;
+        break;
+      }
+    }
+    if (!clipped) break;
+  }
+  if (idx.length === 3) tris.push([idx[0], idx[1], idx[2]]);
+  return tris;
+}
+
+function buildPolygonPrismMesh(rawPts, halfH, bevelFrac) {
+  // Ensure CCW winding when viewed from +Y (signedAreaXZ < 0 in right-handed X-right, Z-front)
+  let outer = rawPts.map(p => [...p]);
+  if (signedAreaXZ(outer) > 0) outer.reverse();
+
+  // Center bounding box at (0, 0)
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const [x, z] of outer) {
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+  }
+  const cx = (minX + maxX) * 0.5, cz = (minZ + maxZ) * 0.5;
+  outer = outer.map(([x, z]) => [x - cx, z - cz]);
+
+  const bevelH = Math.min(halfH * 0.72, halfH * bevelFrac);
+  const bevelIn = bevelH * 0.95;
+  const inner = insetPolygonCCW(outer, bevelIn, 3.5);
+  const yTop = halfH, yTopB = halfH - bevelH;
+  const yBotB = -halfH + bevelH, yBot = -halfH;
+
+  const pos = [], norm = [];
+  const tris = triangulateCCW(inner);
+
+  // Top cap (+Y)
+  for (const [i0, i1, i2] of tris) {
+    pushTri(pos, norm,
+      [inner[i0][0], yTop, inner[i0][1]],
+      [inner[i1][0], yTop, inner[i1][1]],
+      [inner[i2][0], yTop, inner[i2][1]],
+      [0, 1, 0], [0, 1, 0], [0, 1, 0]
+    );
+  }
+
+  // Bottom cap (-Y)
+  for (const [i0, i1, i2] of tris) {
+    pushTri(pos, norm,
+      [inner[i0][0], yBot, inner[i0][1]],
+      [inner[i2][0], yBot, inner[i2][1]],
+      [inner[i1][0], yBot, inner[i1][1]],
+      [0, -1, 0], [0, -1, 0], [0, -1, 0]
+    );
+  }
+
+  const n = outer.length;
+  for (let i = 0; i < n; i++) {
+    const nxt = (i + 1) % n;
+    const o0 = outer[i], o1 = outer[nxt];
+    const in0 = inner[i], in1 = inner[nxt];
+
+    // Top bevel chamfer
+    if (bevelH > 1e-5) {
+      pushQuad(pos, norm,
+        [in0[0], yTop, in0[1]],
+        [o0[0], yTopB, o0[1]],
+        [o1[0], yTopB, o1[1]],
+        [in1[0], yTop, in1[1]]
+      );
+    }
+
+    // Vertical outer wall
+    pushQuad(pos, norm,
+      [o0[0], yTopB, o0[1]],
+      [o0[0], yBotB, o0[1]],
+      [o1[0], yBotB, o1[1]],
+      [o1[0], yTopB, o1[1]]
+    );
+
+    // Bottom bevel chamfer
+    if (bevelH > 1e-5) {
+      pushQuad(pos, norm,
+        [o0[0], yBotB, o0[1]],
+        [in0[0], yBot, in0[1]],
+        [in1[0], yBot, in1[1]],
+        [o1[0], yBotB, o1[1]]
+      );
+    }
+  }
+
+  return { pos: new Float32Array(pos), norm: new Float32Array(norm) };
+}
+
+// --- Circular Ring Pointer with True Tangent Miter Bevel & Smooth Edge Groups ---
+function buildCircularRingMesh(halfH, bevelFrac) {
+  const N = 128; // High segment count so tip aligns cleanly at index 0
+  const rInner = 0.34;
+  const rOuter = 0.78;
+  const tipZ = 1.18; // Front pointer tip along +Z
+
+  // Tangent angle where line from (0, tipZ) touches circle of radius rOuter at (0,0)
+  // sin(alpha) = rOuter / tipZ -> angle from +Z axis is alpha = asin(rOuter / tipZ)
+  const alpha = Math.asin(rOuter / tipZ);
+
+  function outerPointAtTheta(theta) {
+    // theta = 0 is +Z (tip). Wrap into [-PI, PI] so BOTH sides of the tip
+    // (theta near 0 and near 2*PI) get the straight tangent edge.
+    theta = ((theta + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+    const a = Math.abs(theta);
+    if (a <= alpha) {
+      // Ray from origin at angle theta intersects tangent line:
+      // Tangent passes through (0, tipZ) with normal (cos(alpha), sin(alpha))
+      // x * cos(alpha) + z * sin(alpha) = tipZ * sin(alpha)
+      // Since x = r * sin(theta), z = r * cos(theta):
+      // r * sin(a + alpha) = tipZ * sin(alpha)
+      const denom = Math.sin(a + alpha);
+      const r = (tipZ * Math.sin(alpha)) / denom;
+      return [r * Math.sin(theta), r * Math.cos(theta)];
+    } else {
+      return [rOuter * Math.sin(theta), rOuter * Math.cos(theta)];
+    }
+  }
+
+  // Generate loops with theta increasing (x = sin, z = cos). In the XZ plane this
+  // is the same winding as the polygon prisms (signedAreaXZ < 0), which the
+  // back-face culling, insetPolygonCCW() inward normal and wall quad order all assume.
+  const outerRaw = [];
+  const innerRaw = [];
+  const thetas = [];
+  for (let i = 0; i < N; i++) {
+    const theta = (i / N) * Math.PI * 2;
+    thetas.push(theta);
+    outerRaw.push(outerPointAtTheta(theta));
+    innerRaw.push([rInner * Math.sin(theta), rInner * Math.cos(theta)]);
+  }
+
+  // Center bounding box along Z so rotation pivot has zero vertical bob
+  let minZ = Infinity, maxZ = -Infinity;
+  for (const [, z] of outerRaw) {
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
+  // Anchor the circle's center (the hole) at the rotation pivot (origin) so the ring
+  // stays put while the tip swings around it. Previously the bounding box was centered,
+  // which pushed the circle off-pivot and made it wobble as it spun.
+  const cz = 0;
+  const outer = outerRaw.map(([x, z]) => [x, z - cz]);
+  const inner = innerRaw.map(([x, z]) => [x, z - cz]);
+
+  const bevelH = Math.min(halfH * 0.65, halfH * bevelFrac);
+  const bevelIn = bevelH * 0.95;
+
+  // Use exact 2D miter inset for the outer loop so the sharp tip bevels cleanly along Z=0!
+  const outerBevel = insetPolygonCCW(outer, bevelIn, 4.0);
+  // Inner hole expands radially outward by bevelIn
+  const innerBevel = inner.map(([x, z]) => {
+    const z0 = z + cz;
+    const len = Math.hypot(x, z0) || 1;
+    const nr = len + bevelIn;
+    return [(x / len) * nr, (z0 / len) * nr - cz];
+  });
+
+  const yTop = halfH, yTopB = halfH - bevelH;
+  const yBotB = -halfH + bevelH, yBot = -halfH;
+  const pos = [], norm = [];
+
+  for (let i = 0; i < N; i++) {
+    const nxt = (i + 1) % N;
+    const o0 = outer[i], o1 = outer[nxt];
+    const ob0 = outerBevel[i], ob1 = outerBevel[nxt];
+    const ib0 = innerBevel[i], ib1 = innerBevel[nxt];
+    const in0 = inner[i], in1 = inner[nxt];
+
+    // 1. Top flat ring cap (+Y)
+    pushQuad(pos, norm,
+      [ib0[0], yTop, ib0[1]],
+      [ob0[0], yTop, ob0[1]],
+      [ob1[0], yTop, ob1[1]],
+      [ib1[0], yTop, ib1[1]],
+      [0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0]
+    );
+
+    // 2. Bottom flat ring cap (-Y)
+    pushQuad(pos, norm,
+      [ob0[0], yBot, ob0[1]],
+      [ib0[0], yBot, ib0[1]],
+      [ib1[0], yBot, ib1[1]],
+      [ob1[0], yBot, ob1[1]],
+      [0, -1, 0], [0, -1, 0], [0, -1, 0], [0, -1, 0]
+    );
+
+    // Smooth radial normals for inner hole wall (dedicated inner smoothing group)
+    const ni0 = [-Math.sin(thetas[i]), 0, -Math.cos(thetas[i])];
+    const ni1 = [-Math.sin(thetas[nxt]), 0, -Math.cos(thetas[nxt])];
+
+    // 3. Inner hole top bevel (smooth radial normal)
+    if (bevelH > 1e-5) {
+      const nib0 = [ni0[0] * 0.7071, 0.7071, ni0[2] * 0.7071];
+      const nib1 = [ni1[0] * 0.7071, 0.7071, ni1[2] * 0.7071];
+      pushQuad(pos, norm,
+        [in0[0], yTopB, in0[1]],
+        [ib0[0], yTop, ib0[1]],
+        [ib1[0], yTop, ib1[1]],
+        [in1[0], yTopB, in1[1]],
+        nib0, nib0, nib1, nib1
+      );
+    }
+
+    // 4. Inner hole vertical cylinder wall (smooth edge group)
+    pushQuad(pos, norm,
+      [in0[0], yBotB, in0[1]],
+      [in0[0], yTopB, in0[1]],
+      [in1[0], yTopB, in1[1]],
+      [in1[0], yBotB, in1[1]],
+      ni0, ni0, ni1, ni1
+    );
+
+    // 5. Inner hole bottom bevel (smooth radial normal)
+    if (bevelH > 1e-5) {
+      const nib0 = [ni0[0] * 0.7071, -0.7071, ni0[2] * 0.7071];
+      const nib1 = [ni1[0] * 0.7071, -0.7071, ni1[2] * 0.7071];
+      pushQuad(pos, norm,
+        [ib0[0], yBot, ib0[1]],
+        [in0[0], yBotB, in0[1]],
+        [in1[0], yBotB, in1[1]],
+        [ib1[0], yBot, ib1[1]],
+        nib0, nib0, nib1, nib1
+      );
+    }
+
+    // Outer perimeter normals: smooth radial on circular arc, flat tangent facet on straight tip sides
+    const t0 = ((thetas[i] % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+    const t1 = ((thetas[nxt] % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+    const onArc = Math.abs(t0) >= alpha - 1e-4 && Math.abs(t1) >= alpha - 1e-4;
+
+    if (onArc) {
+      const no0 = [Math.sin(thetas[i]), 0, Math.cos(thetas[i])];
+      const no1 = [Math.sin(thetas[nxt]), 0, Math.cos(thetas[nxt])];
+      if (bevelH > 1e-5) {
+        const nob0 = [no0[0] * 0.7071, 0.7071, no0[2] * 0.7071];
+        const nob1 = [no1[0] * 0.7071, 0.7071, no1[2] * 0.7071];
+        pushQuad(pos, norm,
+          [ob0[0], yTop, ob0[1]],
+          [o0[0], yTopB, o0[1]],
+          [o1[0], yTopB, o1[1]],
+          [ob1[0], yTop, ob1[1]],
+          nob0, nob0, nob1, nob1
+        );
+      }
+      pushQuad(pos, norm,
+        [o0[0], yTopB, o0[1]],
+        [o0[0], yBotB, o0[1]],
+        [o1[0], yBotB, o1[1]],
+        [o1[0], yTopB, o1[1]],
+        no0, no0, no1, no1
+      );
+      if (bevelH > 1e-5) {
+        const nob0 = [no0[0] * 0.7071, -0.7071, no0[2] * 0.7071];
+        const nob1 = [no1[0] * 0.7071, -0.7071, no1[2] * 0.7071];
+        pushQuad(pos, norm,
+          [o0[0], yBotB, o0[1]],
+          [ob0[0], yBot, ob0[1]],
+          [ob1[0], yBot, ob1[1]],
+          [o1[0], yBotB, o1[1]],
+          nob0, nob0, nob1, nob1
+        );
+      }
+    } else {
+      // Flat facet normals on straight pointer sides for crisp tip crease
+      if (bevelH > 1e-5) {
+        pushQuad(pos, norm,
+          [ob0[0], yTop, ob0[1]],
+          [o0[0], yTopB, o0[1]],
+          [o1[0], yTopB, o1[1]],
+          [ob1[0], yTop, ob1[1]]
+        );
+      }
+      pushQuad(pos, norm,
+        [o0[0], yTopB, o0[1]],
+        [o0[0], yBotB, o0[1]],
+        [o1[0], yBotB, o1[1]],
+        [o1[0], yTopB, o1[1]]
+      );
+      if (bevelH > 1e-5) {
+        pushQuad(pos, norm,
+          [o0[0], yBotB, o0[1]],
+          [ob0[0], yBot, ob0[1]],
+          [ob1[0], yBot, ob1[1]],
+          [o1[0], yBotB, o1[1]]
+        );
+      }
+    }
+  }
+
+  return { pos: new Float32Array(pos), norm: new Float32Array(norm) };
+}
+
+function buildMeshForShape(shape, thick, bevelFrac) {
+  const halfH = thick * 0.5;
+  if (shape === 'circle') {
+    return buildCircularRingMesh(halfH, bevelFrac);
+  }
+  if (shape === 'chevron') {
+    return buildPolygonPrismMesh([
+      [0.0, 1.05],
+      [0.92, -0.35],
+      [0.92, -0.95],
+      [0.0, -0.22],
+      [-0.92, -0.95],
+      [-0.92, -0.35]
+    ], halfH, bevelFrac);
+  }
+  if (shape === 'dart') {
+    // Navigation-style arrowhead: sharp tip, swept-back wings, concave rear notch
+    return buildPolygonPrismMesh([
+      [0.0, 1.00],
+      [0.66, -0.80],
+      [0.0, -0.40],
+      [-0.66, -0.80]
+    ], halfH, bevelFrac);
+  }
+  // Classic Crazy Taxi
+  return buildPolygonPrismMesh([
+    [0.0, 1.12],
+    [0.82, 0.14],
+    [0.36, 0.14],
+    [0.36, -0.98],
+    [-0.36, -0.98],
+    [-0.36, 0.14],
+    [-0.82, 0.14]
+  ], halfH, bevelFrac);
+}
+
+function uploadMesh(mesh) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, mesh.pos, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(aPosLoc);
+  gl.vertexAttribPointer(aPosLoc, 3, gl.FLOAT, false, 0, 0);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, mesh.norm, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(aNormLoc);
+  gl.vertexAttribPointer(aNormLoc, 3, gl.FLOAT, false, 0, 0);
+
+  vertexCount = mesh.pos.length / 3;
+}
+
+// --- Post-Processing: Downsample + Sub-Pixel Euclidean Distance Outline + Drop Shadow ---
+const downCanvas = document.createElement('canvas');
+const downCtx = downCanvas.getContext('2d', { willReadFrequently: true });
+const downCanvas2 = document.createElement('canvas');
+const downCtx2 = downCanvas2.getContext('2d', { willReadFrequently: true });
+const outCanvas = document.createElement('canvas');
+const outCtx = outCanvas.getContext('2d');
+
+function renderFrameToCanvas(targetCtx, dstX, dstY, cellSize, yawRad, cfg) {
+  const ssaa = cfg.aa;
+  const hiSize = cellSize * ssaa;
+  if (glCanvas.width !== hiSize || glCanvas.height !== hiSize) {
+    glCanvas.width = hiSize;
+    glCanvas.height = hiSize;
+  }
+
+  gl.viewport(0, 0, hiSize, hiSize);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.enable(gl.CULL_FACE);
+  gl.cullFace(gl.BACK);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  gl.uniform1f(uYawLoc, yawRad);
+  gl.uniform1f(uPitchLoc, cfg.pitchRad);
+  gl.uniform1f(uScaleLoc, 0.72);
+  gl.uniform3fv(uColorLoc, cfg.rgb);
+  gl.uniform1f(uBrightnessLoc, cfg.brightness);
+  gl.uniform1i(uShaderLoc, cfg.shaderId);
+
+  gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
+
+  // Stepwise bilinear downsample for clean anti-aliased edges.
+  // Ping-pong between two canvases: resizing a canvas clears it, so a canvas
+  // can never be both the source and the destination of one drawImage step.
+  let src = glCanvas;
+  let curSize = hiSize;
+  let dstCanvas = downCanvas, dstCtx = downCtx;
+  while (curSize > cellSize) {
+    const nextSize = Math.max(cellSize, curSize >> 1);
+    dstCanvas.width = nextSize;
+    dstCanvas.height = nextSize;
+    dstCtx.clearRect(0, 0, nextSize, nextSize);
+    dstCtx.imageSmoothingEnabled = true;
+    dstCtx.imageSmoothingQuality = 'high';
+    dstCtx.drawImage(src, 0, 0, curSize, curSize, 0, 0, nextSize, nextSize);
+    src = dstCanvas;
+    curSize = nextSize;
+    // next step writes into the other canvas
+    if (dstCanvas === downCanvas) { dstCanvas = downCanvas2; dstCtx = downCtx2; }
+    else { dstCanvas = downCanvas; dstCtx = downCtx; }
+  }
+
+  if (ssaa === 1) {
+    downCanvas.width = cellSize;
+    downCanvas.height = cellSize;
+    downCtx.clearRect(0, 0, cellSize, cellSize);
+    downCtx.drawImage(glCanvas, 0, 0);
+    src = downCanvas;
+  }
+
+  // Read from whichever canvas holds the final downsampled image
+  const srcCtx = (src === downCanvas2) ? downCtx2 : downCtx;
+  const imgData = srcCtx.getImageData(0, 0, cellSize, cellSize);
+  const data = imgData.data;
+  const w = cellSize, h = cellSize;
+
+  outCanvas.width = w;
+  outCanvas.height = h;
+  const resImg = outCtx.createImageData(w, h);
+  const dst = resImg.data;
+
+  const outlineR = cfg.outline;
+  if (outlineR > 0) {
+    const rCeil = Math.ceil(outlineR + 1.5);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = (y * w + x) * 4;
+        const a = data[idx + 3] / 255;
+        if (a >= 0.999) {
+          dst[idx] = data[idx];
+          dst[idx + 1] = data[idx + 1];
+          dst[idx + 2] = data[idx + 2];
+          dst[idx + 3] = 255;
+          continue;
+        }
+        let minDist = Infinity;
+        for (let dy = -rCeil; dy <= rCeil; dy++) {
+          const ny = y + dy;
+          if (ny < 0 || ny >= h) continue;
+          for (let dx = -rCeil; dx <= rCeil; dx++) {
+            const nx = x + dx;
+            if (nx < 0 || nx >= w) continue;
+            const na = data[(ny * w + nx) * 4 + 3] / 255;
+            if (na > 0.05) {
+              const d = Math.hypot(dx, dy) + (1.0 - na) * 0.85;
+              if (d < minDist) minDist = d;
+            }
+          }
+        }
+        // Smooth 1.25px anti-aliased falloff at outer border edge
+        const borderCov = Math.max(0, Math.min(1, (outlineR + 0.6 - minDist) / 1.25));
+        if (borderCov > 0 || a > 0) {
+          const outA = a + borderCov * (1 - a);
+          dst[idx] = Math.round((data[idx] * a + 12 * borderCov * (1 - a)) / (outA || 1));
+          dst[idx + 1] = Math.round((data[idx + 1] * a + 16 * borderCov * (1 - a)) / (outA || 1));
+          dst[idx + 2] = Math.round((data[idx + 2] * a + 22 * borderCov * (1 - a)) / (outA || 1));
+          dst[idx + 3] = Math.round(outA * 255);
+        }
+      }
+    }
+  } else {
+    dst.set(data);
+  }
+
+  outCtx.putImageData(resImg, 0, 0);
+
+  targetCtx.save();
+  if (cfg.shadow) {
+    targetCtx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    targetCtx.shadowBlur = Math.max(3, cellSize * 0.05);
+    targetCtx.shadowOffsetX = 0;
+    targetCtx.shadowOffsetY = Math.max(2, cellSize * 0.035);
+  }
+  targetCtx.drawImage(outCanvas, dstX, dstY);
+  targetCtx.restore();
+}
+
+// --- UI & State ---
+const els = {
+  shape: document.getElementById('shapeSelect'),
+  shader: document.getElementById('shaderSelect'),
+  color: document.getElementById('colorPicker'),
+  brightness: document.getElementById('brightnessRange'),
+  frames: document.getElementById('framesSelect'),
+  size: document.getElementById('sizeSelect'),
+  pitch: document.getElementById('pitchRange'),
+  thick: document.getElementById('thickRange'),
+  bevel: document.getElementById('bevelRange'),
+  outline: document.getElementById('outlineRange'),
+  aa: document.getElementById('aaSelect'),
+  shadow: document.getElementById('shadowCheck'),
+  status: document.getElementById('statusText'),
+  meta: document.getElementById('metaLabel'),
+  angleLabel: document.getElementById('angleLabel')
+};
+
+function hexToRgbNorm(hex) {
+  const v = parseInt(hex.slice(1), 16);
+  return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+}
+
+function getConfig(overrideShape) {
+  const shaderMap = { arcade: 0, metallic: 1, cel: 2 };
+  return {
+    shape: overrideShape || els.shape.value,
+    shaderId: shaderMap[els.shader.value] || 0,
+    rgb: hexToRgbNorm(els.color.value),
+    brightness: parseInt(els.brightness.value, 10) / 100,
+    frames: parseInt(els.frames.value, 10),
+    cellSize: parseInt(els.size.value, 10),
+    pitchRad: (parseInt(els.pitch.value, 10) * Math.PI) / 180,
+    thick: parseInt(els.thick.value, 10) / 100,
+    bevel: parseInt(els.bevel.value, 10) / 100,
+    outline: parseInt(els.outline.value, 10),
+    aa: parseInt(els.aa.value, 10),
+    shadow: els.shadow.checked
+  };
+}
+
+let activeMesh = null;
+function rebuildActiveMesh() {
+  const cfg = getConfig();
+  activeMesh = buildMeshForShape(cfg.shape, cfg.thick, cfg.bevel);
+  uploadMesh(activeMesh);
+}
+
+function renderSpriteSheet(targetCanvas, overrideShape) {
+  const cfg = getConfig(overrideShape);
+  if (overrideShape) {
+    uploadMesh(buildMeshForShape(overrideShape, cfg.thick, cfg.bevel));
+  } else if (!activeMesh) {
+    rebuildActiveMesh();
+  }
+
+  const cols = Math.ceil(Math.sqrt(cfg.frames));
+  const rows = Math.ceil(cfg.frames / cols);
+  targetCanvas.width = cols * cfg.cellSize;
+  targetCanvas.height = rows * cfg.cellSize;
+
+  const ctx = targetCanvas.getContext('2d');
+  ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+
+  for (let f = 0; f < cfg.frames; f++) {
+    const yaw = (f / cfg.frames) * Math.PI * 2;
+    const col = f % cols;
+    const row = Math.floor(f / cols);
+    renderFrameToCanvas(ctx, col * cfg.cellSize, row * cfg.cellSize, cfg.cellSize, yaw, cfg);
+  }
+
+  if (overrideShape && activeMesh) {
+    uploadMesh(activeMesh);
+  }
+  return { cols, rows, cfg };
+}
+
+const sheetCanvas = document.getElementById('sheetCanvas');
+const previewCanvas = document.getElementById('previewCanvas');
+const previewCtx = previewCanvas.getContext('2d');
+
+function updateAll() {
+  document.getElementById('brightnessVal').textContent = els.brightness.value + '%';
+  document.getElementById('pitchVal').textContent = els.pitch.value + '°';
+  document.getElementById('thickVal').textContent = (parseInt(els.thick.value, 10) / 100).toFixed(2);
+  document.getElementById('bevelVal').textContent = els.bevel.value + '%';
+  document.getElementById('outlineVal').textContent = els.outline.value + 'px';
+
+  rebuildActiveMesh();
+  const { cols, rows, cfg } = renderSpriteSheet(sheetCanvas);
+  els.meta.innerHTML = `<strong>Sheet Size:</strong> ${sheetCanvas.width} × ${sheetCanvas.height} px (${cols} × ${rows} grid, ${cfg.frames} frames @ ${cfg.cellSize}×${cfg.cellSize} px)`;
+}
+
+// Live Spin Preview Loop
+let previewDeg = 0;
+let lastTime = 0;
+function animatePreview(ts) {
+  if (!lastTime) lastTime = ts;
+  const dt = (ts - lastTime) / 1000;
+  lastTime = ts;
+  previewDeg = (previewDeg + dt * 75) % 360;
+  els.angleLabel.textContent = `Live Spin Preview: ${Math.round(previewDeg)}°`;
+
+  if (activeMesh) {
+    const cfg = getConfig();
+    previewCtx.clearRect(0, 0, 160, 160);
+    renderFrameToCanvas(previewCtx, 0, 0, 160, (previewDeg * Math.PI) / 180, cfg);
+  }
+  requestAnimationFrame(animatePreview);
+}
+
+// Swatches
+document.querySelectorAll('.swatch').forEach(sw => {
+  sw.addEventListener('click', () => {
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    sw.classList.add('active');
+    els.color.value = sw.dataset.color;
+    updateAll();
+  });
+});
+
+els.color.addEventListener('input', () => {
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+  updateAll();
+});
+
+[els.shape, els.shader, els.brightness, els.frames, els.size, els.pitch, els.thick, els.bevel, els.outline, els.aa, els.shadow].forEach(el => {
+  el.addEventListener('input', updateAll);
+  el.addEventListener('change', updateAll);
+});
+
+// Downloads
+function downloadCanvas(canvas, filename) {
+  return new Promise(resolve => {
+    canvas.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+        resolve();
+      }, 250);
+    }, 'image/png');
+  });
+}
+
+document.getElementById('downloadBtn').addEventListener('click', async () => {
+  const cfg = getConfig();
+  const fname = `arrow_${cfg.shape}_${cfg.frames}f_${cfg.cellSize}px.png`;
+  els.status.textContent = `Exporting ${fname}...`;
+  await downloadCanvas(sheetCanvas, fname);
+  els.status.textContent = `Downloaded ${fname}`;
+});
+
+document.getElementById('batchBtn').addEventListener('click', async () => {
+  const shapes = ['classic', 'chevron', 'circle', 'dart'];
+  const offCanvas = document.createElement('canvas');
+  const cfg = getConfig();
+  for (const s of shapes) {
+    const fname = `arrow_${s}_${cfg.frames}f_${cfg.cellSize}px.png`;
+    els.status.textContent = `Rendering & exporting ${fname}...`;
+    await new Promise(r => setTimeout(r, 40));
+    renderSpriteSheet(offCanvas, s);
+    await downloadCanvas(offCanvas, fname);
+  }
+  els.status.textContent = 'Exported all 4 silhouettes!';
+});
+
+updateAll();
+requestAnimationFrame(animatePreview);
+</script>
+</body>
+</html>

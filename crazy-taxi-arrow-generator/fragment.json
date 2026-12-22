@@ -1,0 +1,5 @@
+{
+  "title": "Crazy Taxi Arrow Generator",
+  "description": "Render a spinning 3D arrow in four silhouettes and export transparent sprite sheets.",
+  "tags": ["Game UI", "WebGL", "Sprite Sheet"]
+}
