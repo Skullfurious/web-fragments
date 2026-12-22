@@ -76,7 +76,14 @@
       <!-- Left: Scoured Sound Results -->
       <section class="results-pane" aria-label="Search results">
         <div class="pane-header">
-          <h2 id="resultsTitle">Scoured Sounds</h2>
+          <div class="pane-tabs" role="tablist" aria-label="Sound lists">
+            <button id="tabResultsBtn" type="button" class="pane-tab active" role="tab" aria-selected="true">
+              <span id="resultsTitle">Scoured Sounds</span>
+            </button>
+            <button id="tabFavoritesBtn" type="button" class="pane-tab" role="tab" aria-selected="false">
+              ★ Favorites <span id="favCountBadge" class="tab-count">0</span>
+            </button>
+          </div>
           <span id="resultsMeta" class="meta-text">Ready to scour</span>
         </div>
         <div id="resultsStatus" class="status-banner hidden"></div>
@@ -97,7 +104,10 @@
         <div id="studioActive" class="studio-active hidden">
           <div class="studio-header">
             <div class="studio-title-wrap">
-              <h2 id="studioTitle">Sound Title</h2>
+              <div class="studio-title-row">
+                <h2 id="studioTitle">Sound Title</h2>
+                <button id="studioFavBtn" type="button" class="fav-btn" title="Favorite this sound" aria-label="Favorite this sound">☆</button>
+              </div>
               <div class="studio-submeta">
                 <span id="studioSourceBadge" class="badge">Source</span>
                 <span id="studioLicense" class="meta-text">License</span>
