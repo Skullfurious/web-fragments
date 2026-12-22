@@ -1,6 +1,7 @@
 import { scourWebSounds, formatDuration, sanitizeFilename } from './scourer.js';
 import { analyzeAudioBuffer, processAudioBuffer } from './dsp.js';
 import { exportAudioBuffer } from './encoders.js';
+import { AudioRouter } from './audio-routing.js';
 
 // --- DOM References ---
 const searchForm = document.getElementById('searchForm');
@@ -64,6 +65,11 @@ const exportBtn = document.getElementById('exportBtn');
 const exportBtnText = document.getElementById('exportBtnText');
 const exportStatus = document.getElementById('exportStatus');
 
+const outputDeviceSelect = document.getElementById('outputDeviceSelect');
+const refreshDevicesBtn = document.getElementById('refreshDevicesBtn');
+const micPassthroughCheck = document.getElementById('micPassthroughCheck');
+const routingStatus = document.getElementById('routingStatus');
+
 // --- State ---
 const FAVORITES_KEY = 'soundboard-scourer:favorites:v1';
 let favorites = loadFavorites();
@@ -71,6 +77,7 @@ let activeListTab = 'results'; // 'results' | 'favorites'
 
 let audioCtx = null;
 let analyserNode = null;
+const audioRouter = new AudioRouter();
 let quickAudio = new Audio();
 quickAudio.crossOrigin = 'anonymous';
 let quickPlayingId = null;
@@ -615,9 +622,10 @@ function startStudioPlayback(offsetSec = 0) {
     analyserNode = ctx.createAnalyser();
     analyserNode.fftSize = 256;
     analyserNode.smoothingTimeConstant = 0.78;
+    const routedDest = audioRouter.attachContext(ctx);
+    analyserNode.connect(routedDest);
   }
   src.connect(analyserNode);
-  analyserNode.connect(ctx.destination);
 
   playOffset = Math.max(0, Math.min(offsetSec, buf.duration - 0.01));
   playStartTime = ctx.currentTime;
@@ -974,10 +982,85 @@ formatPills.forEach((pill) => {
   });
 });
 
+// --- Audio Output Device Routing ---
+async function populateOutputDevices(unlockLabels = false) {
+  try {
+    const { devices, supported, labelsUnlocked } = await audioRouter.listOutputDevices(unlockLabels);
+    outputDeviceSelect.innerHTML = '';
+
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = '';
+    defaultOpt.textContent = 'System Default Output';
+    outputDeviceSelect.appendChild(defaultOpt);
+
+    if (!supported) {
+      outputDeviceSelect.disabled = true;
+      routingStatus.textContent = 'Output switching requires Chromium/Edge/Firefox';
+      return;
+    }
+
+    outputDeviceSelect.disabled = false;
+    devices.forEach((dev, idx) => {
+      if (dev.deviceId === 'default') return;
+      const opt = document.createElement('option');
+      opt.value = dev.deviceId;
+      opt.textContent = dev.label || `Audio Output ${idx + 1} (click Unlock Devices)`;
+      if (dev.deviceId === audioRouter.selectedSinkId) opt.selected = true;
+      outputDeviceSelect.appendChild(opt);
+    });
+
+    if (audioRouter.selectedSinkId && !devices.some((d) => d.deviceId === audioRouter.selectedSinkId)) {
+      outputDeviceSelect.value = '';
+    }
+
+    routingStatus.textContent = labelsUnlocked
+      ? `${devices.length} output device${devices.length === 1 ? '' : 's'} ready`
+      : 'Click "Unlock / Refresh Devices" to show device names';
+  } catch (err) {
+    routingStatus.textContent = `Device lookup failed: ${err.message}`;
+  }
+}
+
+outputDeviceSelect.addEventListener('change', async () => {
+  try {
+    const ctx = ensureAudioContext();
+    audioRouter.attachContext(ctx);
+    await audioRouter.setOutputDevice(outputDeviceSelect.value, quickAudio);
+    const label = outputDeviceSelect.options[outputDeviceSelect.selectedIndex]?.textContent || 'Default';
+    routingStatus.textContent = `Routed to: ${label}`;
+  } catch (err) {
+    routingStatus.textContent = `Could not switch output: ${err.message}`;
+  }
+});
+
+refreshDevicesBtn.addEventListener('click', () => populateOutputDevices(true));
+
+micPassthroughCheck.addEventListener('change', async () => {
+  try {
+    const ctx = ensureAudioContext();
+    if (micPassthroughCheck.checked) {
+      await audioRouter.setMicPassthrough(true, ctx, 1.0);
+      routingStatus.textContent = 'Live Mic + Soundboard mixing active';
+      populateOutputDevices(false);
+    } else {
+      audioRouter.stopMicPassthrough();
+      routingStatus.textContent = 'Mic passthrough stopped';
+    }
+  } catch (err) {
+    micPassthroughCheck.checked = false;
+    routingStatus.textContent = `Mic error: ${err.message}`;
+  }
+});
+
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+  navigator.mediaDevices.addEventListener('devicechange', () => populateOutputDevices(false));
+}
+
 exportBtn.addEventListener('click', handleExport);
 window.addEventListener('resize', drawWaveform);
 
 // --- Initial Boot ---
 updateFavoritesUI();
 updateSliderReadouts();
+populateOutputDevices(false);
 runSearch('airhorn');

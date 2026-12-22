@@ -658,12 +658,62 @@ html, body {
 /* Waveform */
 .waveform-card,
 .controls-card,
+.routing-card,
 .export-card {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 0.85rem;
   margin-bottom: 0.85rem;
+}
+
+.routing-row {
+  margin-bottom: 0.55rem;
+}
+
+.device-select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.48rem 0.65rem;
+  font-size: 13px;
+  outline: none;
+}
+
+.device-select:focus {
+  border-color: var(--accent);
+}
+
+.routing-mic-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+
+.wasm-note {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.wasm-note summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  user-select: none;
+}
+
+.wasm-note p {
+  margin: 0.45rem 0 0;
+  line-height: 1.45;
 }
 
 .export-card {

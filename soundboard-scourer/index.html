@@ -242,6 +242,36 @@
             </div>
           </div>
 
+          <!-- Soundpad / Audio Output Routing -->
+          <div class="routing-card">
+            <div class="controls-header">
+              <h3>Audio Output &amp; Soundpad Routing</h3>
+              <button id="refreshDevicesBtn" type="button" class="text-btn" title="Grant audio permission to show real device names">Unlock / Refresh Devices</button>
+            </div>
+            <div class="routing-row">
+              <label for="outputDeviceSelect" class="sr-only">Output Audio Device</label>
+              <select id="outputDeviceSelect" class="device-select">
+                <option value="">System Default Output</option>
+              </select>
+            </div>
+            <div class="routing-mic-row">
+              <label class="checkbox-inline" style="margin-left:0;">
+                <input id="micPassthroughCheck" type="checkbox" />
+                <span>Mix Live Mic → Output Device (Soundpad Mode)</span>
+              </label>
+              <span id="routingStatus" class="meta-text"></span>
+            </div>
+            <details class="wasm-note">
+              <summary>Can WebAssembly hook directly into my mic like Soundpad?</summary>
+              <p>
+                <strong>Browser Sandbox Limit:</strong> Neither JavaScript nor <strong>WebAssembly (WASM)</strong> can inject audio directly into a hardware microphone driver or install a Windows APO (how native Soundpad works).
+              </p>
+              <p>
+                <strong>Working Soundpad Setup:</strong> Install a free virtual audio cable (like <em>VB-Cable</em> on Windows or <em>BlackHole</em> on macOS), pick it in the <strong>Output Device</strong> dropdown above, optionally check <strong>Mix Live Mic</strong>, and select that virtual cable as your microphone in Discord, OBS, or your game.
+              </p>
+            </details>
+          </div>
+
           <!-- Multi-Format Export -->
           <div class="export-card">
             <div class="controls-header">
