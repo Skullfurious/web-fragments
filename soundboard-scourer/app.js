@@ -1,7 +1,7 @@
-import { scourWebSounds, formatDuration, sanitizeFilename } from './scourer.js';
-import { analyzeAudioBuffer, processAudioBuffer } from './dsp.js';
-import { exportAudioBuffer } from './encoders.js';
-import { AudioRouter } from './audio-routing.js';
+import { scourWebSounds, formatDuration, sanitizeFilename } from './scourer.js?v=20261222-2';
+import { analyzeAudioBuffer, processAudioBuffer } from './dsp.js?v=20261222-2';
+import { exportAudioBuffer } from './encoders.js?v=20261222-2';
+import { AudioRouter } from './audio-routing.js?v=20261222-2';
 
 // --- DOM References ---
 const searchForm = document.getElementById('searchForm');

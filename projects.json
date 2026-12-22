@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-22T22:49:51.596Z",
+  "generatedAt": "2026-12-22T22:55:59.555Z",
   "repo": "Skullfurious/web-fragments",
   "count": 5,
   "projects": [
     {
       "slug": "soundboard-scourer",
       "title": "Soundboard Scourer & Audio Studio",
-      "description": "Scours the web for free soundboard MP3s with loudness taming, spectral noise reduction, de-bitcrush restoration, audio enhancement, and multi-format export (MP3, WAV, FLAC, OGG/Opus, AIFF).",
+      "description": "Scours 5 free web audio sources for soundboard MP3s with auto dead-air trimming, live soundwaves, favorites, Soundpad output device routing, loudness taming, noise reduction, de-bitcrush restoration, ",
       "tags": [
         "Audio",
         "Web Audio",
@@ -17,7 +17,7 @@
       "href": "./soundboard-scourer/",
       "preview": null,
       "featured": true,
-      "updatedAt": "2026-12-22T22:49:41.149Z"
+      "updatedAt": "2026-12-22T18:55:41-04:00"
     },
     {
       "slug": "wow-forever-professions",
