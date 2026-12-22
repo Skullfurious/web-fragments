@@ -1,0 +1,5 @@
+{
+  "title": "Bell Sprite Studio",
+  "description": "Animate a 3D metallic bell with a looping light and custom FPS, then export a transparent sprite sheet and frame data.",
+  "tags": ["Game UI", "WebGL", "Sprite Sheet"]
+}

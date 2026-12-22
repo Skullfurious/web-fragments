@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bell Sprite Studio</title>
+<meta name="description" content="Animate a 3D metallic bell with a looping light, then export a transparent sprite sheet for game UI.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#15171c;color:#e8eaf0;font:13px/1.4 system-ui,sans-serif}
+main{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+aside{padding:14px;background:#1d2027;overflow-y:auto;max-height:100vh}
+section{padding:18px;display:flex;flex-direction:column;gap:14px;align-items:center;min-width:0}
+h1{font-size:15px;margin:0 0 4px}
+fieldset{border:1px solid #333844;border-radius:8px;margin:10px 0 0;padding:8px 10px}
+legend{color:#9aa3b5;font-weight:600;padding:0 4px}
+label{display:grid;grid-template-columns:112px 1fr 40px;align-items:center;gap:6px;margin:5px 0}
+label>select,label>input[type=number],label>input[type=color]{grid-column:2/4;width:100%}
+input,select,button{font:inherit;color:inherit;background:#2a2e38;border:1px solid #404654;border-radius:5px;padding:3px 6px}
+input[type=range]{padding:0;border:0;background:none;width:100%;min-width:0}
+input[type=checkbox]{justify-self:start}
+output{text-align:right;color:#9aa3b5;font-variant-numeric:tabular-nums}
+button{cursor:pointer;padding:6px 12px}
+button.primary{background:#3b6cf0;border-color:#3b6cf0;font-weight:600}
+button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.bg-dark{background:#262a33}
+.bg-light{background:#c9ced8}
+.bg-check{background:repeating-conic-gradient(#3a3f4a 0 25%,#2b2f38 0 50%) 0 0/20px 20px}
+.bg-blue{background:#2f5fb8}
+#view{width:min(420px,100%);aspect-ratio:1;border-radius:12px}
+#actual{border-radius:6px;max-width:100%}
+#scrub{width:min(420px,100%)}
+#info,#status{color:#9aa3b5;text-align:center;max-width:560px}
+#warn{color:#ffc46b;text-align:center;max-width:560px}
+#sheetWrap{max-width:100%;max-height:420px;overflow:auto;border-radius:8px}
+#sheetWrap canvas{display:block;max-width:100%;height:auto}
+@media(max-width:700px){main{grid-template-columns:1fr}aside{max-height:none;order:2}}
+</style>
+</head>
+<body>
+<main>
+<aside>
+<a href="../" style="color:#9aa3b5;text-decoration:none">← web-fragments</a>
+<h1>Bell Sprite Studio</h1>
+<fieldset><legend>Animation</legend>
+<label>FPS <input id="fps" type="number" min="1" max="120" value="24"></label>
+<label>Frames in loop <input id="frames" type="number" min="1" max="256" value="24"></label>
+</fieldset>
+<fieldset><legend>Light</legend>
+<label>Motion <select id="lightMode">
+<option value="orbit">Orbit (circles the face)</option>
+<option value="swing">Side to side</option>
+<option value="turntable">Full turn (goes behind)</option>
+<option value="shine">Shine streak pass</option>
+<option value="static">Static</option></select></label>
+<label>Loops <input id="lightCycles" type="range" min="1" max="4" value="1"><output></output></label>
+<label>Start angle <input id="lightStart" type="range" min="0" max="360" value="135"><output></output></label>
+<label>Off-center <input id="lightOff" type="range" min="10" max="85" value="55"><output></output></label>
+<label>Intensity <input id="intensity" type="range" min="0" max="200" value="100"><output></output></label>
+</fieldset>
+<fieldset><legend>Ringing</legend>
+<label>Ring the bell <input id="ring" type="checkbox" checked></label>
+<label>Style <select id="ringStyle"><option value="burst">Ring, then settle</option><option value="steady">Continuous swing</option></select></label>
+<label>Swing angle <input id="angle" type="range" min="0" max="35" value="18"><output></output></label>
+<label>Swings per loop <input id="swings" type="range" min="1" max="8" value="3"><output></output></label>
+<label>Clapper swing <input id="clapper" type="range" min="0" max="20" value="10"><output></output></label>
+</fieldset>
+<fieldset><legend>Look</legend>
+<label>Metal depth <input id="metal" type="range" min="0" max="100" value="75"><output></output></label>
+<label>Polish <input id="polish" type="range" min="0" max="100" value="60"><output></output></label>
+<label>Tint <input id="tint" type="color" value="#ffffff"></label>
+<label>View tilt <input id="tilt" type="range" min="-25" max="25" value="0"><output></output></label>
+<label>Outline px <input id="outline" type="range" min="0" max="8" value="0"><output></output></label>
+<label>Outline color <input id="outlineColor" type="color" value="#303848"></label>
+</fieldset>
+<fieldset><legend>Export</legend>
+<label>Frame size <select id="size"><option>64</option><option>128</option><option selected>256</option><option>512</option><option>1024</option></select></label>
+<label>Columns (0 = auto) <input id="cols" type="number" min="0" max="256" value="0"></label>
+<label>Gap between px <input id="gap" type="number" min="0" max="64" value="0"></label>
+<label>Edge margin <input id="margin" type="range" min="0" max="20" value="4"><output></output></label>
+</fieldset>
+</aside>
+<section>
+<canvas id="view" class="bg-dark" width="420" height="420" aria-label="Animated bell preview"></canvas>
+<input id="scrub" type="range" min="0" value="0" aria-label="Frame">
+<div class="row">
+<button id="prev" aria-label="Previous frame">◀ Step</button>
+<button id="play">Pause</button>
+<button id="next" aria-label="Next frame">Step ▶</button>
+<select id="bg" aria-label="Preview background"><option value="bg-dark">Dark</option><option value="bg-check">Checker</option><option value="bg-blue">Blue</option><option value="bg-light">Light</option></select>
+</div>
+<div id="info"></div>
+<div id="warn"></div>
+<div class="row"><span style="color:#9aa3b5">Actual size:</span><canvas id="actual" class="bg-dark"></canvas></div>
+<div class="row">
+<button id="exportPng" class="primary">Export sprite sheet (PNG)</button>
+<button id="exportJson">Export frame data (JSON)</button>
+</div>
+<div id="status" role="status">PNG export has a transparent background.</div>
+<div id="sheetWrap" class="bg-check" hidden></div>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2, RAD=Math.PI/180;
+
+/* ---------- geometry: units are pixels of the 1254px reference image ---------- */
+const P=(r,py)=>[r,627-py];
+function spline(pts,steps){           // Catmull-Rom through the traced flare points
+  const out=[];
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[Math.max(i-1,0)],b=pts[i],c=pts[i+1],d=pts[Math.min(i+2,pts.length-1)];
+    for(let s=0;s<steps;s++){
+      const t=s/steps,t2=t*t,t3=t2*t;
+      out.push([0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(3*b[k]-a[k]-3*c[k]+d[k])*t3)));
+    }
+  }
+  out.push(pts[pts.length-1]);return out;
+}
+function bellProfile(){
+  const p=[];
+  for(let i=0;i<=32;i++){const a=i/32*Math.PI/2;p.push(P(314*Math.sin(a),600-320*Math.cos(a)));}
+  const flare=[[314,720],[316,750],[323,780],[342,825],[363,855],[386,878],[406,900],[416,915],[420.5,935],[420.5,955],[413,973],[400,984],[382,989]].map(q=>P(...q));
+  p.push(...spline(flare,5));
+  [[350,989],[335,975],[305,890],[282,790],[270,620],[230,480],[140,385],[0,360]].forEach(q=>p.push(P(...q)));
+  return p;
+}
+function clapperProfile(){
+  const p=[P(0,1019),P(97,1019),P(102,1021),P(104,1027)];
+  for(let i=1;i<=24;i++){const a=i/24*Math.PI/2;p.push(P(104*Math.cos(a),1027+96*Math.sin(a)));}
+  return p;
+}
+function lathe(profile,seg=128){
+  const segN=[];
+  for(let i=0;i<profile.length-1;i++){
+    const dr=profile[i+1][0]-profile[i][0],dy=profile[i+1][1]-profile[i][1],l=Math.hypot(dr,dy)||1;
+    segN.push([-dy/l,dr/l]);
+  }
+  const unit=(a,b)=>{const x=a[0]+b[0],y=a[1]+b[1],l=Math.hypot(x,y)||1;return[x/l,y/l];};
+  const sharp=(a,b)=>a[0]*b[0]+a[1]*b[1]<Math.cos(50*RAD);   // keep hard edges crisp
+  const v=[],idx=[];
+  for(let i=0;i<profile.length-1;i++){
+    const n=segN[i],prev=segN[i-1]||n,next=segN[i+1]||n;
+    const n0=sharp(prev,n)?n:unit(prev,n), n1=sharp(n,next)?n:unit(n,next);
+    const base=v.length/6;
+    for(let j=0;j<=seg;j++){
+      const a=j/seg*TAU,c=Math.cos(a),s=Math.sin(a);
+      [[profile[i],n0],[profile[i+1],n1]].forEach(([q,m])=>v.push(q[0]*c,q[1],q[0]*s,m[0]*c,m[1],m[0]*s));
+    }
+    for(let j=0;j<seg;j++){const k=base+j*2;idx.push(k,k+1,k+2,k+2,k+1,k+3);}
+  }
+  return {v,idx};
+}
+function torus(cy,R,r,su=96,sv=32){
+  const v=[],idx=[];
+  for(let i=0;i<=su;i++)for(let j=0;j<=sv;j++){
+    const u=i/su*TAU,w=j/sv*TAU,nx=Math.cos(w)*Math.cos(u),ny=Math.cos(w)*Math.sin(u),nz=Math.sin(w);
+    v.push(R*Math.cos(u)+r*nx,cy+R*Math.sin(u)+r*ny,r*nz,nx,ny,nz);
+  }
+  for(let i=0;i<su;i++)for(let j=0;j<sv;j++){const a=i*(sv+1)+j,b=a+sv+1;idx.push(a,b,a+1,a+1,b,b+1);}
+  return {v,idx};
+}
+
+/* ---------- WebGL ---------- */
+const glc=document.createElement('canvas');
+const gl=glc.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
+if(!gl){document.body.textContent='This applet needs WebGL 2. Turn on hardware acceleration or use a current Chrome, Edge, Firefox or Safari.';throw new Error('no webgl2');}
+const VS=`#version 300 es
+layout(location=0) in vec3 p; layout(location=1) in vec3 n;
+uniform mat4 model; uniform vec3 fit; // fit = (centerX, centerY, halfSize)
+out vec3 vN; out vec2 vS;
+void main(){
+  vec4 w=model*vec4(p,1.);
+  vN=mat3(model)*n;
+  vS=(w.xy-fit.xy)/fit.z;
+  gl_Position=vec4(vS,-w.z/2000.,1.);
+}`;
+const FS=`#version 300 es
+precision highp float;
+in vec3 vN; in vec2 vS; out vec4 o;
+uniform vec3 L,tint; uniform float intensity,metal,polish,streak,streakOn;
+void main(){
+  vec3 n=normalize(vN), V=vec3(0,0,1), R=reflect(-V,n);
+  float diff=pow(max(dot(n,L)*.5+.5,0.),1.6);
+  // studio reflection: bright sky, dark horizon band, soft floor bounce
+  float env=mix(.48,1.0,smoothstep(-.15,.75,R.y));
+  env=mix(env,.72,1.-smoothstep(-1.,-.55,R.y));
+  env-=.16*exp(-pow((R.y+.12)*6.,2.));
+  env+=.09*exp(-pow((R.x+.62)*3.5,2.))+.05*exp(-pow((R.x-.72)*4.,2.));
+  float sh=mix(12.,140.,polish);
+  float rl=max(dot(R,L),0.);
+  float spec=pow(rl,sh)*mix(.3,.85,polish)+pow(rl,5.)*.16;
+  float shade=.32+.44*diff*intensity+.26*env-.20*streakOn;
+  float rim=pow(1.-clamp(n.z,0.,1.),3.);
+  shade-=rim*.22;
+  vec3 cool=vec3(.80,.85,.95);
+  vec3 col=mix(cool,vec3(1),smoothstep(.45,.95,shade))*shade+spec*intensity;
+  col+=rim*.20*max(dot(n.xy,L.xy),0.)*intensity;
+  col=mix(col,.86+.14*(1.-exp(-(col-.86)/.14)),step(.86,col)); // soft highlight roll-off
+  // diagonal shine streak
+  float d=(vS.x+vS.y*.55)-streak;
+  col+=streakOn*intensity*(.55*exp(-d*d*45.)+.3*exp(-pow((d+.28)*16.,2.)));
+  col=mix(vec3(.993),col,metal);
+  col*=tint;
+  o=vec4(clamp(col,0.,1.),1.);
+}`;
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const prog=gl.createProgram();
+gl.attachShader(prog,shader(gl.VERTEX_SHADER,VS));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+const U={};['model','fit','L','tint','intensity','metal','polish','streak','streakOn'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+function mesh(g){
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.v),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);
+  gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(g.idx),gl.STATIC_DRAW);
+  return {vao,count:g.idx.length,v:g.v};
+}
+const body=mesh(lathe(bellProfile())), loop=mesh(torus(627-253,94,28)), clap=mesh(lathe(clapperProfile(),96));
+
+/* ---------- matrices (column-major) ---------- */
+function mul(a,b){const r=new Array(16);for(let c=0;c<4;c++)for(let i=0;i<4;i++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+i]*b[c*4+k];r[c*4+i]=s;}return r;}
+function rotZ(a,py){const c=Math.cos(a),s=Math.sin(a);return[c,s,0,0, -s,c,0,0, 0,0,1,0, s*py,py-c*py,0,1];} // rotate about (0,py)
+function rotX(a){const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1];}
+
+/* ---------- animation: everything is a function of the frame index ---------- */
+function settings(){
+  const num=(id,lo,hi,d)=>{const x=parseFloat($(id).value);return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):d;};
+  const int=(id,lo,hi,d)=>Math.round(num(id,lo,hi,d));
+  const hex=$('tint').value;
+  return {
+    fps:num('fps',1,120,24), frames:int('frames',1,256,24),
+    lightMode:$('lightMode').value, lightCycles:int('lightCycles',1,4,1), lightStart:num('lightStart',0,360,135)*RAD,
+    lightOff:num('lightOff',10,85,55)*RAD, intensity:num('intensity',0,200,100)/100,
+    ring:$('ring').checked, ringStyle:$('ringStyle').value, angle:num('angle',0,35,18)*RAD,
+    swings:int('swings',1,8,3), clapper:num('clapper',0,20,10)*RAD,
+    metal:num('metal',0,100,75)/100, polish:num('polish',0,100,60)/100,
+    tint:[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255), tilt:num('tilt',-25,25,0)*RAD,
+    outline:num('outline',0,8,0), outlineColor:$('outlineColor').value,
+    size:int('size',16,1024,256), cols:int('cols',0,256,0), gap:int('gap',0,64,0), margin:num('margin',0,20,4)/100
+  };
+}
+function pose(s,i){
+  const t=i/s.frames;            // never reaches 1, so the last frame is not a copy of the first
+  let bell=0,rel=0;
+  if(s.ring){
+    const ph=TAU*s.swings*t;
+    const env=s.ringStyle==='burst'?Math.min(1,t/.08)*(1-t)*(1-t)/(.92*.92):1;
+    bell=s.angle*env*Math.sin(ph);
+    rel=s.clapper*env*Math.sin(ph-1.9);   // clapper trails the shell
+  }
+  const view=rotX(s.tilt);
+  const shell=mul(view,rotZ(bell,467));
+  return {t,bell,rel,shell,clap:mul(shell,rotZ(rel,177))};
+}
+function light(s,t){
+  const ph=TAU*s.lightCycles*t, off=s.lightOff;
+  let a=s.lightStart,streak=0,streakOn=0;
+  if(s.lightMode==='orbit')a+=ph;
+  if(s.lightMode==='shine'){streakOn=1;streak=-2.6+5.2*((s.lightCycles*t)%1);}
+  let L=[Math.sin(off)*Math.cos(a),Math.sin(off)*Math.sin(a),Math.cos(off)];
+  if(s.lightMode==='swing'){const az=Math.sin(ph)*off*1.3,el=30*RAD;L=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)];}
+  if(s.lightMode==='turntable'){const az=s.lightStart+ph,el=30*RAD;L=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)];}
+  return {L,streak,streakOn};
+}
+// One framing for the whole loop, so the bell never clips or jitters.
+let fitKey='',fitVal;
+function computeFit(s){
+  const key=[s.frames,s.ring,s.ringStyle,s.angle,s.swings,s.clapper,s.tilt,s.margin,s.outline,s.size].join();
+  if(key===fitKey)return fitVal;
+  let mx=0,lo=1e9,hi=-1e9;
+  const thin=m=>{const a=[];for(let k=0;k<m.v.length;k+=6*5)a.push(m.v[k],m.v[k+1],m.v[k+2]);return a;};
+  const sets=[thin(body),thin(loop),thin(clap)];
+  for(let i=0;i<s.frames;i++){
+    const p=pose(s,i);
+    [p.shell,p.shell,p.clap].forEach((M,n)=>{const v=sets[n];for(let k=0;k<v.length;k+=3){
+      const x=M[0]*v[k]+M[4]*v[k+1]+M[8]*v[k+2]+M[12], y=M[1]*v[k]+M[5]*v[k+1]+M[9]*v[k+2]+M[13];
+      if(Math.abs(x)>mx)mx=Math.abs(x); if(y<lo)lo=y; if(y>hi)hi=y;
+    }});
+  }
+  const pad=Math.min(.4,s.margin+(s.outline+1)/s.size);
+  fitKey=key;fitVal=[0,(lo+hi)/2,Math.max(mx,(hi-lo)/2)/(1-2*pad)];
+  return fitVal;
+}
+
+/* ---------- render one frame ---------- */
+const work=[document.createElement('canvas'),document.createElement('canvas'),document.createElement('canvas')];
+function ctxFor(c,w){c.width=c.height=w;const x=c.getContext('2d');x.imageSmoothingQuality='high';return x;}
+function renderFrame(s,i,px,target){
+  const ss=px<=256?4:px<=512?3:2, big=px*ss;
+  if(glc.width!==big){glc.width=glc.height=big;}
+  const p=pose(s,i),l=light(s,p.t),fit=computeFit(s);
+  gl.viewport(0,0,big,big);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+  gl.uniform3fv(U.fit,fit);gl.uniform3fv(U.L,l.L);gl.uniform3fv(U.tint,s.tint);
+  gl.uniform1f(U.intensity,s.intensity);gl.uniform1f(U.metal,s.metal);gl.uniform1f(U.polish,s.polish);
+  gl.uniform1f(U.streak,l.streak);gl.uniform1f(U.streakOn,l.streakOn);
+  for(const [m,M] of [[body,p.shell],[loop,p.shell],[clap,p.clap]]){
+    gl.uniformMatrix4fv(U.model,false,M);
+    gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);
+  }
+  // downscale in halving steps for clean edges
+  let src=glc,w=big,n=0;
+  while(w/2>px){w=Math.round(w/2);const x=ctxFor(work[n],w);x.drawImage(src,0,0,w,w);src=work[n];n^=1;}
+  const out=ctxFor(target,px);
+  if(s.outline>0){
+    const o=ctxFor(work[2],px), r=s.outline*px/s.size;
+    for(let k=0;k<32;k++)o.drawImage(src,Math.cos(k/32*TAU)*r,Math.sin(k/32*TAU)*r,px,px);
+    o.globalCompositeOperation='source-in';o.fillStyle=s.outlineColor;o.fillRect(0,0,px,px);
+    out.drawImage(work[2],0,0);
+  }
+  out.drawImage(src,0,0,px,px);
+  return target;
+}
+
+/* ---------- preview ---------- */
+let frame=0,playing=true,acc=0,last=null,dirty=true,busy=false;
+function layout(s){
+  const cols=Math.min(s.frames,s.cols||Math.ceil(Math.sqrt(s.frames))),rows=Math.ceil(s.frames/cols);
+  return {cols,rows,w:cols*s.size+(cols-1)*s.gap,h:rows*s.size+(rows-1)*s.gap};
+}
+function draw(){
+  const s=settings();frame%=s.frames;
+  renderFrame(s,frame,420,$('view'));
+  renderFrame(s,frame,s.size,$('actual'));
+  $('scrub').max=s.frames-1;$('scrub').value=frame;
+  const g=layout(s);
+  $('info').textContent=`Frame ${frame+1}/${s.frames} · ${s.fps} FPS · loop ${(s.frames/s.fps).toFixed(2)} s · sheet ${g.cols}×${g.rows} = ${g.w}×${g.h} px`;
+  const w=[];
+  if(s.ring&&s.swings*4>s.frames)w.push('Too few frames for this many swings; motion will look choppy.');
+  if(s.lightMode!=='static'&&s.lightCycles*8>s.frames)w.push('Few frames per light loop; the light will jump.');
+  if(Math.max(g.w,g.h)>8192)w.push('Sheet is wider or taller than 8192 px; many game engines and devices cannot load it.');
+  else if(Math.max(g.w,g.h)>4096)w.push('Sheet exceeds 4096 px; check your target device\'s texture limit.');
+  $('warn').textContent=w.join(' ');
+}
+function tick(now){
+  if(last===null)last=now;
+  const s=settings();
+  if(playing&&!busy){
+    acc+=Math.min(now-last,1000);
+    const dur=1000/s.fps;
+    if(acc>=dur){const n=Math.floor(acc/dur);acc-=n*dur;frame=(frame+n)%s.frames;dirty=true;}
+  }
+  last=now;
+  if(dirty&&!busy){dirty=false;draw();}
+  requestAnimationFrame(tick);
+}
+function setPlaying(v){playing=v;acc=0;$('play').textContent=v?'Pause':'Play';}
+$('play').onclick=()=>setPlaying(!playing);
+function step(d){setPlaying(false);const n=settings().frames;frame=(frame+d+n)%n;dirty=true;}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('scrub').oninput=e=>{setPlaying(false);frame=+e.target.value;dirty=true;};
+$('bg').onchange=e=>{for(const id of ['view','actual'])$(id).className=e.target.value;};
+function outputs(){document.querySelectorAll('input[type=range]+output').forEach(o=>o.textContent=o.previousElementSibling.value);}
+document.querySelector('aside').addEventListener('input',()=>{outputs();dirty=true;$('sheetWrap').hidden=true;});
+// snap typed numbers back into range once editing ends
+document.querySelectorAll('input[type=number]').forEach(el=>el.addEventListener('change',()=>{
+  const x=Math.round(parseFloat(el.value));
+  el.value=Number.isFinite(x)?Math.min(+el.max,Math.max(+el.min,x)):el.defaultValue;dirty=true;}));
+outputs();
+
+/* ---------- export ---------- */
+function save(filename,blob){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+const baseName=s=>`bell_${s.size}px_${s.frames}f_${s.fps}fps`;
+function frameData(s){
+  const g=layout(s);
+  return {image:baseName(s)+'.png',sheetWidth:g.w,sheetHeight:g.h,frameWidth:s.size,frameHeight:s.size,columns:g.cols,rows:g.rows,
+    frameCount:s.frames,fps:s.fps,loop:true,order:'left-to-right, top-to-bottom',
+    frames:Array.from({length:s.frames},(_,i)=>({x:(i%g.cols)*(s.size+s.gap),y:Math.floor(i/g.cols)*(s.size+s.gap),w:s.size,h:s.size}))};
+}
+async function buildSheet(s){
+  const g=layout(s);
+  if(Math.max(g.w,g.h)>16384||g.w*g.h>16384*8192)throw new Error(`Sheet ${g.w}×${g.h} is too large for a browser. Lower the frame size or frame count.`);
+  const sheet=document.createElement('canvas');sheet.width=g.w;sheet.height=g.h;
+  const x=sheet.getContext('2d'),cell=document.createElement('canvas'),data=frameData(s);
+  for(let i=0;i<s.frames;i++){
+    renderFrame(s,i,s.size,cell);
+    x.drawImage(cell,data.frames[i].x,data.frames[i].y);
+    if(i%8===7){$('status').textContent=`Rendering ${i+1}/${s.frames}…`;await new Promise(r=>setTimeout(r));}
+  }
+  return sheet;
+}
+async function run(fn){
+  if(busy)return;busy=true;$('exportPng').disabled=$('exportJson').disabled=true;
+  try{await fn(settings());}
+  catch(e){$('status').textContent='Export did not finish: '+(e&&e.message||e&&e.code||e);}
+  busy=false;dirty=true;$('exportPng').disabled=$('exportJson').disabled=false;
+}
+$('exportPng').onclick=()=>run(async s=>{
+  const sheet=await buildSheet(s);
+  const blob=await new Promise(r=>sheet.toBlob(r,'image/png'));
+  if(!blob)throw new Error('The browser could not encode a sheet this large.');
+  $('sheetWrap').replaceChildren(sheet);$('sheetWrap').hidden=false;
+  await save(baseName(s)+'.png',blob);
+  $('status').textContent=`Exported ${baseName(s)}.png (${sheet.width}×${sheet.height}, transparent).`;
+});
+$('exportJson').onclick=()=>run(async s=>{
+  await save(baseName(s)+'.json',new Blob([JSON.stringify(frameData(s),null,2)],{type:'application/json'}));
+  $('status').textContent=`Exported ${baseName(s)}.json`;
+});
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
