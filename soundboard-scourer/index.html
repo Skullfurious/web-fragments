@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soundboard Scourer &amp; Audio Studio</title>
+  <meta name="description" content="Scour the web for free soundboard MP3s, tame loud clips with an exact volume slider, reduce noise, restore byte-crushed audio, and export to MP3, WAV, FLAC, OGG/Opus, or AIFF." />
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="../" title="Back to web-fragments">← web-fragments</a>
+        <div class="title-group">
+          <h1>Soundboard Scourer</h1>
+          <p class="subtitle">Scour free web audio, tame loudness, remove noise &amp; bitcrush artifacts, and export in popular formats.</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="btn btn-secondary upload-btn" for="localFileInput" title="Load a local audio file into the studio">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Load Local File
+        </label>
+        <input id="localFileInput" type="file" accept="audio/*" hidden />
+      </div>
+    </header>
+
+    <section class="search-panel" aria-label="Sound search">
+      <form id="searchForm" class="search-form">
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Scour free soundboard sounds (e.g. airhorn, boom, laser, applause, retro)..."
+            autocomplete="off"
+            value="airhorn"
+          />
+        </div>
+        <button id="searchBtn" type="submit" class="btn btn-primary">Scour Web</button>
+      </form>
+
+      <div class="filter-row">
+        <div class="source-toggles" role="group" aria-label="Audio sources">
+          <span class="filter-label">Sources:</span>
+          <label class="source-pill">
+            <input type="checkbox" value="openverse" checked />
+            <span>Openverse / Freesound</span>
+          </label>
+          <label class="source-pill">
+            <input type="checkbox" value="archive" checked />
+            <span>Internet Archive</span>
+          </label>
+          <label class="source-pill">
+            <input type="checkbox" value="wikimedia" checked />
+            <span>Wikimedia</span>
+          </label>
+        </div>
+
+        <div class="quick-chips" role="group" aria-label="Quick soundboard categories">
+          <button type="button" class="chip" data-query="airhorn">Airhorn</button>
+          <button type="button" class="chip" data-query="boom bass impact">Boom</button>
+          <button type="button" class="chip" data-query="8 bit retro game">8-Bit</button>
+          <button type="button" class="chip" data-query="laser sci fi">Sci-Fi</button>
+          <button type="button" class="chip" data-query="cartoon boing">Cartoon</button>
+          <button type="button" class="chip" data-query="applause crowd">Applause</button>
+          <button type="button" class="chip" data-query="laugh funny">Laugh</button>
+          <button type="button" class="chip" data-query="bell ding notification">Alert</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <!-- Left: Scoured Sound Results -->
+      <section class="results-pane" aria-label="Search results">
+        <div class="pane-header">
+          <h2 id="resultsTitle">Scoured Sounds</h2>
+          <span id="resultsMeta" class="meta-text">Ready to scour</span>
+        </div>
+        <div id="resultsStatus" class="status-banner hidden"></div>
+        <div id="resultsList" class="results-list"></div>
+      </section>
+
+      <!-- Right: Audio Studio & Multi-Format Export -->
+      <aside class="studio-pane" id="studioPane" aria-label="Audio Studio">
+        <div id="studioEmpty" class="studio-empty">
+          <div class="empty-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <h3>Audio Studio</h3>
+          <p>Select any sound from the list to inspect its loudness, apply noise reduction or de-bitcrush restoration, and export it in your preferred format.</p>
+          <p class="drop-hint">Or drag &amp; drop a local MP3 / WAV / OGG file right here.</p>
+        </div>
+
+        <div id="studioActive" class="studio-active hidden">
+          <div class="studio-header">
+            <div class="studio-title-wrap">
+              <h2 id="studioTitle">Sound Title</h2>
+              <div class="studio-submeta">
+                <span id="studioSourceBadge" class="badge">Source</span>
+                <span id="studioLicense" class="meta-text">License</span>
+                <a id="studioSourceLink" class="ext-link" href="#" target="_blank" rel="noopener noreferrer">Source Page ↗</a>
+              </div>
+            </div>
+            <div id="studioLoading" class="spinner hidden" title="Processing audio..."></div>
+          </div>
+
+          <!-- Automatic Quality & Loudness Diagnostics -->
+          <div id="diagnosticsBar" class="diagnostics-bar">
+            <div id="diagnosticBadges" class="diagnostic-badges"></div>
+            <div id="diagnosticActions" class="diagnostic-actions"></div>
+          </div>
+
+          <!-- Waveform + Transport -->
+          <div class="waveform-card">
+            <div class="waveform-wrap">
+              <canvas id="waveformCanvas" width="600" height="120"></canvas>
+              <div id="waveformOverlay" class="waveform-overlay hidden">Analyzing &amp; processing…</div>
+            </div>
+            <div class="transport-bar">
+              <div class="transport-left">
+                <button id="playToggleBtn" type="button" class="btn btn-primary btn-sm">
+                  <span id="playBtnIcon">▶</span>
+                  <span id="playBtnText">Play</span>
+                </button>
+                <div class="ab-toggle" role="group" aria-label="Compare Original vs Processed">
+                  <button id="abProcessedBtn" type="button" class="ab-btn active">Processed</button>
+                  <button id="abOriginalBtn" type="button" class="ab-btn">Original</button>
+                </div>
+              </div>
+              <div class="transport-right">
+                <span id="timeReadout" class="mono">0.0s / 0.0s</span>
+              </div>
+            </div>
+            <div class="metrics-strip">
+              <div class="metric">
+                <span class="metric-label">Peak</span>
+                <span id="metricPeak" class="metric-val mono">-- dBFS</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">RMS</span>
+                <span id="metricRms" class="metric-val mono">-- dBFS</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Sample Rate</span>
+                <span id="metricRate" class="metric-val mono">-- Hz</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Clip / Lo-Fi</span>
+                <span id="metricArtifacts" class="metric-val mono">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DSP Controls -->
+          <div class="controls-card">
+            <div class="controls-header">
+              <h3>Volume &amp; Audio Restoration</h3>
+              <button id="resetDspBtn" type="button" class="text-btn">Reset All</button>
+            </div>
+
+            <!-- Volume Slider -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="volumeSlider">
+                  Export Volume
+                  <span class="control-hint">(tame loud sounds before export)</span>
+                </label>
+                <span id="volumeReadout" class="value-pill mono">100% (0.0 dB)</span>
+              </div>
+              <input id="volumeSlider" type="range" min="5" max="200" step="1" value="100" />
+              <div class="volume-quick-row">
+                <button type="button" class="mini-btn" data-vol="25">25%</button>
+                <button type="button" class="mini-btn" data-vol="50">50%</button>
+                <button type="button" class="mini-btn" data-vol="75">75%</button>
+                <button type="button" class="mini-btn" data-vol="100">100%</button>
+                <label class="checkbox-inline">
+                  <input id="safetyLimiterCheck" type="checkbox" checked />
+                  <span>Safety Limiter (-1 dBFS)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Noise Reduction -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="nrSlider">
+                  Noise Reduction
+                  <span class="control-hint">(spectral hiss &amp; rumble cleanup)</span>
+                </label>
+                <span id="nrReadout" class="value-pill mono">0%</span>
+              </div>
+              <input id="nrSlider" type="range" min="0" max="100" step="1" value="0" />
+            </div>
+
+            <!-- De-Bitcrush / Lo-Fi Restoration -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="deBitcrushSlider">
+                  De-Bitcrush &amp; Lo-Fi Restore
+                  <span class="control-hint">(de-clip, anti-staircase &amp; anti-alias)</span>
+                </label>
+                <span id="deBitcrushReadout" class="value-pill mono">0%</span>
+              </div>
+              <input id="deBitcrushSlider" type="range" min="0" max="100" step="1" value="0" />
+            </div>
+
+            <!-- Audio Enhancement -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="enhanceSlider">
+                  Audio Enhancement
+                  <span class="control-hint">(clarity EQ, air shelf &amp; dynamics punch)</span>
+                </label>
+                <span id="enhanceReadout" class="value-pill mono">0%</span>
+              </div>
+              <input id="enhanceSlider" type="range" min="0" max="100" step="1" value="0" />
+            </div>
+          </div>
+
+          <!-- Multi-Format Export -->
+          <div class="export-card">
+            <div class="controls-header">
+              <h3>Export Format</h3>
+              <select id="bitrateSelect" class="bitrate-select" aria-label="MP3 Bitrate">
+                <option value="192" selected>192 kbps</option>
+                <option value="320">320 kbps</option>
+                <option value="128">128 kbps</option>
+              </select>
+            </div>
+
+            <div class="format-pills" id="formatPills" role="radiogroup" aria-label="Output audio format">
+              <button type="button" class="format-pill active" data-format="mp3">
+                <strong>MP3</strong>
+                <span>Universal</span>
+              </button>
+              <button type="button" class="format-pill" data-format="wav">
+                <strong>WAV</strong>
+                <span>Uncompressed</span>
+              </button>
+              <button type="button" class="format-pill" data-format="flac">
+                <strong>FLAC</strong>
+                <span>Lossless</span>
+              </button>
+              <button type="button" class="format-pill" data-format="opus">
+                <strong>OGG / Opus</strong>
+                <span>Discord / Web</span>
+              </button>
+              <button type="button" class="format-pill" data-format="aiff">
+                <strong>AIFF</strong>
+                <span>Studio PCM</span>
+              </button>
+            </div>
+
+            <button id="exportBtn" type="button" class="btn btn-export">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="exportBtnText">Download Processed MP3</span>
+            </button>
+            <div id="exportStatus" class="export-status"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

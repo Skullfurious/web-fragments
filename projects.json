@@ -1,8 +1,24 @@
 {
-  "generatedAt": "2026-12-21T20:33:13.046Z",
+  "generatedAt": "2026-12-22T22:49:51.596Z",
   "repo": "Skullfurious/web-fragments",
-  "count": 2,
+  "count": 5,
   "projects": [
+    {
+      "slug": "soundboard-scourer",
+      "title": "Soundboard Scourer & Audio Studio",
+      "description": "Scours the web for free soundboard MP3s with loudness taming, spectral noise reduction, de-bitcrush restoration, audio enhancement, and multi-format export (MP3, WAV, FLAC, OGG/Opus, AIFF).",
+      "tags": [
+        "Audio",
+        "Web Audio",
+        "DSP",
+        "Soundboard",
+        "Vanilla JS"
+      ],
+      "href": "./soundboard-scourer/",
+      "preview": null,
+      "featured": true,
+      "updatedAt": "2026-12-22T22:49:41.149Z"
+    },
     {
       "slug": "wow-forever-professions",
       "title": "WoW Forever: Profession Leveling (1–300)",
@@ -15,7 +31,7 @@
       "href": "./wow-forever-professions/",
       "preview": null,
       "featured": true,
-      "updatedAt": "2026-12-21T20:33:00.693Z"
+      "updatedAt": "2026-12-21T16:50:56-04:00"
     },
     {
       "slug": "maple-trade-chat",
@@ -30,6 +46,34 @@
       "preview": null,
       "featured": true,
       "updatedAt": "2026-12-21T16:21:43-04:00"
+    },
+    {
+      "slug": "crazy-taxi-arrow-generator",
+      "title": "Crazy Taxi Arrow Generator",
+      "description": "Render a spinning 3D arrow in four silhouettes and export transparent sprite sheets.",
+      "tags": [
+        "Game UI",
+        "WebGL",
+        "Sprite Sheet"
+      ],
+      "href": "./crazy-taxi-arrow-generator/",
+      "preview": "./crazy-taxi-arrow-generator/preview.png",
+      "featured": false,
+      "updatedAt": "2026-12-21T21:53:05-04:00"
+    },
+    {
+      "slug": "bell-sprite-studio",
+      "title": "Bell Sprite Studio",
+      "description": "Animate a 3D metallic bell with a looping light and custom FPS, then export a transparent sprite sheet and frame data.",
+      "tags": [
+        "Game UI",
+        "WebGL",
+        "Sprite Sheet"
+      ],
+      "href": "./bell-sprite-studio/",
+      "preview": "./bell-sprite-studio/preview.png",
+      "featured": false,
+      "updatedAt": "2026-12-21T21:30:04-04:00"
     }
   ]
 }

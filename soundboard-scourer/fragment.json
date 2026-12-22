@@ -1,0 +1,7 @@
+{
+  "title": "Soundboard Scourer & Audio Studio",
+  "description": "Scours the web for free soundboard MP3s with loudness taming, spectral noise reduction, de-bitcrush restoration, audio enhancement, and multi-format export (MP3, WAV, FLAC, OGG/Opus, AIFF).",
+  "tags": ["Audio", "Web Audio", "DSP", "Soundboard", "Vanilla JS"],
+  "featured": true,
+  "hidden": false
+}
