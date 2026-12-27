@@ -359,6 +359,12 @@ h2 { margin: 0; font-size: 1.04rem; font-weight: 700; color: var(--fg); }
 }
 
 .step-meta { font-size: 0.75rem; color: var(--muted); margin-top: 0.16rem; }
+.step-alt { font-size: 0.73rem; color: var(--gold); margin-top: 0.14rem; opacity: 0.92; }
+.req-pill {
+  font-size: 0.68rem; font-weight: 750; padding: 0.08rem 0.44rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--warning) 18%, var(--card));
+  color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 48%, transparent);
+}
 .step-right { text-align: right; flex-shrink: 0; }
 .net { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 750; font-size: 0.92rem; display: flex; justify-content: flex-end; align-items: center; }
 .prices { font-size: 0.73rem; color: var(--muted); margin-top: 0.1rem; font-variant-numeric: tabular-nums; }

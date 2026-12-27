@@ -27,28 +27,27 @@
       steps: [
         { from: 1,   to: 35,  name: "Light Armor Kit",           qty: 35, source: "Known",           sell: "AH or Vendor",       pat: 0,     vend: 15,   fCost: 74,    fAh: 22,    fSpd: 153 },
         { from: 35,  to: 80,  name: "Embossed Leather Gloves",   qty: 46, source: "Trainer (1.5s)",  sell: "AH or Vendor",       pat: 150,   vend: 120,  fCost: 242,   fAh: 223,   fSpd: 233 },
-        { from: 80,  to: 125, name: "Forceful Medium Armor Kit", qty: 46, source: "Trainer / Quest", sell: "AH — High Volume",   pat: 500,   vend: 0,    fCost: 1204,  fAh: 1878,  fSpd: 243, keepAh: true },
+        { from: 80,  to: 125, name: "Light Leather Pants",       qty: 47, source: "Trainer (4s)",    sell: "AH or Vendor",       pat: 400,   vend: 620,  fCost: 1085,  fAh: 963,   fSpd: 29.6, alt: "If you have Commerce Authority / Supply & Logistics rep: Forceful Medium Armor Kit (profitable)." },
         { from: 125, to: 150, name: "Cured Heavy Hide",          qty: 28, source: "Trainer (10s)",   sell: "AH — Instant Clear", pat: 1000,  vend: 250,  fCost: 2068,  fAh: 2516,  fSpd: 612, keepAh: true },
         { from: 150, to: 170, name: "Hillman's Leather Gloves",  qty: 24, source: "Trainer (5s)",    sell: "AH or Vendor",       pat: 500,   vend: 1040, fCost: 2696,  fAh: 1825,  fSpd: 44.2 },
         { from: 170, to: 175, name: "Barbaric Harness",          qty: 5,  source: "Trainer (20s)",   sell: "Keep 1 for Desolace, AH 4", pat: 2000, vend: 2738, fCost: 7419, fAh: 7772, fSpd: 12.0 },
         { from: 175, to: 180, name: "Thick Armor Kit",           qty: 5,  source: "Trainer (20s)",   sell: "AH (or keep for 185)", pat: 2000, vend: 1000, fCost: 3090, fAh: 2789, fSpd: 383 },
         { from: 180, to: 185, name: "Nightscape Headband",       qty: 5,  source: "Trainer (25s)",   sell: "AH (or Vendor)",     pat: 2500,  vend: 2922, fCost: 3685,  fAh: 4500,  fSpd: 157, note: "Only ~8s max vendor loss." },
-        { from: 185, to: 205, name: "Mystic Thick Armor Kit",    qty: 20, source: "Quest: Leather Technique (Desolace 34,87)", sell: "AH — Instant Clear", pat: 0, vend: 0, fCost: 4937, fAh: 12771, fSpd: 726, keepAh: true, note: "Turn in 1× Barbaric Harness to Talra in Desolace." },
-        { from: 205, to: 225, name: "Nightscape Pants",          qty: 20, source: "Trainer (40s)",   sell: "Vendor or AH",       pat: 4000,  vend: 8708, fCost: 9518,  fAh: 10000, fSpd: 90, note: "91% vendor recovery." },
-        { from: 225, to: 235, name: "Rugged Armor Kit",          qty: 10, source: "Trainer (35s)",   sell: "Keep → Feeds 235–255", reuseNext: true, pat: 3500, vend: 1000, fCost: 7250, fAh: 6726, fSpd: 300 },
-        { from: 235, to: 255, name: "Mystic Rugged Armor Kit",   qty: 20, source: "Vendor: Daniel Stitchsong, Redridge (10,72)", sell: "AH — Fast Clear", pat: 10000, vend: 0, fCost: 87049, fAh: 113701, fSpd: 272, keepAh: true, creditFrom: { name: "Rugged Armor Kit", qty: 10 } },
-        { from: 255, to: 275, name: "Runic Leather Bracers",     qty: 21, source: "AH Pattern (~61s)", sell: "Drip-list 3–4/day", pat: 6100,  vend: 7656, fCost: 18477, fAh: 20140, fSpd: 14.3 },
-        { from: 275, to: 300, name: "Wicked Leather Belt",       qty: 26, source: "AH Pattern (~2g 70s)", sell: "Drip-list 2–3/day", pat: 27000, vend: 9901, fCost: 32146, fAh: 29772, fSpd: 10.1, note: "Swap to Blue Suede Hat at 280 if Sewing Machine is up." },
+        { from: 185, to: 205, name: "Mystic Thick Armor Kit",    qty: 20, source: "1-Step Quest: Leather Technique (Desolace 34,87 — 1× Barbaric Harness)", req: "1 Quest", sell: "AH — Instant Clear", pat: 0, vend: 0, fCost: 4937, fAh: 12771, fSpd: 726, keepAh: true, alt: "Zero-quest alt: Nightscape Headband (185–200) + Nightscape Tunic (200–205) — both Trainer." },
+        { from: 205, to: 235, name: "Nightscape Pants",          qty: 34, source: "Trainer (40s)",   sell: "Vendor or AH",       pat: 4000,  vend: 8708, fCost: 9518,  fAh: 10000, fSpd: 90, note: "91% vendor recovery — zero rep needed." },
+        { from: 235, to: 250, name: "Wicked Leather Gauntlets",  qty: 16, source: "Vendor / Common AH Pattern", sell: "AH — Fast Clear", pat: 5000, vend: 6872, fCost: 17523, fAh: 13042, fSpd: 91.7, keepAh: true, alt: "If you already farmed Azeroth Commerce Authority / Supply & Logistics rep: Mystic Rugged Armor Kit (235–255, +60s to +2g/ea)!" },
+        { from: 250, to: 275, name: "Runic Leather Bracers",     qty: 26, source: "AH Pattern (~61s)", sell: "Drip-list 3–4/day", pat: 6100,  vend: 7656, fCost: 18477, fAh: 20140, fSpd: 14.3 },
+        { from: 275, to: 300, name: "Wicked Leather Belt",       qty: 26, source: "AH Pattern (~2g 70s)", sell: "Drip-list 2–3/day", pat: 27000, vend: 9901, fCost: 32146, fAh: 29772, fSpd: 10.1, alt: "Bonus swap at 280: Blue Suede Hat (+96s/ea) if a Sewing Machine is placed in town." },
       ],
       goldMakers: [
-        { name: "Mystic Thick Armor Kit", skill: 185, castSec: 12.5, fProf: 7195, fSpd: 726, fSt: 77 },
-        { name: "Mystic Rugged Armor Kit", skill: 235, castSec: 12.5, fProf: 20966, fSpd: 272, fSt: 59 },
+        { name: "Mystic Thick Armor Kit", skill: 185, castSec: 12.5, extra: "1-step Desolace quest", fProf: 7195, fSpd: 726, fSt: 77 },
+        { name: "Mystic Rugged Armor Kit", skill: 235, castSec: 12.5, extra: "Commerce Auth / Supply rep", fProf: 20966, fSpd: 272, fSt: 59 },
         { name: "Wild Leather Armor Kit", skill: 300, castSec: 3.0, extra: "BoP pattern", fProf: 183052, fSpd: 266, fSt: 95 },
         { name: "Sewing Machine", skill: 300, castSec: 10.0, fProf: 7906, fSpd: 104, fSt: 59 },
       ],
       notes: [
+        "<strong>Zero-Rep Default Route:</strong> The main 1–300 route above requires <strong>zero reputation grinds</strong>. Mystic Rugged Armor Kit (235) requires <em>Azeroth Commerce Authority</em> (A) / <em>Durotar Supply &amp; Logistics</em> (H) rep + Merchant's Favor, so it's listed as an optional upgrade only.",
         "<strong>LIFO Commodity Queue:</strong> Match lowest buyout on Armor Kits — 1c undercutting is unnecessary.",
-        "<strong>280–300 Bonus Swap (Blue Suede Hat):</strong> Profitable at 17.5/day, requires a placed Sewing Machine (300 LW to deploy) + Winterfall drop pattern.",
         "<strong class='c-err'>Skip Winter Boots (285):</strong> Cosmetic holiday craft — lacks standard skill-up progression to 300.",
       ],
     },
@@ -118,11 +117,11 @@
         { from: 165, to: 175, name: "Green Iron Bracers",      qty: 11, source: "Trainer (10s)",   sell: "AH or Vendor", pat: 1000,  vend: 1106,  fCost: 2722,  fAh: 1856,  fSpd: 92.7 },
         { from: 175, to: 185, name: "Solid Sharpening Stone",  qty: 30, source: "Trainer (25s)",   sell: "AH",           pat: 2500,  vend: 40,    fCost: 213,   fAh: 425,   fSpd: 2041, keepAh: true },
         { from: 185, to: 195, name: "Truesilver Rod",          qty: 11, source: "Trainer (25s)",   sell: "AH",           pat: 2500,  vend: 1000,  fCost: 3439,  fAh: 7505,  fSpd: 60.2, keepAh: true },
-        { from: 195, to: 215, name: "Mithril Shield Spike",    qty: 20, source: "AH Plans*",       sell: "AH",           pat: 20000, vend: 250,   fCost: 13735, fAh: 24200, fSpd: 44.8, keepAh: true },
+        { from: 195, to: 215, name: "Mithril Shield Spike",    qty: 20, source: "AH World-Drop Plans", req: "AH Drop", sell: "AH", pat: 20000, vend: 250,   fCost: 13735, fAh: 24200, fSpd: 44.8, keepAh: true, alt: "No-drop alt: Mithril Coif (205–225, Trainer)." },
         { from: 215, to: 225, name: "Dazzling Mithril Rapier", qty: 10, source: "AH Plans (~1g)",  sell: "AH or Vendor", pat: 9995,  vend: 14600, fCost: 25970, fAh: 28800, fSpd: 28.4 },
         { from: 225, to: 235, name: "Dense Sharpening Stone",  qty: 17, source: "Trainer (1g)",    sell: "AH",           pat: 10000, vend: 75,    fCost: 584,   fAh: 918,   fSpd: 4652, keepAh: true },
         { from: 235, to: 250, name: "Dazzling Mithril Rapier", qty: 18, source: "Learned",         sell: "AH or Vendor", pat: 0,     vend: 14600, fCost: 25970, fAh: 28800, fSpd: 28.4 },
-        { from: 250, to: 275, name: "Thorium Shield Spike",    qty: 25, source: "AH Plans*",       sell: "AH",           pat: 50000, vend: 500,   fCost: 55644, fAh: 71500, fSpd: 68.9, keepAh: true },
+        { from: 250, to: 275, name: "Thorium Shield Spike",    qty: 25, source: "AH World-Drop Plans", req: "AH Drop", sell: "AH", pat: 50000, vend: 500,   fCost: 55644, fAh: 71500, fSpd: 68.9, keepAh: true, alt: "No-drop alt: Ebon Shiv (1g vendor pattern, 2g 48s vendor floor)." },
         { from: 275, to: 288, name: "Radiant Boots",           qty: 14, source: "AH Plans (~95s)", sell: "Just Vendor",  alwaysVend: true, pat: 9500, vend: 16400, fCost: 65700, fAh: 25400, fSpd: 2.2 },
         { from: 288, to: 300, name: "Radiant Leggings",        qty: 12, source: "AH Plans (~1g)",  sell: "Just Vendor",  alwaysVend: true, pat: 10000, vend: 25000, fCost: 78800, fAh: 45300, fSpd: 0.7 },
       ],
@@ -192,9 +191,9 @@
         { from: 135, to: 185, name: "Azure Silk Cloak",         qty: 62, source: "Vendor (15s)",    sell: "Vendor (high floor)",pat: 1500,  vend: 1650, fCost: 2868,  fAh: 2975,  fSpd: 5.0 },
         { from: 185, to: 205, name: "Black Mageweave Leggings", qty: 34, source: "Trainer (40s)",   sell: "Vendor or AH",       pat: 4000,  vend: 4800, fCost: 7096,  fAh: 6152,  fSpd: 7.6 },
         { from: 205, to: 215, name: "Bolt of Runecloth",        qty: 12, source: "Trainer (1g)",    sell: "AH — Instant Clear", pat: 10000, vend: 400,  fCost: 2625,  fAh: 3209,  fSpd: 2203, keepAh: true },
-        { from: 215, to: 235, name: "Runecloth Reagent Bag",    qty: 22, source: "Trainer / Vendor",sell: "AH — Fast Clear",    pat: 10000, vend: 2000, fCost: 14500, fAh: 20500, fSpd: 208, keepAh: true },
+        { from: 215, to: 235, name: "Runecloth Reagent Bag",    qty: 22, source: "Vendor / AH Pattern", sell: "AH — Fast Clear", pat: 10000, vend: 2000, fCost: 14500, fAh: 20500, fSpd: 208, keepAh: true, alt: "Trainer alt (zero pattern): Runecloth Belt (255) or Mageweave Bags (225)." },
         { from: 235, to: 260, name: "Brightcloth Robe",         qty: 35, source: "AH (~50s)",       sell: "Just Vendor",        alwaysVend: true, pat: 5000, vend: 12500, fCost: 21200, fAh: 18400, fSpd: 0.4 },
-        { from: 260, to: 300, name: "Runecloth Reagent Bag",    qty: 55, source: "Learned",         sell: "AH — Fast Clear",    pat: 0,     vend: 2000, fCost: 14500, fAh: 20500, fSpd: 208, keepAh: true, note: "Or craft Cenarion Herb Bags / Mooncloth Bags if patterns owned." },
+        { from: 260, to: 300, name: "Runecloth Reagent Bag",    qty: 55, source: "Learned",         sell: "AH — Fast Clear",    pat: 0,     vend: 2000, fCost: 14500, fAh: 20500, fSpd: 208, keepAh: true, alt: "Zero-rep Trainer alt: Runecloth Belt (255–280) + Runecloth Gloves (280–300)." },
       ],
       goldMakers: [
         { name: "Mooncloth", skill: 230, extra: "Cooldown", fProf: 357000, fSpd: 155, fSt: 60 },
@@ -258,8 +257,8 @@
         { from: 50,  to: 90,  name: "Longjaw Mud Snapper",    qty: 40, source: "Vendor Recipe (4s)", sell: "AH — Instant Clear", pat: 400,  vend: 10,  fCost: 11,   fAh: 33,   fSpd: 1908, keepAh: true },
         { from: 90,  to: 130, name: "Clam Chowder",           qty: 40, source: "Vendor Recipe (8s)", sell: "AH — Profitable",    pat: 800,  vend: 25,  fCost: 82,   fAh: 148,  fSpd: 53.2, keepAh: true },
         { from: 130, to: 180, name: "Curiously Tasty Omelet", qty: 54, source: "Vendor / AH (~5s)",  sell: "AH or Vendor",       pat: 469,  vend: 50,  fCost: 198,  fAh: 186,  fSpd: 169, keepAh: true },
-        { from: 180, to: 225, name: "Barbecued Buzzard Wing", qty: 45, source: "Quest / Trainer (5s)", sell: "AH — Profitable",  pat: 500,  vend: 100, fCost: 436,  fAh: 1470, fSpd: 359, keepAh: true },
-        { from: 225, to: 300, name: "Undermine Clam Chowder", qty: 120, source: "Vendor Recipe (30s, Gadgetzan)", sell: "AH — Instant Clear", pat: 3000, vend: 200, fCost: 389, fAh: 878, fSpd: 663, keepAh: true },
+        { from: 180, to: 225, name: "Barbecued Buzzard Wing", qty: 45, source: "Badlands Quest (no rep)", req: "1 Quest", sell: "AH — Profitable", pat: 500, vend: 100, fCost: 436, fAh: 1470, fSpd: 359, keepAh: true, alt: "No-quest alt: Roast Raptor (175, vendor in STV/Arathi)." },
+        { from: 225, to: 300, name: "Undermine Clam Chowder", qty: 120, source: "Vendor: Grizzek (Riverglades 76,53) / Jabbey (Tanaris 67,22)", sell: "AH — Instant Clear", pat: 3000, vend: 200, fCost: 389, fAh: 878, fSpd: 663, keepAh: true, alt: "Alt: Monster Omelet / Spotted Yellowtail (Gadgetzan vendor, zero rep)." },
       ],
       goldMakers: [
         { name: "Iron Oven", skill: 300, extra: "Camp object", fProf: 995, fSpd: 972, fSt: 77 },
@@ -370,12 +369,12 @@
         { from: 180, to: 210, name: "Heavy Silk Bandage",     qty: 41, source: "Vendor Manual (22s, same NPC as Expert book)", sell: "AH or Vendor", pat: 2200, vend: 200, fCost: 428, fAh: 400, fSpd: 166, keepAh: true },
         { from: 210, to: 260, name: "Mageweave Bandage",      qty: 65, source: "Vendor Manual (50s, same NPC as Expert book)", sell: "AH or Vendor", pat: 5000, vend: 250, fCost: 532, fAh: 515, fSpd: 268, keepAh: true, note: "Or craft Superior Poultice (210+, +6s/ea, 231/day)." },
         { from: 260, to: 275, name: "Runecloth Bandage",      qty: 18, source: "Artisan Trainer (after Triage)", sell: "AH — Profitable", pat: 0, vend: 350, fCost: 541, fAh: 665, fSpd: 290, keepAh: true },
-        { from: 275, to: 290, name: "Major Healing Potion",   qty: 16, source: "Trainer / Vendor", sell: "AH — Instant Clear", pat: 5000, vend: 500, fCost: 2314, fAh: 3020, fSpd: 3115, keepAh: true },
+        { from: 275, to: 290, name: "Major Healing Potion",   qty: 16, source: "Vendor / AH Recipe", sell: "AH — Instant Clear", pat: 5000, vend: 500, fCost: 2314, fAh: 3020, fSpd: 3115, keepAh: true, alt: "Zero-recipe alt: keep crafting Runecloth Bandages to 290 (Artisan Trainer)." },
         { from: 290, to: 300, name: "Heavy Runecloth Bandage",qty: 12, source: "Artisan Trainer (290)", sell: "AH — Profitable", pat: 0, vend: 700, fCost: 1082, fAh: 1300, fSpd: 511, keepAh: true },
       ],
       goldMakers: [
         { name: "Major Healing Potion", skill: 275, fProf: 555, fSpd: 3115, fSt: 61 },
-        { name: "Powerful Anti-Venom", skill: 300, fProf: 3210, fSpd: 380, fSt: 52 },
+        { name: "Powerful Anti-Venom", skill: 300, extra: "Argent Dawn Honored", fProf: 3210, fSpd: 380, fSt: 52 },
         { name: "First Aid Kit", skill: 20, extra: "Camp object", fProf: 177, fSpd: 795, fSt: 74 },
         { name: "Heavy Runecloth Bandage", skill: 290, fProf: 153, fSpd: 511, fSt: 58 },
       ],
@@ -1069,6 +1068,12 @@
           pp.textContent = "In progress";
           titleRow.append(pp);
         }
+        if (s.req) {
+          const rp = document.createElement("span");
+          rp.className = "req-pill";
+          rp.textContent = s.req;
+          titleRow.append(rp);
+        }
 
         const breakevenAh = vendVal > 0 ? Math.ceil(vendVal / 0.95) : 0;
         let actLabel = "AH", actClass = "act-ah", tipText = "";
@@ -1117,6 +1122,12 @@
         meta.className = "step-meta";
         meta.textContent = s.source;
         info.append(titleRow, meta);
+        if (s.alt) {
+          const altEl = document.createElement("div");
+          altEl.className = "step-alt";
+          altEl.textContent = s.alt;
+          info.append(altEl);
+        }
         left.append(chk, info);
 
         const right = document.createElement("div");

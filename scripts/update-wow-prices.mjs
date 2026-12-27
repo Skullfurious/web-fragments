@@ -36,12 +36,12 @@ const TRACKED = {
     skillId: 165, from: 1, to: 300,
     recipes: [
       "Light Armor Kit", "Handstitched Leather Cloak", "Embossed Leather Gloves",
-      "Forceful Medium Armor Kit", "Tanning Rack", "Cured Heavy Hide",
+      "Light Leather Pants", "Forceful Medium Armor Kit", "Tanning Rack", "Cured Heavy Hide",
       "Hillman's Leather Gloves", "Barbaric Harness", "Thick Armor Kit",
-      "Nightscape Headband", "Mystic Thick Armor Kit", "Nightscape Pants",
-      "Rugged Armor Kit", "Mystic Rugged Armor Kit", "Runic Leather Bracers",
-      "Wicked Leather Belt", "Wild Leather Armor Kit", "Sewing Machine",
-      "Blue Suede Hat", "Timbermaw Tunic", "Hide of the Wild",
+      "Nightscape Headband", "Nightscape Tunic", "Mystic Thick Armor Kit", "Nightscape Pants",
+      "Rugged Armor Kit", "Wicked Leather Gauntlets", "Mystic Rugged Armor Kit",
+      "Runic Leather Bracers", "Wicked Leather Belt", "Wild Leather Armor Kit",
+      "Sewing Machine", "Blue Suede Hat", "Timbermaw Tunic", "Hide of the Wild",
     ],
   },
   engineering: {
