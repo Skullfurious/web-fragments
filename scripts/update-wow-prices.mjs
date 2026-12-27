@@ -104,6 +104,16 @@ const TRACKED = {
       "Smelt Truesilver", "Smelt Thorium", "Smelt Dark Iron",
     ],
   },
+  "first-aid": {
+    skillId: 129, from: 1, to: 300,
+    recipes: [
+      "Linen Bandage", "First Aid Kit", "Minor Healing Potion", "Lesser Healing Potion",
+      "Anti-Venom", "Simple Poultice", "Healing Potion", "Silk Bandage",
+      "Greater Healing Potion", "Heavy Silk Bandage", "Mageweave Bandage",
+      "Superior Poultice", "Runecloth Bandage", "Major Healing Potion",
+      "Heavy Runecloth Bandage", "Powerful Anti-Venom", "Powerful Poultice",
+    ],
+  },
 };
 
 const TRACKED_COMMODITIES = new Set([

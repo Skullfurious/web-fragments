@@ -241,6 +241,42 @@
       ],
     },
 
+    "first-aid": {
+      label: "First Aid",
+      type: "crafting",
+      subtitle: "WoW Forever First Aid includes all 6 Healing Potions (Minor → Major), bandages, anti-venoms, poultices, and camp kits — super cheap to 300.",
+      trainers: [
+        { at: 1,   rank: "Apprentice (1–75)",     cost: 10,    a: "Starter-zone Junior Trainer or Shaina Fuller (Stormwind, 42,32)", h: "Starter-zone Junior Trainer or Arnok (Orgrimmar, 34,84)" },
+        { at: 50,  rank: "Journeyman (50–150)",   cost: 500,   a: "Shaina Fuller (Stormwind, 42,32) / Nissa Firestone (Ironforge, 54,58) — Lvl 10+", h: "Arnok (Orgrimmar, 34,84) / Mary Edras (Undercity, 73,55) — Lvl 10+" },
+        { at: 125, rank: "Expert Book (125–225)", cost: 10000, quest: true, a: "Buy 'Expert First Aid - Under Wraps' from Deneb Walker (Arathi Highlands, Stromgarde Keep 27,58) — 1g", h: "Buy 'Expert First Aid - Under Wraps' from Balai Lok'Wein (Dustwallow Marsh, Brackenwall 36,30) — 1g" },
+        { at: 225, rank: "Artisan Quest (225–300)", cost: 0,   quest: true, a: "Quest: 'Triage' — Doctor Gustaf VanHowzen (Dustwallow Marsh, Theramore 67,49) — Lvl 35+, 225 skill", h: "Quest: 'Triage' — Doctor Gregory Victor (Arathi Highlands, Hammerfall 73,36) — Lvl 35+, 225 skill" },
+      ],
+      steps: [
+        { from: 1,   to: 35,  name: "Linen Bandage",          qty: 34, source: "Known",           sell: "AH or Vendor",       pat: 0,    vend: 10,  fCost: 28,   fAh: 17,   fSpd: 792, keepAh: true },
+        { from: 35,  to: 75,  name: "Minor Healing Potion",   qty: 46, source: "Trainer (1s)",    sell: "AH or Vendor",       pat: 105,  vend: 5,   fCost: 39,   fAh: 12,   fSpd: 342, keepAh: true },
+        { from: 75,  to: 90,  name: "Anti-Venom",             qty: 16, source: "Trainer (2.6s)",  sell: "AH — Profitable",    pat: 263,  vend: 12,  fCost: 144,  fAh: 192,  fSpd: 211, keepAh: true },
+        { from: 90,  to: 110, name: "Simple Poultice",        qty: 23, source: "Trainer (2.6s)",  sell: "AH — Profitable",    pat: 263,  vend: 15,  fCost: 80,   fAh: 141,  fSpd: 355, keepAh: true },
+        { from: 110, to: 150, name: "Healing Potion",         qty: 44, source: "Trainer (8.4s)",  sell: "AH — Instant Clear", pat: 842,  vend: 25,  fCost: 133,  fAh: 119,  fSpd: 720, keepAh: true },
+        { from: 150, to: 180, name: "Greater Healing Potion", qty: 32, source: "Trainer (15s)",   sell: "AH — Profitable",    pat: 1500, vend: 125, fCost: 399,  fAh: 525,  fSpd: 639, keepAh: true },
+        { from: 180, to: 210, name: "Heavy Silk Bandage",     qty: 41, source: "Vendor Manual (22s, same NPC as Expert book)", sell: "AH or Vendor", pat: 2200, vend: 200, fCost: 428, fAh: 400, fSpd: 166, keepAh: true },
+        { from: 210, to: 260, name: "Mageweave Bandage",      qty: 65, source: "Vendor Manual (50s, same NPC as Expert book)", sell: "AH or Vendor", pat: 5000, vend: 250, fCost: 532, fAh: 515, fSpd: 268, keepAh: true, note: "Or craft Superior Poultice (210+, +6s/ea, 231/day)." },
+        { from: 260, to: 275, name: "Runecloth Bandage",      qty: 18, source: "Artisan Trainer (after Triage)", sell: "AH — Profitable", pat: 0, vend: 350, fCost: 541, fAh: 665, fSpd: 290, keepAh: true },
+        { from: 275, to: 290, name: "Major Healing Potion",   qty: 16, source: "Trainer / Vendor", sell: "AH — Instant Clear", pat: 5000, vend: 500, fCost: 2314, fAh: 3020, fSpd: 3115, keepAh: true },
+        { from: 290, to: 300, name: "Heavy Runecloth Bandage",qty: 12, source: "Artisan Trainer (290)", sell: "AH — Profitable", pat: 0, vend: 700, fCost: 1082, fAh: 1300, fSpd: 511, keepAh: true },
+      ],
+      goldMakers: [
+        { name: "Major Healing Potion", skill: 275, fProf: 555, fSpd: 3115, fSt: 61 },
+        { name: "Powerful Anti-Venom", skill: 300, fProf: 3210, fSpd: 380, fSt: 52 },
+        { name: "First Aid Kit", skill: 20, extra: "Camp object", fProf: 177, fSpd: 795, fSt: 74 },
+        { name: "Heavy Runecloth Bandage", skill: 290, fProf: 153, fSpd: 511, fSt: 58 },
+      ],
+      notes: [
+        "<strong>WoW Forever Overhaul:</strong> All 6 Healing Potions (Minor → Major) moved from Alchemy into First Aid, making <strong>Major Healing Potion</strong> (3,115/day!) a huge First Aid gold-maker.",
+        "<strong>Buy Manuals With Expert Book:</strong> Grab <em>Manual: Heavy Silk Bandage</em> (22s) and <em>Manual: Mageweave Bandage</em> (50s) from the same vendor when you buy <em>Expert First Aid</em>.",
+        "<strong>Triage Quest Tip:</strong> Enable friendly nameplates (<code>Shift+V</code>) and heal <em>Critically Injured</em> patients first.",
+      ],
+    },
+
     // ================= GATHERING PROFESSIONS (WoW Forever) =================
     mining: {
       label: "Mining",

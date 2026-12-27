@@ -1,8 +1,22 @@
 {
-  "generatedAt": "2026-12-27T23:00:15.761Z",
+  "generatedAt": "2026-12-27T23:01:58.180Z",
   "repo": "Skullfurious/web-fragments",
   "count": 5,
   "projects": [
+    {
+      "slug": "wow-forever-professions",
+      "title": "WoW Forever: Profession Leveling (1–300)",
+      "description": "Auto-updating 1–300 leveling & gold guide for all 10 professions (including First Aid, Mining, Herbalism & Fishing), all US/EU realms, Alliance & Horde, with trainer locations & costs.",
+      "tags": [
+        "WoW Forever",
+        "Professions",
+        "Live Prices"
+      ],
+      "href": "./wow-forever-professions/",
+      "preview": null,
+      "featured": true,
+      "updatedAt": "2026-12-27T19:00:15-04:00"
+    },
     {
       "slug": "soundboard-scourer",
       "title": "Soundboard Scourer & Audio Studio",
@@ -18,20 +32,6 @@
       "preview": null,
       "featured": true,
       "updatedAt": "2026-12-22T18:55:59-04:00"
-    },
-    {
-      "slug": "wow-forever-professions",
-      "title": "WoW Forever: Profession Leveling (1–300)",
-      "description": "Auto-updating 1–300 leveling & gold guide for all 9 professions (including Mining, Herbalism & Fishing), all US/EU realms, Alliance & Horde, with trainer locations & costs.",
-      "tags": [
-        "WoW Forever",
-        "Professions",
-        "Live Prices"
-      ],
-      "href": "./wow-forever-professions/",
-      "preview": null,
-      "featured": true,
-      "updatedAt": "2026-12-21T16:50:56-04:00"
     },
     {
       "slug": "maple-trade-chat",
