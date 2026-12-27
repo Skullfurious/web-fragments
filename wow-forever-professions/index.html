@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Auto-updating WoW Forever US RP-PVP Alliance 1-300 profession leveling & gold-making guide for all 6 crafting professions." />
+  <meta name="description" content="Auto-updating WoW Forever 1-300 profession leveling & gold guide for all realms (US/EU, PvP/RP-PvP/PvE/RP-PvE), Alliance & Horde, with trainer locations, costs, and gathering." />
   <title>WoW Forever — Profession Leveling (1–300)</title>
   <script>
     (function () {
       var t = localStorage.getItem("wowForever.theme");
-      if (t === "mocha" || t === "latte" || t === "slate") {
+      if (t === "slate" || t === "mocha" || t === "latte") {
         document.documentElement.setAttribute("data-theme", t);
       }
     })();
   </script>
-  <link rel="stylesheet" href="../assets/wow-professions.css?v=4" />
+  <link rel="stylesheet" href="../assets/wow-professions.css?v=6" />
 </head>
 <body>
   <div class="wrap">
-    <!-- Top bar: 3 Themes top-left + Back link + Live timestamp -->
+    <!-- Top bar: 3 Themes top-left + Realm/Faction selector + Live timestamp -->
     <div class="topbar">
       <div class="topbar-left">
         <div class="theme-switcher" role="group" aria-label="Color theme">
@@ -27,17 +27,36 @@
         </div>
         <a class="back-link" href="../">← web-fragments</a>
       </div>
-      <span id="live-updated" class="live-pill">Loading live prices…</span>
+
+      <div class="topbar-right">
+        <div class="realm-controls" aria-label="Realm and faction">
+          <select id="realm-select" class="realm-select" aria-label="Select WoW Forever realm">
+            <option value="rp-pvp-forever-us">US RP-PvP</option>
+            <option value="pvp-forever-us">US PvP</option>
+            <option value="pve-forever-us">US PvE</option>
+            <option value="rp-forever-us">US RP-PvE</option>
+            <option value="rp-pvp-forever-eu">EU RP-PvP</option>
+            <option value="pvp-forever-eu">EU PvP</option>
+            <option value="pve-forever-eu">EU PvE</option>
+            <option value="rp-forever-eu">EU RP-PvE</option>
+          </select>
+          <div class="faction-toggle" role="group" aria-label="Select faction">
+            <button type="button" id="fac-alliance" class="fac-btn active" data-faction="alliance">Alliance</button>
+            <button type="button" id="fac-horde" class="fac-btn" data-faction="horde">Horde</button>
+          </div>
+        </div>
+        <span id="live-updated" class="live-pill">Loading live prices…</span>
+      </div>
     </div>
 
-    <!-- Horizontal Profession Tabs -->
+    <!-- Horizontal Profession Tabs (6 Crafting + 3 Gathering) -->
     <nav id="prof-tabs" class="prof-tabs" aria-label="Choose profession"></nav>
 
     <!-- Header -->
     <header class="panel header-panel">
       <img id="hero-watermark" class="hero-watermark" src="../assets/icons/leatherworking.svg" alt="" aria-hidden="true" />
       <div class="header-content">
-        <div class="eyebrow">WoW Forever • US RP-PVP Alliance • Auto-Updates Every 3 Hours</div>
+        <div id="prof-eyebrow" class="eyebrow">WoW Forever • US RP-PvP Alliance • Auto-Updates Every 3 Hours</div>
         <h1 id="prof-title">Leatherworking 1 → 300 Leveling &amp; Gold Guide</h1>
         <p id="prof-sub" class="sub"></p>
       </div>
@@ -54,7 +73,7 @@
         <input id="skill-input" class="skill-num" type="number" min="1" max="300" value="1" />
         <div class="preset-btns">
           <button type="button" class="preset-btn" data-skill="1">1</button>
-          <button type="button" class="preset-btn" data-skill="100">100</button>
+          <button type="button" class="preset-btn" data-skill="75">75</button>
           <button type="button" class="preset-btn" data-skill="150">150</button>
           <button type="button" class="preset-btn" data-skill="180">180</button>
           <button type="button" class="preset-btn" data-skill="225">225</button>
@@ -73,17 +92,17 @@
     <!-- Dynamic Remaining KPIs -->
     <section class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-label">Remaining Net Result</div>
+        <div id="kpi-net-label" class="kpi-label">Remaining Net Result</div>
         <div id="kpi-net" class="kpi-val c-ok">…</div>
-        <div id="kpi-net-sub" class="kpi-sub">Updates as you level or check steps</div>
+        <div id="kpi-net-sub" class="kpi-sub">Fresh start from current skill</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Straight-Vendor Baseline (1–300)</div>
+        <div id="kpi-vend-label" class="kpi-label">Straight-Vendor Baseline (1–300)</div>
         <div id="kpi-vend" class="kpi-val c-err">…</div>
         <div id="kpi-vend-sub" class="kpi-sub">Zero AH selling</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Remaining Crafts</div>
+        <div id="kpi-crafts-label" class="kpi-label">Remaining Crafts</div>
         <div id="kpi-crafts" class="kpi-val">…</div>
         <div id="kpi-crafts-sub" class="kpi-sub">Scales automatically mid-bracket</div>
       </div>
@@ -94,11 +113,11 @@
       </div>
     </section>
 
-    <!-- Step-by-Step Route -->
+    <!-- Step-by-Step Route (includes inline Trainer & Quest Trainer milestones) -->
     <section class="panel">
       <div class="section-head">
-        <h2>Step-by-Step Route</h2>
-        <div class="legend">
+        <h2>Step-by-Step Route &amp; Trainer Milestones</h2>
+        <div id="route-legend" class="legend">
           <span><span class="dot bg-ok"></span>Instant Clear (&lt;25% of 1d vol)</span>
           <span><span class="dot bg-pri"></span>Moderate (25–80%)</span>
           <span><span class="dot bg-warn"></span>Drip-List (&gt;80%)</span>
@@ -111,17 +130,17 @@
     <!-- Bottom Grid -->
     <section class="two-col">
       <div class="panel">
-        <h2>Top Gold-Makers (Live Profit &amp; Volume)</h2>
+        <h2 id="gold-heading">Top Gold-Makers (Live Profit &amp; Volume)</h2>
         <div id="gold-list" class="mini-list"></div>
       </div>
       <div class="panel">
-        <h2>Market Rules &amp; Fallbacks</h2>
+        <h2>Market Rules &amp; WoW Forever Notes</h2>
         <div id="notes-list" class="mini-list"></div>
       </div>
     </section>
   </div>
 
   <img id="bg-watermark" class="bg-watermark" src="../assets/icons/leatherworking.svg" alt="" aria-hidden="true" />
-  <script src="../assets/wow-professions.js?v=5"></script>
+  <script src="../assets/wow-professions.js?v=6"></script>
 </body>
 </html>

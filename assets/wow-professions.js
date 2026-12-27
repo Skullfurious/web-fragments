@@ -1,11 +1,29 @@
 (() => {
   "use strict";
 
+  const REALM_LABELS = {
+    "rp-pvp-forever-us": "US RP-PvP",
+    "pvp-forever-us": "US PvP",
+    "pve-forever-us": "US PvE",
+    "rp-forever-us": "US RP-PvE",
+    "rp-pvp-forever-eu": "EU RP-PvP",
+    "pvp-forever-eu": "EU PvP",
+    "pve-forever-eu": "EU PvE",
+    "rp-forever-eu": "EU RP-PvE",
+  };
+
+  // Standard WoW Forever Trainer Milestones (Alliance & Horde locations + costs in copper)
   const PROFESSIONS = {
     leatherworking: {
       label: "Leatherworking",
+      type: "crafting",
       subtitle: "High-volume Mystic Armor Kits fund the 180–300 push while vendor-floored Nightscape gear caps downside risk.",
-      hasVendMode: true,
+      trainers: [
+        { at: 1,   rank: "Apprentice (1–75)",   cost: 10,    a: "Starter-zone Junior Trainer or Simon Tanner (Stormwind, 71,62)", h: "Starter-zone Junior Trainer or Karolek (Orgrimmar, 62,44)" },
+        { at: 50,  rank: "Journeyman (50–150)", cost: 500,   a: "Simon Tanner (Stormwind, 71,62) / Fimble Finespindle (Ironforge, 40,33)", h: "Karolek (Orgrimmar, 62,44) / Arthur Moore (Undercity, 70,58)" },
+        { at: 125, rank: "Expert (125–225)",    cost: 5000,  a: "Telonis (Darnassus, 64,21) — Lvl 20+", h: "Una (Thunder Bluff, 41,42) — Lvl 20+" },
+        { at: 200, rank: "Artisan (200–300)",   cost: 50000, a: "Drakk Stonehand (Hinterlands, Aerie Peak 13,43) — Lvl 35+", h: "Hahrana Ironhide (Feralas, Camp Mojache 74,43) — Lvl 35+" },
+      ],
       steps: [
         { from: 1,   to: 35,  name: "Light Armor Kit",           qty: 35, source: "Known",           sell: "AH or Vendor",       pat: 0,     vend: 15,   fCost: 74,    fAh: 22,    fSpd: 153 },
         { from: 35,  to: 80,  name: "Embossed Leather Gloves",   qty: 46, source: "Trainer (1.5s)",  sell: "AH or Vendor",       pat: 150,   vend: 120,  fCost: 242,   fAh: 223,   fSpd: 233 },
@@ -15,10 +33,10 @@
         { from: 170, to: 175, name: "Barbaric Harness",          qty: 5,  source: "Trainer (20s)",   sell: "Keep 1 for Desolace, AH 4", pat: 2000, vend: 2738, fCost: 7419, fAh: 7772, fSpd: 12.0 },
         { from: 175, to: 180, name: "Thick Armor Kit",           qty: 5,  source: "Trainer (20s)",   sell: "AH (or keep for 185)", pat: 2000, vend: 1000, fCost: 3090, fAh: 2789, fSpd: 383 },
         { from: 180, to: 185, name: "Nightscape Headband",       qty: 5,  source: "Trainer (25s)",   sell: "AH (or Vendor)",     pat: 2500,  vend: 2922, fCost: 3685,  fAh: 4500,  fSpd: 157, note: "Only ~8s max vendor loss." },
-        { from: 185, to: 205, name: "Mystic Thick Armor Kit",    qty: 20, source: "Desolace Quest (1× Barbaric Harness)", sell: "AH — Instant Clear", pat: 0, vend: 0, fCost: 4937, fAh: 12771, fSpd: 726, keepAh: true, note: "77% sell-through. 4.2 min total craft time." },
+        { from: 185, to: 205, name: "Mystic Thick Armor Kit",    qty: 20, source: "Quest: Leather Technique (Desolace 34,87)", sell: "AH — Instant Clear", pat: 0, vend: 0, fCost: 4937, fAh: 12771, fSpd: 726, keepAh: true, note: "Turn in 1× Barbaric Harness to Talra in Desolace." },
         { from: 205, to: 225, name: "Nightscape Pants",          qty: 20, source: "Trainer (40s)",   sell: "Vendor or AH",       pat: 4000,  vend: 8708, fCost: 9518,  fAh: 10000, fSpd: 90, note: "91% vendor recovery." },
         { from: 225, to: 235, name: "Rugged Armor Kit",          qty: 10, source: "Trainer (35s)",   sell: "Keep → Feeds 235–255", reuseNext: true, pat: 3500, vend: 1000, fCost: 7250, fAh: 6726, fSpd: 300 },
-        { from: 235, to: 255, name: "Mystic Rugged Armor Kit",   qty: 20, source: "Vendor: Daniel Stitchsong, Redridge (10.1, 72.6)", sell: "AH — Fast Clear", pat: 10000, vend: 0, fCost: 87049, fAh: 113701, fSpd: 272, keepAh: true, creditFrom: { name: "Rugged Armor Kit", qty: 10 } },
+        { from: 235, to: 255, name: "Mystic Rugged Armor Kit",   qty: 20, source: "Vendor: Daniel Stitchsong, Redridge (10,72)", sell: "AH — Fast Clear", pat: 10000, vend: 0, fCost: 87049, fAh: 113701, fSpd: 272, keepAh: true, creditFrom: { name: "Rugged Armor Kit", qty: 10 } },
         { from: 255, to: 275, name: "Runic Leather Bracers",     qty: 21, source: "AH Pattern (~61s)", sell: "Drip-list 3–4/day", pat: 6100,  vend: 7656, fCost: 18477, fAh: 20140, fSpd: 14.3 },
         { from: 275, to: 300, name: "Wicked Leather Belt",       qty: 26, source: "AH Pattern (~2g 70s)", sell: "Drip-list 2–3/day", pat: 27000, vend: 9901, fCost: 32146, fAh: 29772, fSpd: 10.1, note: "Swap to Blue Suede Hat at 280 if Sewing Machine is up." },
       ],
@@ -37,7 +55,14 @@
 
     engineering: {
       label: "Engineering",
+      type: "crafting",
       subtitle: "Virtually free 1–300: stackable ammo, dynamite, and engineering parts clear in <20% of a single day's AH volume.",
+      trainers: [
+        { at: 1,   rank: "Apprentice (1–75)",   cost: 10,    a: "Starter-zone Junior Trainer or Lilliam Sparkspindle (Stormwind, 62,32)", h: "Starter-zone Junior Trainer or Roxxik (Orgrimmar, 76,25)" },
+        { at: 50,  rank: "Journeyman (50–150)", cost: 500,   a: "Springspindle Fizzlegear (Ironforge, 68,44) / Lilliam Sparkspindle (SW)", h: "Roxxik (Orgrimmar, 76,25) / Franklin Lloyd (Undercity, 75,74)" },
+        { at: 125, rank: "Expert (125–225)",    cost: 5000,  a: "Springspindle Fizzlegear (Ironforge, 68,44) — Lvl 20+", h: "Roxxik (Orgrimmar, 76,25) — Lvl 20+" },
+        { at: 200, rank: "Artisan (200–300)",   cost: 50000, a: "Buzzek Bracketswing (Tanaris, Gadgetzan 52,27) — Lvl 35+", h: "Buzzek Bracketswing (Tanaris, Gadgetzan 52,27) — Lvl 35+" },
+      ],
       steps: [
         { from: 1,   to: 30,  name: "Rough Dynamite",             qty: 29, source: "Known",           sell: "AH (2×/craft)",      pat: 0,     vend: 60,   fCost: 39,   fAh: 176,  fSpd: 2345, countAvg: 2, keepAh: true },
         { from: 30,  to: 50,  name: "Handful of Copper Bolts",    qty: 21, source: "Trainer (1s)",    sell: "AH (or keep)",       pat: 100,   vend: 12,   fCost: 149,  fAh: 212,  fSpd: 608, keepAh: true },
@@ -63,14 +88,21 @@
         { name: "Anarchist's Workbench", skill: 300, fProf: 10100, fSpd: 78.5, fSt: 52 },
       ],
       notes: [
-        "<strong>Ammo &amp; Parts Are Commodities:</strong> Match lowest AH price on Heavy/Solid Shot, Thorium Shells, and Thorium Widgets — LIFO queue clears them fast.",
-        "<strong>Goggles Brackets (105–125 &amp; 220–240):</strong> Catseye Ultra Goggles has a 44s vendor floor — drip-list 2–3/day or vendor.",
+        "<strong>Specialization (200 / Lvl 30):</strong> Gnomish (Tinkmaster Overspark in IF / Oglethorpe Obnoticus in Booty Bay) or Goblin (Nixx Sprocketspring in Gadgetzan).",
+        "<strong>Ammo &amp; Parts Are Commodities:</strong> Match lowest AH price on Heavy/Solid Shot, Thorium Shells, and Thorium Widgets.",
       ],
     },
 
     blacksmithing: {
       label: "Blacksmithing",
+      type: "crafting",
       subtitle: "Save 300g+ over straight-vendoring: profit from 1–275 on Stones, Rods & Shield Spikes, then vendor 275–300 Radiant gear.",
+      trainers: [
+        { at: 1,   rank: "Apprentice (1–75)",   cost: 10,    a: "Starter-zone Junior Trainer or Therum Deepforge (Stormwind, 63,37)", h: "Starter-zone Junior Trainer or Saru Steelfury (Orgrimmar, 82,23)" },
+        { at: 50,  rank: "Journeyman (50–150)", cost: 500,   a: "Bengus Deepforge (Ironforge, 52,40) / Therum Deepforge (SW)", h: "Saru Steelfury (Orgrimmar, 82,23) / James Van Brunt (Undercity, 61,29)" },
+        { at: 125, rank: "Expert (125–225)",    cost: 5000,  a: "Bengus Deepforge (Ironforge, 52,40) — Lvl 20+", h: "Saru Steelfury (Orgrimmar, 82,23) — Lvl 20+" },
+        { at: 200, rank: "Artisan (200–300)",   cost: 50000, a: "Brikk Keencraft (Stranglethorn Vale, Booty Bay 29,75) — Lvl 35+", h: "Brikk Keencraft (Stranglethorn Vale, Booty Bay 29,75) — Lvl 35+" },
+      ],
       steps: [
         { from: 1,   to: 25,  name: "Rough Sharpening Stone",  qty: 26, source: "Known",           sell: "AH",           pat: 0,     vend: 3,     fCost: 12,    fAh: 23,    fSpd: 370, keepAh: true },
         { from: 25,  to: 40,  name: "Rough Grinding Stone",    qty: 15, source: "Trainer (1s)",    sell: "AH (or keep)", pat: 100,   vend: 10,    fCost: 24,    fAh: 13,    fSpd: 796, keepAh: true },
@@ -109,7 +141,14 @@
 
     alchemy: {
       label: "Alchemy",
+      type: "crafting",
       subtitle: "Cheapest profession in WoW Forever (~10g net AH / ~23g straight vendor) with massive daily consumable turnover.",
+      trainers: [
+        { at: 1,   rank: "Apprentice (1–75)",   cost: 10,    a: "Starter-zone Junior Trainer or Lilyssia Nightbreeze (Stormwind, 55,85)", h: "Starter-zone Junior Trainer or Yelmak (Orgrimmar, 56,33)" },
+        { at: 50,  rank: "Journeyman (50–150)", cost: 500,   a: "Lilyssia Nightbreeze (Stormwind, 55,85) / Tally Berryfizz (Ironforge, 66,55)", h: "Yelmak (Orgrimmar, 56,33) / Doctor Herbert Halsey (Undercity, 47,73)" },
+        { at: 125, rank: "Expert (125–225)",    cost: 5000,  a: "Ainethil (Darnassus, 55,24) — Lvl 20+", h: "Doctor Herbert Halsey (Undercity, 47,73) — Lvl 20+" },
+        { at: 200, rank: "Artisan (200–300)",   cost: 50000, a: "Kylanna Windwhisper (Feralas, Feathermoon Stronghold 32,43) — Lvl 35+", h: "Rogvar (Swamp of Sorrows, Stonard 48,55) — Lvl 35+" },
+      ],
       steps: [
         { from: 1,   to: 11,  name: "Elixir of Minor Force",                 qty: 10, source: "Known",          sell: "AH — Instant Clear", pat: 0,     vend: 10,  fCost: 24,   fAh: 139,  fSpd: 886, keepAh: true },
         { from: 11,  to: 72,  name: "Elixir of Minor Defense",               qty: 66, source: "Known",          sell: "Vendor or AH",       pat: 0,     vend: 10,  fCost: 74,   fAh: 10,   fSpd: 721 },
@@ -129,13 +168,20 @@
       ],
       notes: [
         "<strong>All Potions/Elixirs Are LIFO Commodities:</strong> Match lowest buyout — 500–800+ units clear daily on Elixir of Greater Agility & Defense.",
-        "<strong>Start Transmuting at 275:</strong> Transmute: Arcanite is free passive profit every cooldown.",
+        "<strong>Start Transmuting at 275:</strong> Buy Recipe: Transmute Arcanite from Alchemist Pestlezugg in Gadgetzan (5g).",
       ],
     },
 
     tailoring: {
       label: "Tailoring",
+      type: "crafting",
       subtitle: "Bolts and bags make 1–230 cheap and fast; Mooncloth cooldowns and herb/reagent bags drive endgame gold.",
+      trainers: [
+        { at: 1,   rank: "Apprentice (1–75)",   cost: 10,    a: "Starter-zone Junior Trainer or Georgio Bolero (Stormwind, 43,73)", h: "Starter-zone Junior Trainer or Magar (Orgrimmar, 63,50)" },
+        { at: 50,  rank: "Journeyman (50–150)", cost: 500,   a: "Georgio Bolero (Stormwind, 43,73) / Jormund Stonebrow (Ironforge, 43,29)", h: "Magar (Orgrimmar, 63,50) / Josef Gregorian (Undercity, 70,30)" },
+        { at: 125, rank: "Expert (125–225)",    cost: 5000,  a: "Georgio Bolero (Stormwind, 43,73) — Lvl 20+", h: "Josef Gregorian (Undercity, 70,30) — Lvl 20+" },
+        { at: 200, rank: "Artisan (200–300)",   cost: 50000, a: "Timothy Worthington (Dustwallow Marsh, Theramore 66,51) — Lvl 35+", h: "Daryl Stack (Hillsbrad Foothills, Tarren Mill 63,20) — Lvl 35+" },
+      ],
       steps: [
         { from: 1,   to: 35,  name: "Linen Bag",                qty: 34, source: "Known",           sell: "AH or Vendor",       pat: 0,     vend: 100,  fCost: 192,   fAh: 244,   fSpd: 55.2 },
         { from: 35,  to: 55,  name: "Brown Linen Vest",         qty: 20, source: "Trainer (50c)",   sell: "Vendor or AH",       pat: 50,    vend: 50,   fCost: 64,    fAh: 209,   fSpd: 10.9 },
@@ -157,14 +203,21 @@
         { name: "Runecloth Reagent Bag", skill: 215, fProf: 5389, fSpd: 208, fSt: 41 },
       ],
       notes: [
-        "<strong>Mooncloth at 230+:</strong> Huge passive profit per cooldown (155 sold/day, 60% sell-through).",
-        "<strong>Avoid 55g Wizardweave Robe Pattern:</strong> High-volume bags (Runecloth Reagent Bag, Cenarion Herb Bag) avoid dead-market cloth armor.",
+        "<strong>Mooncloth at 230+:</strong> Huge passive profit per cooldown (buy Pattern: Mooncloth from Qia in Everlook, Winterspring).",
+        "<strong>Avoid 55g Wizardweave Robe Pattern:</strong> High-volume bags avoid dead-market cloth armor.",
       ],
     },
 
     enchanting: {
       label: "Enchanting",
+      type: "crafting",
       subtitle: "Wands and Mana/Wizard Oils make 1–300 near break-even (or profitable!), while Enchanted Leather & Thorium print daily volume.",
+      trainers: [
+        { at: 1,   rank: "Apprentice (1–75)",   cost: 10,    a: "Starter-zone Junior Trainer or Lucan Cordell (Stormwind, 43,64)", h: "Starter-zone Junior Trainer or Godan (Orgrimmar, 53,38)" },
+        { at: 50,  rank: "Journeyman (50–150)", cost: 500,   a: "Lucan Cordell (Stormwind, 43,64) / Gimble Thistlefuzz (Ironforge, 60,45)", h: "Godan (Orgrimmar, 53,38) / Lavinia Crowe (Undercity, 62,61)" },
+        { at: 125, rank: "Expert (125–225)",    cost: 5000,  a: "Kitta Firewind (Elwynn Forest, Tower of Azora 64,70) — Lvl 20+", h: "Hgarth (Stonetalon Mtns, Sun Rock Retreat 49,57) — Lvl 20+" },
+        { at: 200, rank: "Artisan (200–300)",   cost: 50000, quest: true, a: "Annora (Inside Uldaman dungeon, Badlands — clear scorpids room) — Lvl 35+", h: "Annora (Inside Uldaman dungeon, Badlands — clear scorpids room) — Lvl 35+" },
+      ],
       steps: [
         { from: 1,   to: 22,  name: "Enchant Bracer - Inferior Stamina", qty: 22, source: "Known",          sell: "Self-enchant",       pat: 0,     vend: 0,    fCost: 45,   fAh: 0,    fSpd: 0 },
         { from: 22,  to: 86,  name: "Lesser Magic Wand",                 qty: 66, source: "Trainer (50c)",  sell: "AH — Fast Clear",    pat: 50,    vend: 152,  fCost: 247,  fAh: 291,  fSpd: 112 },
@@ -183,30 +236,134 @@
         { name: "Lesser Mana Oil", skill: 250, fProf: 258, fSpd: 209, fSt: 45 },
       ],
       notes: [
-        "<strong>Oils Pay for 250–300:</strong> Lesser Mana Oil (209/day) and Wizard Oil (231/day) are both vendor formulas that sell profitably on the AH.",
-        "<strong>250+ Bulk Gold:</strong> Enchanted Leather (1,335/day) and Enchanted Thorium (528/day) are effortless LIFO commodities.",
+        "<strong>Uldaman Artisan Trainer:</strong> Annora is inside Uldaman (Badlands) — bring a group or stealth/clear the scorpid room. She also sells high-tier formulas.",
+        "<strong>Oil Formulas:</strong> Bought directly from Kania in Silithus (Cenarion Hold) or Lorelae Wintersong in Moonglade.",
+      ],
+    },
+
+    // ================= GATHERING PROFESSIONS (WoW Forever) =================
+    mining: {
+      label: "Mining",
+      type: "gathering",
+      subtitle: "WoW Forever Mining 1–300 route with live ore/bar prices, scarce minerals (Pyrite, Bauxite, Pitchblende), and camp objects.",
+      trainers: [
+        { at: 1,   rank: "Apprentice (1–75)",   cost: 10,    a: "Starter-zone Junior Trainer or Gelman Stonehand (Stormwind, 51,17)", h: "Starter-zone Junior Trainer or Makaru (Orgrimmar, 73,26)" },
+        { at: 50,  rank: "Journeyman (50–150)", cost: 500,   a: "Geofram Bouldertoe (Ironforge, 50,26) / Gelman Stonehand (SW)", h: "Makaru (Orgrimmar, 73,26) / Brom Killian (Undercity, 56,37)" },
+        { at: 125, rank: "Expert (125–225)",    cost: 5000,  a: "Geofram Bouldertoe (Ironforge, 50,26) / Gelman Stonehand (SW)", h: "Makaru (Orgrimmar, 73,26) / Brek Stonehoof (Thunder Bluff, 34,57)" },
+        { at: 200, rank: "Artisan (200–300)",   cost: 50000, a: "Geofram Bouldertoe (Ironforge, 50,26) / Gelman Stonehand (SW) — Lvl 35+", h: "Makaru (Orgrimmar, 73,26) / Brek Stonehoof (Thunder Bluff, 34,57) — Lvl 35+" },
+      ],
+      steps: [
+        { from: 1,   to: 65,  name: "Copper Vein",             zonesA: "Elwynn Forest, Dun Morogh, Darkshore, Westfall", zonesH: "Durotar, Mulgore, Tirisfal Glades, Barrens", item: "Copper Ore", bonus: "Pyrite", tip: "Smelt Copper Ore up to 65 for fast free points. Buy a Mining Pick (81c)." },
+        { from: 65,  to: 125, name: "Tin & Silver Veins",      zonesA: "Redridge Mtns, Wetlands, Duskwood, Ashenvale",   zonesH: "Hillsbrad Foothills, Stonetalon Mtns, Barrens, Silverpine", item: "Tin Ore", bonus: "Silver Ore", tip: "Smelt Tin + Copper into Bronze Bars (65–90) and Silver (75–125)." },
+        { from: 125, to: 175, name: "Iron & Gold Veins",       zonesA: "Arathi Highlands, Desolace, Thousand Needles, STV", zonesH: "Arathi Highlands, Thousand Needles, Desolace, STV", item: "Iron Ore", bonus: "Gold Ore", tip: "Smelt Iron (125–160) & Gold (155–175). Unlock Rock Garden camp object at 140." },
+        { from: 175, to: 245, name: "Mithril & Truesilver",    zonesA: "Badlands, Searing Gorge, Tanaris, Hinterlands",  zonesH: "Badlands, Searing Gorge, Tanaris, Hinterlands", item: "Mithril Ore", bonus: "Truesilver Ore", tip: "Badlands loop is fastest for 175–230; yields Bauxite as a WoW Forever bonus mineral." },
+        { from: 245, to: 275, name: "Small Thorium Vein",      zonesA: "Un'Goro Crater, Western Plaguelands, Felwood",   zonesH: "Un'Goro Crater, Western Plaguelands, Felwood", item: "Thorium Ore", bonus: "Pitchblende", tip: "Un'Goro rim loop is packed with Small Thorium. Smelt Thorium at 250." },
+        { from: 275, to: 300, name: "Rich Thorium & Endgame",  zonesA: "Eastern Plaguelands, Winterspring, Silithus, Mount Hyjal", zonesH: "Eastern Plaguelands, Winterspring, Silithus, Mount Hyjal", item: "Thorium Ore", bonus: "Heavy Thorium Ore", tip: "WoW Forever adds Heavy Thorium Ore in Mount Hyjal (300) + Azerothium Bar (275)." },
+      ],
+      goldCommodities: [
+        { name: "Heavy Thorium Ore", note: "Mount Hyjal (300) — WoW Forever endgame" },
+        { name: "Thorium Ore", note: "Un'Goro / EPL / Winterspring (245+)" },
+        { name: "Mithril Ore", note: "Badlands / Searing Gorge / Tanaris (175+)" },
+        { name: "Pyrite", note: "WoW Forever scarce mineral (Copper–Iron veins)" },
+        { name: "Pitchblende", note: "WoW Forever scarce mineral (Thorium veins)" },
+      ],
+      notes: [
+        "<strong>WoW Forever Scarce Minerals:</strong> Veins can drop bonus <em>Pyrite</em> (low-tier), <em>Bauxite</em> (Gold/Mithril), and <em>Pitchblende</em> (Thorium+) — check AH before vendoring.",
+        "<strong>Camp Objects:</strong> Lodestone (20, AP buff), Rock Garden (140, spawns a personal node), and Molten Foundry (300, required to smelt Heavy Thorium Bar).",
+        "<strong>Total Training Cost (1–300):</strong> ~5g 55s (+81c Mining Pick).",
+      ],
+    },
+
+    herbalism: {
+      label: "Herbalism",
+      type: "gathering",
+      subtitle: "WoW Forever Herbalism 1–300 zone route with live herb AH values, starter-zone Wild Harvest quest, and lvl 60 custom herbs.",
+      trainers: [
+        { at: 1,   rank: "Apprentice (1–75)",   cost: 10,    quest: true, a: "Starter-zone Junior Trainer (Northshire/Coldridge/Shadowglen) or Tannysa (SW, 45,78)", h: "Starter-zone Junior Trainer (Valley of Trials/Red Cloud/Deathknell) or Jandi (Org, 55,39)" },
+        { at: 50,  rank: "Journeyman (50–150)", cost: 500,   a: "Tannysa (Stormwind, 45,78) / Reyna Stonebranch (Ironforge, 55,58)", h: "Jandi (Orgrimmar, 55,39) / Martha Alliestar (Undercity, 54,49)" },
+        { at: 125, rank: "Expert (125–225)",    cost: 5000,  a: "Tannysa (Stormwind, 45,78) / Firodren Mooncaller (Darnassus, 47,68)", h: "Jandi (Orgrimmar, 55,39) / Komin Winterhoof (Thunder Bluff, 49,40)" },
+        { at: 200, rank: "Artisan (200–300)",   cost: 50000, a: "Tannysa (Stormwind) / Reyna Stonebranch (IF) / Firodren (Darnassus) — Lvl 35+", h: "Jandi (Orgrimmar) / Martha Alliestar (UC) / Komin Winterhoof (TB) — Lvl 35+" },
+      ],
+      steps: [
+        { from: 1,   to: 70,  name: "Peacebloom, Silverleaf & Earthroot", zonesA: "Elwynn Forest, Dun Morogh, Teldrassil", zonesH: "Durotar, Mulgore, Tirisfal Glades", item: "Silverleaf", bonus: "Peacebloom", tip: "Starter-zone trainer quest in WoW Forever rewards Wild Harvest." },
+        { from: 70,  to: 115, name: "Mageroyal, Briarthorn & Stranglekelp", zonesA: "Loch Modan, Darkshore, Westfall", zonesH: "The Barrens, Silverpine Forest", item: "Briarthorn", bonus: "Stranglekelp", tip: "Swim coasts in Darkshore/Silverpine for Stranglekelp (85+)." },
+        { from: 115, to: 170, name: "Wild Steelbloom, Kingsblood & Liferoot", zonesA: "Wetlands, Hillsbrad Foothills, Duskwood", zonesH: "Hillsbrad Foothills, Stonetalon Mtns, Arathi", item: "Wild Steelbloom", bonus: "Kingsblood", tip: "Hillsbrad riverbanks & hills cover 115–170 smoothly." },
+        { from: 170, to: 205, name: "Fadeleaf, Goldthorn & Khadgar's Whisker", zonesA: "Stranglethorn Vale, Swamp of Sorrows", zonesH: "Stranglethorn Vale, Swamp of Sorrows", item: "Fadeleaf", bonus: "Goldthorn", tip: "Train Artisan (200) before leaving STV so you don't cap at 225." },
+        { from: 205, to: 230, name: "Firebloom & Purple Lotus",            zonesA: "Tanaris, Badlands, Searing Gorge", zonesH: "Tanaris, Badlands, Searing Gorge", item: "Firebloom", bonus: "Purple Lotus", tip: "Tanaris desert dunes are dense with Firebloom (205)." },
+        { from: 230, to: 270, name: "Sungrass, Ghost Mushroom & Gromsblood", zonesA: "The Hinterlands, Feralas, Swamp of Sorrows", zonesH: "The Hinterlands, Feralas, Swamp of Sorrows", item: "Sungrass", bonus: "Gromsblood", tip: "Hinterlands loop is the cleanest 230–270 circuit." },
+        { from: 270, to: 300, name: "Dreamfoil, Plaguebloom & Lotus",      zonesA: "Felwood, Un'Goro Crater, EPL, Winterspring", zonesH: "Felwood, Un'Goro Crater, EPL, Winterspring", item: "Dreamfoil", bonus: "Plaguebloom", tip: "At 300 watch for Black Lotus & WoW Forever's Death Lotus / Demonsage / Marefoil." },
+      ],
+      goldCommodities: [
+        { name: "Black Lotus", note: "Endgame flasks (300)" },
+        { name: "Death Lotus", note: "WoW Forever level 60 herb (300)" },
+        { name: "Plaguebloom", note: "EPL / WPL / Felwood (285+)" },
+        { name: "Dreamfoil", note: "Felwood / Un'Goro / Azshara (270+)" },
+        { name: "Sungrass", note: "Hinterlands / Feralas (230+)" },
+      ],
+      notes: [
+        "<strong>WoW Forever Custom Herbs &amp; Gear:</strong> Level 60 zones add <em>Demonsage</em>, <em>Marefoil</em>, and <em>Death Lotus</em>; Herbalist's Gloves &amp; the <em>Seed Hybridizer</em> camp object boost endgame yields.",
+        "<strong>Total Training Cost (1–300):</strong> ~5g 55s across Apprentice → Artisan.",
+      ],
+    },
+
+    fishing: {
+      label: "Fishing",
+      type: "gathering",
+      subtitle: "WoW Forever Fishing 1–300: buffed open-water catches, campfire buff objects (Fish Bowl/Rack/Hut), Expert Book & Nat Pagle quest.",
+      trainers: [
+        { at: 1,   rank: "Apprentice (1–75)",   cost: 10,    a: "Arnold Leland (Stormwind, 45,58) / Grimnur Stonebrand (Ironforge, 48,6)", h: "Lumak (Orgrimmar, 69,29) / Armand Cromwell (Undercity, 81,31)" },
+        { at: 50,  rank: "Journeyman (50–150)", cost: 500,   a: "Arnold Leland (Stormwind, 45,58) / Astaia (Darnassus, 47,56)", h: "Lumak (Orgrimmar, 69,29) / Kah Mistrunner (Thunder Bluff, 56,46)" },
+        { at: 125, rank: "Expert Book (125–225)", cost: 10000, quest: true, a: "Buy 'Expert Fishing - The Bass and You' from Old Man Heming (Booty Bay, 27,77) — 1g (or AH)", h: "Buy 'Expert Fishing - The Bass and You' from Old Man Heming (Booty Bay, 27,77) — 1g (or AH)" },
+        { at: 225, rank: "Artisan Quest (225–300)", cost: 0, quest: true, a: "Quest: 'Nat Pagle, Angler Extreme' — Nat Pagle (Dustwallow Marsh, 58,60) — Lvl 35+, 225 skill", h: "Quest: 'Nat Pagle, Angler Extreme' — Nat Pagle (Dustwallow Marsh, 58,60) — Lvl 35+, 225 skill" },
+      ],
+      steps: [
+        { from: 1,   to: 75,  name: "Starter Waters & City Canals",   zonesA: "Stormwind Canals, Elwynn, Dun Morogh, Teldrassil", zonesH: "Orgrimmar Valley of Honor, Durotar, Mulgore, Tirisfal", item: "Deviate Fish", bonus: "Oily Blackmouth", tip: "Skill-ups depend on successful catches, not zone level — city canals give zero missed casts." },
+        { from: 75,  to: 150, name: "Oily Blackmouth & Deviate Fish", zonesA: "Westfall Coast, Darkshore, Loch Modan", zonesH: "The Barrens (Wailing Caverns pools), Silverpine Coast", item: "Oily Blackmouth", bonus: "Deviate Fish", tip: "Grab Shiny Baubles (+25) or Nightcrawlers (+50) from any Fishing Supplier." },
+        { from: 150, to: 225, name: "Firefin Snapper & Mithril/Wreckage", zonesA: "Stranglethorn Vale Coast, Wetlands, Desolace", zonesH: "Stranglethorn Vale Coast, Hillsbrad, Desolace", item: "Firefin Snapper", bonus: "Raw Rainbow Fin Albacore", tip: "Buy Expert Fishing book (1g) in Booty Bay at 125. Fish Floating Wreckage for 14-slot bags!" },
+        { from: 225, to: 250, name: "Nat Pagle Quest (4 Rare Fish)",  zonesA: "Feralas (Verdantis), STV Coast, Desolace (Sar'theris), Swamp of Sorrows", zonesH: "Feralas (Verdantis), STV Coast, Desolace (Sar'theris), Swamp of Sorrows", item: "Raw Glossy Mightfish", bonus: "Raw Summer Bass", tip: "Complete Nat Pagle, Angler Extreme at Dustwallow Marsh (58,60) to unlock 300 cap." },
+        { from: 250, to: 300, name: "Stonescale Eel, Nightfin & Winter Squid", zonesA: "Tanaris Coast, Azshara, Feralas, Felwood", zonesH: "Tanaris Coast, Azshara, Feralas, Felwood", item: "Stonescale Eel", bonus: "Raw Winter Squid", tip: "Use Aquadynamic Fish Attractors (+100) in Azshara/Tanaris so you never lose high-value fish." },
+      ],
+      goldCommodities: [
+        { name: "Stonescale Eel", note: "Tanaris / Azshara / STV (Flasks & Oil)" },
+        { name: "Raw Winter Squid", note: "Seasonal / Tanaris / Azshara (+10 Agi food)" },
+        { name: "Oily Blackmouth", note: "Free Action Potions (coastal pools)" },
+        { name: "Firefin Snapper", note: "Elixir of Firepower (STV / Tanaris)" },
+        { name: "Deviate Fish", note: "Savory Deviate Delight (Barrens oases)" },
+      ],
+      notes: [
+        "<strong>WoW Forever Buffs:</strong> Open-water fishing is buffed, bloated fish drop bonus valuables, and Fishing camp objects (<em>Fish Bowl, Fishing Rack, Fishing Hut</em>) grant up to +8% stats.",
+        "<strong>Total Mandatory Cost (1–300):</strong> ~1g 05s (5s Journeyman + 1g Booty Bay Expert Book; Artisan quest is free!).",
       ],
     },
   };
 
   const els = {
     tabs: document.getElementById("prof-tabs"),
+    eyebrow: document.getElementById("prof-eyebrow"),
     title: document.getElementById("prof-title"),
     sub: document.getElementById("prof-sub"),
     liveUpdated: document.getElementById("live-updated"),
+    realmSelect: document.getElementById("realm-select"),
+    facAlliance: document.getElementById("fac-alliance"),
+    facHorde: document.getElementById("fac-horde"),
     skillInput: document.getElementById("skill-input"),
     hideDone: document.getElementById("hide-done"),
     modeWrap: document.getElementById("mode-wrap"),
     modeAh: document.getElementById("mode-ah"),
     modeVend: document.getElementById("mode-vend"),
+    kpiNetLabel: document.getElementById("kpi-net-label"),
     kpiNet: document.getElementById("kpi-net"),
     kpiNetSub: document.getElementById("kpi-net-sub"),
+    kpiVendLabel: document.getElementById("kpi-vend-label"),
     kpiVend: document.getElementById("kpi-vend"),
     kpiVendSub: document.getElementById("kpi-vend-sub"),
+    kpiCraftsLabel: document.getElementById("kpi-crafts-label"),
     kpiCrafts: document.getElementById("kpi-crafts"),
     kpiCraftsSub: document.getElementById("kpi-crafts-sub"),
     kpiProg: document.getElementById("kpi-prog"),
+    routeLegend: document.getElementById("route-legend"),
     steps: document.getElementById("steps"),
+    goldHeading: document.getElementById("gold-heading"),
     goldList: document.getElementById("gold-list"),
     notesList: document.getElementById("notes-list"),
     resetBtn: document.getElementById("reset-checks"),
@@ -214,7 +371,13 @@
     bgWatermark: document.getElementById("bg-watermark"),
   };
 
+  const priceCache = new Map();
   let liveData = null;
+  let activeRealm = localStorage.getItem("wowForever.realm") || "rp-pvp-forever-us";
+  if (!REALM_LABELS[activeRealm]) activeRealm = "rp-pvp-forever-us";
+  let activeFaction = localStorage.getItem("wowForever.faction") || "alliance";
+  if (activeFaction !== "alliance" && activeFaction !== "horde") activeFaction = "alliance";
+
   let activeProf = localStorage.getItem("wowForever.activeProf") || "leatherworking";
   if (!PROFESSIONS[activeProf]) activeProf = "leatherworking";
   if (location.hash && PROFESSIONS[location.hash.slice(1)]) activeProf = location.hash.slice(1);
@@ -286,6 +449,35 @@
     return (liveData && liveData.professions && liveData.professions[prof] && liveData.professions[prof].recipes && liveData.professions[prof].recipes[name]) || null;
   }
 
+  function getCommodity(name) {
+    return (liveData && liveData.commodities && liveData.commodities[name] != null) ? liveData.commodities[name] : null;
+  }
+
+  async function loadRealmData(realm, faction) {
+    const key = `${realm}-${faction}`;
+    if (priceCache.has(key)) {
+      liveData = priceCache.get(key);
+      els.liveUpdated.textContent = fmtUpdated(liveData && liveData.updatedAt);
+      renderAll();
+      return;
+    }
+    els.liveUpdated.textContent = `Loading ${REALM_LABELS[realm]} (${faction})…`;
+    try {
+      const res = await fetch(`../assets/prices/${key}.json`, { cache: "no-cache" });
+      if (res.ok) {
+        const data = await res.json();
+        priceCache.set(key, data);
+        liveData = data;
+      } else {
+        liveData = null;
+      }
+    } catch {
+      liveData = null;
+    }
+    els.liveUpdated.textContent = fmtUpdated(liveData && liveData.updatedAt);
+    renderAll();
+  }
+
   function renderTabs() {
     els.tabs.textContent = "";
     for (const [key, cfg] of Object.entries(PROFESSIONS)) {
@@ -302,293 +494,478 @@
         activeProf = key;
         localStorage.setItem("wowForever.activeProf", key);
         history.replaceState(null, "", `#${key}`);
-        sellMode = "ah";
         renderAll();
       });
       els.tabs.appendChild(btn);
     }
   }
 
+  function buildTrainerCard(t, isDone) {
+    const card = document.createElement("div");
+    card.className = "trainer-card" + (isDone ? " done" : "");
+
+    const left = document.createElement("div");
+    left.className = "trainer-left";
+
+    const tag = document.createElement("span");
+    tag.className = "trainer-tag" + (t.quest ? " quest-tag" : "");
+    tag.textContent = t.quest ? "Quest / Book" : "Trainer";
+
+    const title = document.createElement("span");
+    title.className = "trainer-title";
+    title.textContent = t.rank;
+
+    const loc = document.createElement("span");
+    loc.className = "trainer-loc";
+    loc.textContent = activeFaction === "alliance" ? t.a : t.h;
+
+    left.append(tag, title, loc);
+
+    const cost = document.createElement("span");
+    cost.className = "trainer-cost";
+    cost.textContent = t.cost > 0 ? fmtGold(t.cost) : "Free";
+
+    card.append(left, cost);
+    return card;
+  }
+
   function renderAll() {
     renderTabs();
     const cfg = PROFESSIONS[activeProf];
+    const isGathering = cfg.type === "gathering";
     const currentSkill = getSkill(activeProf);
     const manualDone = getManualDone(activeProf);
+    const facLabel = activeFaction === "alliance" ? "Alliance" : "Horde";
+
+    // Sync realm/faction controls
+    els.realmSelect.value = activeRealm;
+    els.facAlliance.classList.toggle("active", activeFaction === "alliance");
+    els.facHorde.classList.toggle("active", activeFaction === "horde");
 
     const iconSrc = `../assets/icons/${activeProf}.svg`;
     if (els.heroWatermark) els.heroWatermark.src = iconSrc;
     if (els.bgWatermark) els.bgWatermark.src = iconSrc;
 
+    els.eyebrow.textContent = `WoW Forever • ${REALM_LABELS[activeRealm]} ${facLabel} • Auto-Updates Every 3 Hours`;
     els.title.textContent = `${cfg.label} 1 → 300 Leveling & Gold Guide`;
     els.sub.textContent = cfg.subtitle;
     els.skillInput.value = String(currentSkill);
-    els.modeWrap.hidden = false;
+
+    els.modeWrap.hidden = isGathering;
     els.modeAh.classList.toggle("active", sellMode === "ah");
     els.modeVend.classList.toggle("active", sellMode === "vend");
+    els.routeLegend.hidden = isGathering;
 
-    // Vendor baseline KPI
-    const vb = liveData && liveData.professions && liveData.professions[activeProf] && liveData.professions[activeProf].vendorBaseline;
-    if (vb && vb.afterVendor != null) {
-      els.kpiVend.textContent = fmtGold(-vb.afterVendor);
-      const back = (vb.cost || 0) - vb.afterVendor;
-      els.kpiVendSub.textContent = `Full 1–300: ${fmtGold(vb.cost)} upfront, ${fmtGold(back)} vendor back`;
-    } else {
-      els.kpiVend.textContent = "—";
-      els.kpiVendSub.textContent = "Full 1–300 straight-vendor baseline";
+    // Trainer milestones tracking (strictly fresh from currentSkill)
+    const trainers = cfg.trainers || [];
+    const shownTrainers = new Set();
+    let remainingTrainCost = 0;
+    for (const t of trainers) {
+      // Trainer is needed if currentSkill < next cap (Apprentice needed at 1, Journeyman < 75, Expert < 150, Artisan < 225)
+      const capAfter = t.at === 1 ? 1 : t.at === 50 ? 75 : t.at === 125 ? 150 : 225;
+      if (currentSkill < capAfter && currentSkill < 300) {
+        remainingTrainCost += t.cost || 0;
+      }
     }
-
-    // Compute remaining steps & totals (strictly fresh from current skill / unchecked steps — starts at 0)
-    let remainingNet = 0;
-    let remainingCrafts = 0;
-    let totalCraftsAll = 0;
-    let doneCount = 0;
-    let needsArtisanTrain = false;
-    const activeReusePool = new Map();
 
     els.steps.textContent = "";
 
-    cfg.steps.forEach((s, idx) => {
-      totalCraftsAll += s.qty;
-      const autoDone = currentSkill >= s.to;
-      const isDone = autoDone || manualDone.has(idx);
-      if (isDone) doneCount++;
+    if (isGathering) {
+      // GATHERING MODE (Mining, Herbalism, Fishing)
+      let doneCount = 0;
+      let remBrackets = 0;
 
-      // Proportional scaling if currentSkill is mid-bracket
-      let fraction = 1;
-      let isPartial = false;
-      if (!isDone && currentSkill > s.from && currentSkill < s.to) {
-        fraction = (s.to - currentSkill) / (s.to - s.from);
-        isPartial = true;
-      }
-      const remQty = isDone ? 0 : Math.max(1, Math.ceil(s.qty * fraction));
-
-      if (!isDone && currentSkill < 200 && s.to > 200) {
-        needsArtisanTrain = true;
-      }
-      if (!isDone && s.reuseNext) {
-        activeReusePool.set(s.name, (activeReusePool.get(s.name) || 0) + remQty);
-      }
-
-      const r = getRecipe(activeProf, s.name);
-      const unitCost = r && r.cost != null ? r.cost : s.fCost;
-      const ahVal = r && r.value != null ? r.value : s.fAh;
-      const spd = r ? r.spd : s.fSpd;
-      const countAvg = r ? r.countAvg : (s.countAvg || 1);
-      const vendVal = s.vend || 0;
-      const patCost = s.pat || 0;
-
-      const qtyForCalc = isDone ? s.qty : remQty;
-      let matTotal = unitCost * qtyForCalc;
-      // Only credit reused intermediates if that earlier step is actually in the user's remaining run
-      if (!isDone && s.creditFrom) {
-        const avail = activeReusePool.get(s.creditFrom.name) || 0;
-        const cr = getRecipe(activeProf, s.creditFrom.name);
-        if (avail > 0 && cr && cr.value != null) {
-          matTotal -= cr.value * Math.min(avail, s.creditFrom.qty, qtyForCalc);
+      cfg.steps.forEach((s, idx) => {
+        // Insert trainer milestones that fall before or at this bracket's start
+        for (const t of trainers) {
+          if (!shownTrainers.has(t.at) && t.at <= s.from) {
+            shownTrainers.add(t.at);
+            const capAfter = t.at === 1 ? 1 : t.at === 50 ? 75 : t.at === 125 ? 150 : 225;
+            const tDone = currentSkill >= capAfter;
+            if (!hideCompleted || !tDone) els.steps.appendChild(buildTrainerCard(t, tDone));
+          }
         }
-      }
 
-      const useVendor = s.alwaysVend || (sellMode === "vend" && !s.keepAh);
-      let stepNet = 0;
-      if (s.reuseNext) {
-        stepNet = -matTotal - patCost;
-      } else if (useVendor) {
-        stepNet = vendVal * qtyForCalc - matTotal - patCost;
-      } else {
-        stepNet = ahVal * 0.95 * qtyForCalc - matTotal - patCost;
-      }
+        const autoDone = currentSkill >= s.to;
+        const isDone = autoDone || manualDone.has(idx);
+        if (isDone) doneCount++;
+        else remBrackets++;
 
-      if (!isDone) {
-        remainingNet += stepNet;
-        remainingCrafts += remQty;
-      }
+        if (hideCompleted && isDone) return;
 
-      if (hideCompleted && isDone) return;
+        const isPartial = !isDone && currentSkill > s.from && currentSkill < s.to;
+        const itemPrice = getCommodity(s.item);
+        const bonusPrice = s.bonus ? getCommodity(s.bonus) : null;
+        const zones = activeFaction === "alliance" ? s.zonesA : s.zonesH;
 
-      const mktPct = spd > 0 ? Math.round(((qtyForCalc * countAvg) / spd) * 1000) / 10 : 0;
-      const fillClass = mktPct <= 25 ? "bg-ok" : mktPct <= 80 ? "bg-pri" : mktPct > 400 ? "bg-err" : "bg-warn";
+        const el = document.createElement("div");
+        el.className = "step" + (isDone ? " done" : "");
+        el.addEventListener("click", () => {
+          if (autoDone) return;
+          const nextSet = getManualDone(activeProf);
+          if (nextSet.has(idx)) nextSet.delete(idx);
+          else nextSet.add(idx);
+          saveManualDone(activeProf, nextSet);
+          renderAll();
+        });
 
-      const el = document.createElement("div");
-      el.className = "step" + (isDone ? " done" : "");
-      el.addEventListener("click", () => {
-        if (autoDone) return; // Controlled by skill input
-        const nextSet = getManualDone(activeProf);
-        if (nextSet.has(idx)) nextSet.delete(idx);
-        else nextSet.add(idx);
-        saveManualDone(activeProf, nextSet);
-        renderAll();
+        const top = document.createElement("div");
+        top.className = "step-top";
+        const left = document.createElement("div");
+        left.className = "step-left";
+
+        const chk = document.createElement("div");
+        chk.className = "check";
+        chk.textContent = isDone ? "✓" : String(idx + 1);
+
+        const info = document.createElement("div");
+        const titleRow = document.createElement("div");
+        titleRow.className = "title-row";
+
+        const rangePill = document.createElement("span");
+        rangePill.className = "range-pill";
+        rangePill.textContent = `${isPartial ? currentSkill : s.from} → ${s.to}`;
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "step-name";
+        nameEl.textContent = s.name;
+
+        titleRow.append(rangePill, nameEl);
+        if (isPartial) {
+          const pp = document.createElement("span");
+          pp.className = "partial-pill";
+          pp.textContent = "In progress";
+          titleRow.append(pp);
+        }
+
+        const badge = document.createElement("span");
+        badge.className = "action-badge act-ah";
+        badge.tabIndex = 0;
+        badge.addEventListener("click", (e) => e.stopPropagation());
+        badge.append(document.createTextNode("Tip"));
+        const q = document.createElement("span");
+        q.className = "tip-q";
+        q.textContent = "?";
+        const tipBox = document.createElement("span");
+        tipBox.className = "tooltip-box";
+        tipBox.textContent = s.tip;
+        badge.append(q, tipBox);
+        titleRow.append(badge);
+
+        const meta = document.createElement("div");
+        meta.className = "step-meta";
+        meta.textContent = `Zones: ${zones}`;
+
+        info.append(titleRow, meta);
+        left.append(chk, info);
+
+        const right = document.createElement("div");
+        right.className = "step-right";
+        const priceMain = document.createElement("div");
+        priceMain.className = "net c-ok";
+        priceMain.textContent = itemPrice != null ? `${s.item}: ${fmtGold(itemPrice)}` : s.item;
+        const priceSub = document.createElement("div");
+        priceSub.className = "prices";
+        priceSub.textContent = bonusPrice != null ? `${s.bonus}: ${fmtGold(bonusPrice)}/ea` : (s.bonus ? `Bonus: ${s.bonus}` : "");
+        right.append(priceMain, priceSub);
+
+        top.append(left, right);
+        el.append(top);
+        els.steps.appendChild(el);
       });
 
-      const top = document.createElement("div");
-      top.className = "step-top";
-      const left = document.createElement("div");
-      left.className = "step-left";
+      // KPIs for Gathering
+      els.kpiNetLabel.textContent = "Remaining Trainer / Book Cost";
+      els.kpiNet.textContent = remainingTrainCost > 0 ? fmtGold(-remainingTrainCost) : "0c";
+      els.kpiNet.className = `kpi-val ${remainingTrainCost === 0 ? "c-ok" : "c-warn"}`;
+      els.kpiNetSub.textContent = `From skill ${currentSkill} → 300 (${facLabel})`;
 
-      const chk = document.createElement("div");
-      chk.className = "check";
-      chk.textContent = isDone ? "✓" : String(idx + 1);
+      els.kpiVendLabel.textContent = "Full 1–300 Training Cost";
+      const fullTrain = trainers.reduce((a, t) => a + (t.cost || 0), 0);
+      els.kpiVend.textContent = fmtGold(-fullTrain);
+      els.kpiVendSub.textContent = "Apprentice → Artisan trainers/books";
 
-      const info = document.createElement("div");
-      const titleRow = document.createElement("div");
-      titleRow.className = "title-row";
+      els.kpiCraftsLabel.textContent = "Brackets Remaining";
+      els.kpiCrafts.textContent = String(remBrackets);
+      els.kpiCraftsSub.textContent = `Gathering profits scale with ${REALM_LABELS[activeRealm]} AH`;
+      els.kpiProg.textContent = `${doneCount} / ${cfg.steps.length}`;
 
-      const rangePill = document.createElement("span");
-      rangePill.className = "range-pill";
-      rangePill.textContent = `${isPartial ? currentSkill : s.from} → ${s.to}`;
-
-      const nameEl = document.createElement("span");
-      nameEl.className = "step-name";
-      nameEl.textContent = s.name;
-
-      const qtyEl = document.createElement("span");
-      qtyEl.className = "qty";
-      qtyEl.textContent = `×${qtyForCalc}`;
-
-      titleRow.append(rangePill, nameEl, qtyEl);
-
-      if (isPartial) {
-        const pp = document.createElement("span");
-        pp.className = "partial-pill";
-        pp.textContent = "In progress";
-        titleRow.append(pp);
+      // Live Commodity Prices in bottom-left card
+      els.goldHeading.textContent = `Live ${cfg.label} Market Prices (${REALM_LABELS[activeRealm]} ${facLabel})`;
+      els.goldList.textContent = "";
+      for (const c of cfg.goldCommodities) {
+        const p = getCommodity(c.name);
+        const row = document.createElement("div");
+        row.className = "mini-row";
+        const l = document.createElement("div");
+        const t = document.createElement("div");
+        t.className = "mini-title";
+        t.textContent = c.name;
+        const sb = document.createElement("div");
+        sb.className = "mini-sub";
+        sb.textContent = c.note;
+        l.append(t, sb);
+        const rt = document.createElement("div");
+        rt.className = "mono c-ok";
+        rt.textContent = p != null ? `${fmtGold(p)}/ea` : "Check AH";
+        row.append(l, rt);
+        els.goldList.appendChild(row);
       }
+    } else {
+      // CRAFTING MODE (6 Crafting Professions)
+      els.kpiNetLabel.textContent = "Remaining Net Result";
+      els.kpiVendLabel.textContent = "Straight-Vendor Baseline (1–300)";
+      els.kpiCraftsLabel.textContent = "Remaining Crafts";
+      els.goldHeading.textContent = `Top Gold-Makers (${REALM_LABELS[activeRealm]} ${facLabel})`;
 
-      // Compact Action Badge + Dynamic Vendor-vs-AH Tooltip
-      const breakevenAh = vendVal > 0 ? Math.ceil(vendVal / 0.95) : 0;
-      let actLabel = "AH";
-      let actClass = "act-ah";
-      let tipText = "";
-
-      if (s.reuseNext) {
-        actLabel = "Keep → Next";
-        actClass = "act-keep";
-        tipText = `Don't sell these — save all ${qtyForCalc} to craft the next bracket.`;
-      } else if (ahVal === 0 && vendVal === 0) {
-        actLabel = "Self-Enchant";
-        actClass = "act-self";
-        tipText = "Applied directly to your own gear for skill-ups (no tradeable item).";
-      } else if (useVendor || mktPct > 300 || (vendVal > 0 && ahVal * 0.95 <= vendVal)) {
-        actLabel = "Vendor";
-        actClass = "act-vend";
-        tipText = mktPct > 300
-          ? `Too slow for AH (${qtyForCalc} crafts = ${mktPct}% of 1d volume, ${fmtRate(spd)}). Vendor immediately for ${fmtGold(vendVal)} each instead of paying deposit fees.`
-          : `Vendor pays ${fmtGold(vendVal)} vs AH net ${fmtGold(ahVal * 0.95)}. Only AH if price rises above ${fmtGold(breakevenAh)}.`;
-      } else if (mktPct > 80 || (vendVal > 0 && ahVal * 0.95 - vendVal < 1500)) {
-        actLabel = "AH or Vendor";
-        actClass = "act-either";
-        tipText = `Close call: AH nets ${fmtGold(ahVal * 0.95)} vs Vendor ${fmtGold(vendVal)}. Vendor if AH drops below ${fmtGold(breakevenAh)} or if you don't want to drip-list (${mktPct}% of 1d vol).`;
+      const vb = liveData && liveData.professions && liveData.professions[activeProf] && liveData.professions[activeProf].vendorBaseline;
+      if (vb && vb.afterVendor != null) {
+        els.kpiVend.textContent = fmtGold(-vb.afterVendor);
+        const back = (vb.cost || 0) - vb.afterVendor;
+        els.kpiVendSub.textContent = `Full 1–300: ${fmtGold(vb.cost)} upfront, ${fmtGold(back)} vendor back`;
       } else {
-        actLabel = "AH";
-        actClass = "act-ah";
-        tipText = vendVal > 0
-          ? `Sell on AH (${fmtGold(ahVal)} clears fast at ${fmtRate(spd)}). Switch to Vendor only if AH drops under ${fmtGold(breakevenAh)}.`
-          : `Always AH — vendor pays 0c. High demand (${fmtRate(spd)}, ${mktPct}% of 1d vol). Match lowest buyout.`;
-      }
-      if (s.note) tipText += ` Note: ${s.note}`;
-
-      const badge = document.createElement("span");
-      badge.className = `action-badge ${actClass}`;
-      badge.tabIndex = 0;
-      badge.addEventListener("click", (e) => e.stopPropagation());
-      badge.append(document.createTextNode(actLabel));
-      const qMark = document.createElement("span");
-      qMark.className = "tip-q";
-      qMark.textContent = "?";
-      const tipBox = document.createElement("span");
-      tipBox.className = "tooltip-box";
-      tipBox.textContent = tipText;
-      badge.append(qMark, tipBox);
-      titleRow.append(badge);
-
-      const meta = document.createElement("div");
-      meta.className = "step-meta";
-      meta.textContent = s.source;
-      info.append(titleRow, meta);
-
-      left.append(chk, info);
-
-      const right = document.createElement("div");
-      right.className = "step-right";
-      const netEl = document.createElement("div");
-      if (s.reuseNext) {
-        netEl.className = "net c-pri";
-        netEl.textContent = "Feeds Next";
-      } else {
-        netEl.className = `net ${stepNet >= 0 ? "c-ok" : "c-err"}`;
-        netEl.textContent = fmtGold(stepNet, true);
-      }
-      const pricesEl = document.createElement("div");
-      pricesEl.className = "prices";
-      pricesEl.textContent = s.reuseNext
-        ? `Cost ${fmtGold(unitCost)}`
-        : ahVal > 0
-        ? `AH ${fmtGold(ahVal)} · Vend ${fmtGold(vendVal)}`
-        : `Cost ${fmtGold(unitCost)}`;
-
-      right.append(netEl, pricesEl);
-      top.append(left, right);
-      el.append(top);
-
-      if (spd > 0) {
-        const barWrap = document.createElement("div");
-        barWrap.className = "bar-wrap";
-        const track = document.createElement("div");
-        track.className = "bar-track";
-        const fill = document.createElement("div");
-        fill.className = `bar-fill ${fillClass}`;
-        fill.style.width = `${Math.min(100, mktPct)}%`;
-        track.append(fill);
-        const stat = document.createElement("span");
-        stat.className = "bar-stat";
-        stat.textContent = `${fmtRate(spd)} · ${mktPct}% of 1d`;
-        barWrap.append(track, stat);
-        el.append(barWrap);
+        els.kpiVend.textContent = "—";
+        els.kpiVendSub.textContent = "Full 1–300 straight-vendor baseline";
       }
 
-      els.steps.appendChild(el);
-    });
+      let remainingNet = 0;
+      let remainingCrafts = 0;
+      let totalCraftsAll = 0;
+      let doneCount = 0;
+      const activeReusePool = new Map();
 
-    // Include 5g Artisan training fee only if crossing 200 in remaining steps
-    if (needsArtisanTrain) remainingNet -= 50000;
+      cfg.steps.forEach((s, idx) => {
+        // Insert inline Trainer Milestone banner right before the bracket where you hit it
+        for (const t of trainers) {
+          if (!shownTrainers.has(t.at) && t.at <= s.from) {
+            shownTrainers.add(t.at);
+            const capAfter = t.at === 1 ? 1 : t.at === 50 ? 75 : t.at === 125 ? 150 : 225;
+            const tDone = currentSkill >= capAfter;
+            if (!hideCompleted || !tDone) els.steps.appendChild(buildTrainerCard(t, tDone));
+          }
+        }
 
-    // Update top KPIs dynamically!
-    els.kpiNet.textContent = fmtGold(remainingNet, true);
-    els.kpiNet.className = `kpi-val ${remainingNet >= 0 ? "c-ok" : remainingNet > -150000 ? "c-warn" : "c-err"}`;
-    els.kpiNetSub.textContent = `Remaining from skill ${currentSkill} → 300 (${sellMode === "vend" ? "Fast AH + Vendor Gear" : "Live AH −5% cut"})`;
-    els.kpiCrafts.textContent = String(remainingCrafts);
-    els.kpiCraftsSub.textContent = `${totalCraftsAll - remainingCrafts} completed of ${totalCraftsAll} total`;
-    els.kpiProg.textContent = `${doneCount} / ${cfg.steps.length}`;
+        totalCraftsAll += s.qty;
+        const autoDone = currentSkill >= s.to;
+        const isDone = autoDone || manualDone.has(idx);
+        if (isDone) doneCount++;
 
-    // Gold Makers
-    els.goldList.textContent = "";
-    for (const gm of cfg.goldMakers) {
-      const r = getRecipe(activeProf, gm.name);
-      const profit = r && r.profit != null ? r.profit : gm.fProf;
-      const spd = r ? r.spd : gm.fSpd;
-      const st = r ? r.st : gm.fSt;
-      const gph = gm.castSec && profit > 0 ? ` • ${fmtGold(profit * (3600 / gm.castSec))}/hr` : "";
-      const extra = gm.extra ? ` • ${gm.extra}` : "";
+        let fraction = 1;
+        let isPartial = false;
+        if (!isDone && currentSkill > s.from && currentSkill < s.to) {
+          fraction = (s.to - currentSkill) / (s.to - s.from);
+          isPartial = true;
+        }
+        const remQty = isDone ? 0 : Math.max(1, Math.ceil(s.qty * fraction));
 
-      const row = document.createElement("div");
-      row.className = "mini-row";
-      const l = document.createElement("div");
-      const t = document.createElement("div");
-      t.className = "mini-title";
-      t.textContent = `${gm.name} (${gm.skill})`;
-      const sb = document.createElement("div");
-      sb.className = "mini-sub";
-      sb.textContent = `${fmtRate(spd)} • ${Math.round(st)}% ST${gph}${extra}`;
-      l.append(t, sb);
+        if (!isDone && s.reuseNext) {
+          activeReusePool.set(s.name, (activeReusePool.get(s.name) || 0) + remQty);
+        }
 
-      const rt = document.createElement("div");
-      rt.className = `mono ${profit >= 0 ? "c-ok" : "c-err"}`;
-      rt.textContent = `${fmtGold(profit, true)}/craft`;
+        const r = getRecipe(activeProf, s.name);
+        const unitCost = r && r.cost != null ? r.cost : s.fCost;
+        const ahVal = r && r.value != null ? r.value : s.fAh;
+        const spd = r ? r.spd : s.fSpd;
+        const countAvg = r ? r.countAvg : (s.countAvg || 1);
+        const vendVal = s.vend || 0;
+        const patCost = s.pat || 0;
 
-      row.append(l, rt);
-      els.goldList.appendChild(row);
+        const qtyForCalc = isDone ? s.qty : remQty;
+        let matTotal = unitCost * qtyForCalc;
+        if (!isDone && s.creditFrom) {
+          const avail = activeReusePool.get(s.creditFrom.name) || 0;
+          const cr = getRecipe(activeProf, s.creditFrom.name);
+          if (avail > 0 && cr && cr.value != null) {
+            matTotal -= cr.value * Math.min(avail, s.creditFrom.qty, qtyForCalc);
+          }
+        }
+
+        const useVendor = s.alwaysVend || (sellMode === "vend" && !s.keepAh);
+        let stepNet = 0;
+        if (s.reuseNext) stepNet = -matTotal - patCost;
+        else if (useVendor) stepNet = vendVal * qtyForCalc - matTotal - patCost;
+        else stepNet = ahVal * 0.95 * qtyForCalc - matTotal - patCost;
+
+        if (!isDone) {
+          remainingNet += stepNet;
+          remainingCrafts += remQty;
+        }
+
+        if (hideCompleted && isDone) return;
+
+        const mktPct = spd > 0 ? Math.round(((qtyForCalc * countAvg) / spd) * 1000) / 10 : 0;
+        const fillClass = mktPct <= 25 ? "bg-ok" : mktPct <= 80 ? "bg-pri" : mktPct > 400 ? "bg-err" : "bg-warn";
+
+        const el = document.createElement("div");
+        el.className = "step" + (isDone ? " done" : "");
+        el.addEventListener("click", () => {
+          if (autoDone) return;
+          const nextSet = getManualDone(activeProf);
+          if (nextSet.has(idx)) nextSet.delete(idx);
+          else nextSet.add(idx);
+          saveManualDone(activeProf, nextSet);
+          renderAll();
+        });
+
+        const top = document.createElement("div");
+        top.className = "step-top";
+        const left = document.createElement("div");
+        left.className = "step-left";
+
+        const chk = document.createElement("div");
+        chk.className = "check";
+        chk.textContent = isDone ? "✓" : String(idx + 1);
+
+        const info = document.createElement("div");
+        const titleRow = document.createElement("div");
+        titleRow.className = "title-row";
+
+        const rangePill = document.createElement("span");
+        rangePill.className = "range-pill";
+        rangePill.textContent = `${isPartial ? currentSkill : s.from} → ${s.to}`;
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "step-name";
+        nameEl.textContent = s.name;
+
+        const qtyEl = document.createElement("span");
+        qtyEl.className = "qty";
+        qtyEl.textContent = `×${qtyForCalc}`;
+
+        titleRow.append(rangePill, nameEl, qtyEl);
+        if (isPartial) {
+          const pp = document.createElement("span");
+          pp.className = "partial-pill";
+          pp.textContent = "In progress";
+          titleRow.append(pp);
+        }
+
+        const breakevenAh = vendVal > 0 ? Math.ceil(vendVal / 0.95) : 0;
+        let actLabel = "AH", actClass = "act-ah", tipText = "";
+        if (s.reuseNext) {
+          actLabel = "Keep → Next"; actClass = "act-keep";
+          tipText = `Don't sell these — save all ${qtyForCalc} to craft the next bracket.`;
+        } else if (ahVal === 0 && vendVal === 0) {
+          actLabel = "Self-Enchant"; actClass = "act-self";
+          tipText = "Applied directly to your own gear for skill-ups.";
+        } else if (useVendor || mktPct > 300 || (vendVal > 0 && ahVal * 0.95 <= vendVal)) {
+          actLabel = "Vendor"; actClass = "act-vend";
+          tipText = mktPct > 300
+            ? `Too slow for AH (${qtyForCalc} crafts = ${mktPct}% of 1d vol, ${fmtRate(spd)}). Vendor immediately for ${fmtGold(vendVal)} each.`
+            : `Vendor pays ${fmtGold(vendVal)} vs AH net ${fmtGold(ahVal * 0.95)}. Only AH if price rises above ${fmtGold(breakevenAh)}.`;
+        } else if (mktPct > 80 || (vendVal > 0 && ahVal * 0.95 - vendVal < 1500)) {
+          actLabel = "AH or Vendor"; actClass = "act-either";
+          tipText = `Close call: AH nets ${fmtGold(ahVal * 0.95)} vs Vendor ${fmtGold(vendVal)}. Vendor if AH drops below ${fmtGold(breakevenAh)} (${mktPct}% of 1d vol).`;
+        } else {
+          actLabel = "AH"; actClass = "act-ah";
+          tipText = vendVal > 0
+            ? `Sell on AH (${fmtGold(ahVal)} clears fast at ${fmtRate(spd)}). Switch to Vendor only if AH drops under ${fmtGold(breakevenAh)}.`
+            : `Always AH — vendor pays 0c. High demand (${fmtRate(spd)}, ${mktPct}% of 1d vol). Match lowest buyout.`;
+        }
+        if (s.note) tipText += ` Note: ${s.note}`;
+
+        const badge = document.createElement("span");
+        badge.className = `action-badge ${actClass}`;
+        badge.tabIndex = 0;
+        badge.addEventListener("click", (e) => e.stopPropagation());
+        badge.append(document.createTextNode(actLabel));
+        const qMark = document.createElement("span");
+        qMark.className = "tip-q";
+        qMark.textContent = "?";
+        const tipBox = document.createElement("span");
+        tipBox.className = "tooltip-box";
+        tipBox.textContent = tipText;
+        badge.append(qMark, tipBox);
+        titleRow.append(badge);
+
+        const meta = document.createElement("div");
+        meta.className = "step-meta";
+        meta.textContent = s.source;
+        info.append(titleRow, meta);
+        left.append(chk, info);
+
+        const right = document.createElement("div");
+        right.className = "step-right";
+        const netEl = document.createElement("div");
+        if (s.reuseNext) {
+          netEl.className = "net c-pri";
+          netEl.textContent = "Feeds Next";
+        } else {
+          netEl.className = `net ${stepNet >= 0 ? "c-ok" : "c-err"}`;
+          netEl.textContent = fmtGold(stepNet, true);
+        }
+        const pricesEl = document.createElement("div");
+        pricesEl.className = "prices";
+        pricesEl.textContent = s.reuseNext
+          ? `Cost ${fmtGold(unitCost)}`
+          : ahVal > 0
+          ? `AH ${fmtGold(ahVal)} · Vend ${fmtGold(vendVal)}`
+          : `Cost ${fmtGold(unitCost)}`;
+
+        right.append(netEl, pricesEl);
+        top.append(left, right);
+        el.append(top);
+
+        if (spd > 0) {
+          const barWrap = document.createElement("div");
+          barWrap.className = "bar-wrap";
+          const track = document.createElement("div");
+          track.className = "bar-track";
+          const fill = document.createElement("div");
+          fill.className = `bar-fill ${fillClass}`;
+          fill.style.width = `${Math.min(100, mktPct)}%`;
+          track.append(fill);
+          const stat = document.createElement("span");
+          stat.className = "bar-stat";
+          stat.textContent = `${fmtRate(spd)} · ${mktPct}% of 1d`;
+          barWrap.append(track, stat);
+          el.append(barWrap);
+        }
+
+        els.steps.appendChild(el);
+      });
+
+      // Only add remaining trainer fees if there are remaining uncompleted crafts
+      if (remainingCrafts > 0) remainingNet -= remainingTrainCost;
+
+      els.kpiNet.textContent = fmtGold(remainingNet, true);
+      els.kpiNet.className = `kpi-val ${remainingNet >= 0 ? "c-ok" : remainingNet > -150000 ? "c-warn" : "c-err"}`;
+      els.kpiNetSub.textContent = `Fresh from skill ${currentSkill} → 300 (incl. ${fmtGold(remainingCrafts > 0 ? remainingTrainCost : 0)} trainer fees)`;
+      els.kpiCrafts.textContent = String(remainingCrafts);
+      els.kpiCraftsSub.textContent = `${totalCraftsAll - remainingCrafts} completed of ${totalCraftsAll} total`;
+      els.kpiProg.textContent = `${doneCount} / ${cfg.steps.length}`;
+
+      // Gold Makers
+      els.goldList.textContent = "";
+      for (const gm of cfg.goldMakers) {
+        const r = getRecipe(activeProf, gm.name);
+        const profit = r && r.profit != null ? r.profit : gm.fProf;
+        const spd = r ? r.spd : gm.fSpd;
+        const st = r ? r.st : gm.fSt;
+        const gph = gm.castSec && profit > 0 ? ` • ${fmtGold(profit * (3600 / gm.castSec))}/hr` : "";
+        const extra = gm.extra ? ` • ${gm.extra}` : "";
+
+        const row = document.createElement("div");
+        row.className = "mini-row";
+        const l = document.createElement("div");
+        const t = document.createElement("div");
+        t.className = "mini-title";
+        t.textContent = `${gm.name} (${gm.skill})`;
+        const sb = document.createElement("div");
+        sb.className = "mini-sub";
+        sb.textContent = `${fmtRate(spd)} • ${Math.round(st)}% ST${gph}${extra}`;
+        l.append(t, sb);
+
+        const rt = document.createElement("div");
+        rt.className = `mono ${profit >= 0 ? "c-ok" : "c-err"}`;
+        rt.textContent = `${fmtGold(profit, true)}/craft`;
+
+        row.append(l, rt);
+        els.goldList.appendChild(row);
+      }
     }
 
-    // Notes (static trusted strings defined above)
+    // Notes
     els.notesList.textContent = "";
     for (const n of cfg.notes) {
       const div = document.createElement("div");
@@ -599,6 +976,20 @@
   }
 
   // Controls
+  els.realmSelect.addEventListener("change", (e) => {
+    activeRealm = e.target.value;
+    localStorage.setItem("wowForever.realm", activeRealm);
+    loadRealmData(activeRealm, activeFaction);
+  });
+
+  [els.facAlliance, els.facHorde].forEach((b) => {
+    b.addEventListener("click", () => {
+      activeFaction = b.dataset.faction;
+      localStorage.setItem("wowForever.faction", activeFaction);
+      loadRealmData(activeRealm, activeFaction);
+    });
+  });
+
   els.skillInput.addEventListener("input", (e) => {
     setSkill(activeProf, e.target.value);
     renderAll();
@@ -625,16 +1016,5 @@
     renderAll();
   });
 
-  async function init() {
-    try {
-      const res = await fetch("../assets/wow-forever-prices.json", { cache: "no-cache" });
-      if (res.ok) liveData = await res.json();
-    } catch {
-      // fall back to embedded defaults
-    }
-    els.liveUpdated.textContent = fmtUpdated(liveData && liveData.updatedAt);
-    renderAll();
-  }
-
-  init();
+  loadRealmData(activeRealm, activeFaction);
 })();

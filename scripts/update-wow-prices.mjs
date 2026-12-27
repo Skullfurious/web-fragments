@@ -1,194 +1,195 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency live market data updater for WoW Forever Professions (1-300).
- * Pulls live crafting costs, AH prices, profit, sales velocity, and vendor
- * leveling baselines from WoWAuctions v2 API (rp-pvp-forever-us / alliance)
- * for all 6 main crafting professions and writes assets/wow-forever-prices.json.
+ * Zero-dependency multi-realm live market data updater for WoW Forever (1-300).
+ * Fetches live crafting costs, AH values, profit, sales velocity, vendor leveling
+ * baselines, and gathering commodity prices (herbs, ores, fish) across all 8 US & EU
+ * WoW Forever realms (Alliance & Horde) from WoWAuctions v2 API.
+ *
+ * Output:
+ *   assets/prices/<realm>-<faction>.json  (16 compact snapshots)
+ *   assets/prices/index.json              (realm catalog + timestamp)
  */
 import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
-const OUT_FILE = path.join(ROOT, "assets", "wow-forever-prices.json");
-const REALM = "rp-pvp-forever-us";
-const FACTION = "alliance";
+const OUT_DIR = path.join(ROOT, "assets", "prices");
 const HEADERS = {
-  "User-Agent": "web-fragments-price-updater/2.0",
+  "User-Agent": "web-fragments-price-updater/3.0",
   Accept: "application/json",
 };
 
+const REALMS = [
+  { slug: "rp-pvp-forever-us", label: "US RP-PvP", region: "US" },
+  { slug: "pvp-forever-us",    label: "US PvP",    region: "US" },
+  { slug: "pve-forever-us",    label: "US PvE",    region: "US" },
+  { slug: "rp-forever-us",     label: "US RP-PvE", region: "US" },
+  { slug: "rp-pvp-forever-eu", label: "EU RP-PvP", region: "EU" },
+  { slug: "pvp-forever-eu",    label: "EU PvP",    region: "EU" },
+  { slug: "pve-forever-eu",    label: "EU PvE",    region: "EU" },
+  { slug: "rp-forever-eu",     label: "EU RP-PvE", region: "EU" },
+];
+const FACTIONS = ["alliance", "horde"];
+
 const TRACKED = {
   leatherworking: {
-    skillId: 165,
-    from: 1,
-    to: 300,
+    skillId: 165, from: 1, to: 300,
     recipes: [
-      "Light Armor Kit",
-      "Handstitched Leather Cloak",
-      "Embossed Leather Gloves",
-      "Forceful Medium Armor Kit",
-      "Tanning Rack",
-      "Cured Heavy Hide",
-      "Hillman's Leather Gloves",
-      "Barbaric Harness",
-      "Thick Armor Kit",
-      "Nightscape Headband",
-      "Mystic Thick Armor Kit",
-      "Nightscape Pants",
-      "Rugged Armor Kit",
-      "Mystic Rugged Armor Kit",
-      "Runic Leather Bracers",
-      "Wicked Leather Belt",
-      "Wild Leather Armor Kit",
-      "Sewing Machine",
-      "Blue Suede Hat",
-      "Timbermaw Tunic",
-      "Hide of the Wild",
+      "Light Armor Kit", "Handstitched Leather Cloak", "Embossed Leather Gloves",
+      "Forceful Medium Armor Kit", "Tanning Rack", "Cured Heavy Hide",
+      "Hillman's Leather Gloves", "Barbaric Harness", "Thick Armor Kit",
+      "Nightscape Headband", "Mystic Thick Armor Kit", "Nightscape Pants",
+      "Rugged Armor Kit", "Mystic Rugged Armor Kit", "Runic Leather Bracers",
+      "Wicked Leather Belt", "Wild Leather Armor Kit", "Sewing Machine",
+      "Blue Suede Hat", "Timbermaw Tunic", "Hide of the Wild",
     ],
   },
   engineering: {
-    skillId: 202,
-    from: 1,
-    to: 300,
+    skillId: 202, from: 1, to: 300,
     recipes: [
-      "Rough Dynamite",
-      "Handful of Copper Bolts",
-      "Copper Tube",
-      "Copper Modulator",
-      "Crafted Heavy Shot",
-      "Flying Tiger Goggles",
-      "Crafted Solid Shot",
-      "Aquadynamic Fish Attractor",
-      "Iron Strut",
-      "Iron Grenade",
-      "Unstable Trigger",
-      "Catseye Ultra Goggles",
-      "Hi-Explosive Bomb",
-      "Dense Blasting Powder",
-      "Thorium Widget",
-      "Thorium Shells",
-      "Swiftfeather Arrow",
-      "Swiftstrike Shot",
-      "Ultrasafe Rechargeable Battery",
-      "Anarchist's Workbench",
+      "Rough Dynamite", "Handful of Copper Bolts", "Copper Tube", "Copper Modulator",
+      "Crafted Heavy Shot", "Flying Tiger Goggles", "Crafted Solid Shot",
+      "Aquadynamic Fish Attractor", "Iron Strut", "Iron Grenade", "Unstable Trigger",
+      "Catseye Ultra Goggles", "Hi-Explosive Bomb", "Dense Blasting Powder",
+      "Thorium Widget", "Thorium Shells", "Swiftfeather Arrow", "Swiftstrike Shot",
+      "Ultrasafe Rechargeable Battery", "Anarchist's Workbench",
     ],
   },
   blacksmithing: {
-    skillId: 164,
-    from: 1,
-    to: 300,
+    skillId: 164, from: 1, to: 300,
     recipes: [
-      "Rough Sharpening Stone",
-      "Rough Grinding Stone",
-      "Coarse Sharpening Stone",
-      "Coarse Grinding Stone",
-      "Silver Rod",
-      "Rough Bronze Leggings",
-      "Rough Bronze Shoulders",
-      "Heavy Sharpening Stone",
-      "Golden Rod",
-      "Iron Shield Spike",
-      "Green Iron Bracers",
-      "Solid Sharpening Stone",
-      "Truesilver Rod",
-      "Mithril Shield Spike",
-      "Dazzling Mithril Rapier",
-      "Dense Sharpening Stone",
-      "Thorium Shield Spike",
-      "Radiant Boots",
-      "Radiant Leggings",
-      "Elemental Sharpening Stone",
-      "Master Forge",
-      "Arcanite Rod",
-      "Ironwood Blade",
-      "Lionheart Helm",
-      "Ebon Shiv",
+      "Rough Sharpening Stone", "Rough Grinding Stone", "Coarse Sharpening Stone",
+      "Coarse Grinding Stone", "Silver Rod", "Rough Bronze Leggings",
+      "Rough Bronze Shoulders", "Heavy Sharpening Stone", "Golden Rod",
+      "Iron Shield Spike", "Green Iron Bracers", "Solid Sharpening Stone",
+      "Truesilver Rod", "Mithril Shield Spike", "Dazzling Mithril Rapier",
+      "Dense Sharpening Stone", "Thorium Shield Spike", "Radiant Boots",
+      "Radiant Leggings", "Elemental Sharpening Stone", "Master Forge",
+      "Arcanite Rod", "Ironwood Blade", "Lionheart Helm", "Ebon Shiv",
     ],
   },
   alchemy: {
-    skillId: 171,
-    from: 1,
-    to: 300,
+    skillId: 171, from: 1, to: 300,
     recipes: [
-      "Elixir of Minor Force",
-      "Elixir of Minor Defense",
-      "Lesser Discolored Healing Potion",
-      "Elixir of Wisdom",
-      "Discolored Healing Potion",
-      "Greater Discolored Healing Potion",
-      "Draught of Detect Lesser Invisibility",
-      "Elixir of Greater Agility",
-      "Elixir of Greater Defense",
-      "Transmute: Arcanite",
-      "Transmute: Undeath to Water",
-      "Flask of Natural Aggression",
-      "Flask of Distilled Wisdom",
-      "Flask of the Titans",
-      "Flask of Supreme Power",
+      "Elixir of Minor Force", "Elixir of Minor Defense", "Lesser Discolored Healing Potion",
+      "Elixir of Wisdom", "Discolored Healing Potion", "Greater Discolored Healing Potion",
+      "Draught of Detect Lesser Invisibility", "Elixir of Greater Agility",
+      "Elixir of Greater Defense", "Transmute: Arcanite", "Transmute: Undeath to Water",
+      "Flask of Natural Aggression", "Flask of Distilled Wisdom",
+      "Flask of the Titans", "Flask of Supreme Power",
     ],
   },
   tailoring: {
-    skillId: 197,
-    from: 1,
-    to: 300,
+    skillId: 197, from: 1, to: 300,
     recipes: [
-      "Linen Bag",
-      "Brown Linen Vest",
-      "Reinforced Linen Cape",
-      "Red Linen Bag",
-      "Bolt of Silk Cloth",
-      "Azure Silk Hood",
-      "Small Silk Pack",
-      "Azure Silk Cloak",
-      "Black Mageweave Leggings",
-      "Bolt of Runecloth",
-      "Runecloth Reagent Bag",
-      "Brightcloth Robe",
-      "Mooncloth",
-      "Cenarion Herb Bag",
-      "Mooncloth Bag",
+      "Linen Bag", "Brown Linen Vest", "Reinforced Linen Cape", "Red Linen Bag",
+      "Bolt of Silk Cloth", "Azure Silk Hood", "Small Silk Pack", "Azure Silk Cloak",
+      "Black Mageweave Leggings", "Bolt of Runecloth", "Runecloth Reagent Bag",
+      "Brightcloth Robe", "Mooncloth", "Cenarion Herb Bag", "Mooncloth Bag",
       "Green Winter Clothes",
     ],
   },
   enchanting: {
-    skillId: 333,
-    from: 1,
-    to: 300,
+    skillId: 333, from: 1, to: 300,
     recipes: [
-      "Lesser Magic Wand",
-      "Greater Magic Wand",
-      "Lesser Wizard Oil",
-      "Lesser Mana Oil",
-      "Wizard Oil",
-      "Enchanted Leather",
-      "Enchanted Thorium",
+      "Lesser Magic Wand", "Greater Magic Wand", "Lesser Wizard Oil",
+      "Lesser Mana Oil", "Wizard Oil", "Enchanted Leather", "Enchanted Thorium",
+    ],
+  },
+  mining: {
+    skillId: 186, from: 1, to: 300,
+    recipes: [
+      "Smelt Copper", "Smelt Tin", "Smelt Bronze", "Smelt Silver",
+      "Smelt Iron", "Smelt Gold", "Smelt Steel", "Smelt Mithril",
+      "Smelt Truesilver", "Smelt Thorium", "Smelt Dark Iron",
     ],
   },
 };
 
+const TRACKED_COMMODITIES = new Set([
+  // Herbs
+  "Peacebloom", "Silverleaf", "Earthroot", "Mageroyal", "Briarthorn", "Stranglekelp",
+  "Bruiseweed", "Wild Steelbloom", "Grave Moss", "Kingsblood", "Liferoot", "Fadeleaf",
+  "Goldthorn", "Khadgar's Whisker", "Wintersbite", "Firebloom", "Purple Lotus",
+  "Arthas' Tears", "Sungrass", "Blindweed", "Ghost Mushroom", "Gromsblood",
+  "Golden Sansam", "Dreamfoil", "Mountain Silversage", "Plaguebloom", "Icecap",
+  "Black Lotus", "Death Lotus",
+  // Ores & Minerals
+  "Copper Ore", "Tin Ore", "Silver Ore", "Iron Ore", "Gold Ore", "Mithril Ore",
+  "Truesilver Ore", "Thorium Ore", "Dark Iron Ore", "Heavy Thorium Ore",
+  "Copper Bar", "Tin Bar", "Iron Bar", "Mithril Bar", "Thorium Bar",
+  "Heavy Thorium Bar", "Arcanite Bar", "Pyrite", "Bauxite", "Pitchblende",
+  // Fish
+  "Oily Blackmouth", "Firefin Snapper", "Stonescale Eel", "Deviate Fish",
+  "Raw Glossy Mightfish", "Large Raw Mightfish", "Raw Winter Squid",
+  "Raw Rainbow Fin Albacore", "Raw Nightfin Snapper", "Raw Summer Bass",
+  "Blackmouth Oil", "Fire Oil", "Stonescale Oil",
+]);
+
 async function fetchJson(url) {
-  const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(20000) });
+  const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(25000) });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   return res.json();
 }
 
-async function main() {
+async function fetchRealmFaction(realmSlug, faction) {
   const out = {
     updatedAt: new Date().toISOString(),
-    realm: REALM,
-    faction: FACTION,
+    realm: realmSlug,
+    faction,
     professions: {},
+    commodities: {},
   };
 
-  for (const [key, cfg] of Object.entries(TRACKED)) {
-    const profUrl = `https://api.wowauctions.net/v2/crafting/${REALM}/${FACTION}/professions/${cfg.skillId}?basis=market&profitable=false&selling=false&limit=1000`;
-    const levUrl = `https://api.wowauctions.net/v2/crafting/${REALM}/${FACTION}/leveling/${cfg.skillId}?from=${cfg.from}&to=${cfg.to}`;
+  // Fetch 7 tracked professions + Cooking (185) for fish reagent prices
+  const profKeys = Object.keys(TRACKED);
+  const profPromises = profKeys.map((k) => {
+    const sid = TRACKED[k].skillId;
+    return fetchJson(`https://api.wowauctions.net/v2/crafting/${realmSlug}/${faction}/professions/${sid}?basis=market&profitable=false&selling=false&limit=1000`);
+  });
+  const cookPromise = fetchJson(`https://api.wowauctions.net/v2/crafting/${realmSlug}/${faction}/professions/185?basis=market&profitable=false&selling=false&limit=1000`)
+    .catch(() => ({ recipes: [] }));
 
-    const [profData, levData] = await Promise.all([fetchJson(profUrl), fetchJson(levUrl)]);
+  // Leveling vendor baselines for the 6 crafting professions
+  const levKeys = profKeys.filter((k) => k !== "mining");
+  const levPromises = levKeys.map((k) => {
+    const cfg = TRACKED[k];
+    return fetchJson(`https://api.wowauctions.net/v2/crafting/${realmSlug}/${faction}/leveling/${cfg.skillId}?from=${cfg.from}&to=${cfg.to}`)
+      .catch(() => ({}));
+  });
+
+  const [profResults, cookData, levResults] = await Promise.all([
+    Promise.all(profPromises),
+    cookPromise,
+    Promise.all(levPromises),
+  ]);
+
+  const levMap = new Map(levKeys.map((k, i) => [k, levResults[i]]));
+
+  // Extract tracked commodity prices from reagents of all fetched professions + cooking
+  const extractCommodities = (recipeList) => {
+    for (const r of recipeList || []) {
+      for (const rg of r.reagents || []) {
+        if (TRACKED_COMMODITIES.has(rg.name) && rg.unit_price != null && !out.commodities[rg.name]) {
+          out.commodities[rg.name] = rg.unit_price;
+        }
+      }
+      if (r.output && TRACKED_COMMODITIES.has(r.output.name) && r.output.price != null) {
+        out.commodities[r.output.name] = r.output.price;
+      }
+    }
+  };
+
+  extractCommodities(cookData.recipes);
+
+  profKeys.forEach((key, idx) => {
+    const profData = profResults[idx];
+    const levData = levMap.get(key) || {};
+    extractCommodities(profData.recipes);
+
     const byName = new Map((profData.recipes || []).map((r) => [r.name, r]));
-
     const recipes = {};
-    for (const name of cfg.recipes) {
+    for (const name of TRACKED[key].recipes) {
       const r = byName.get(name);
       if (!r) continue;
       const o = r.output || {};
@@ -214,16 +215,54 @@ async function main() {
       },
       recipes,
     };
-    console.log(`Fetched ${key}: ${Object.keys(recipes).length}/${cfg.recipes.length} recipes.`);
+  });
+
+  const filePath = path.join(OUT_DIR, `${realmSlug}-${faction}.json`);
+  fs.writeFileSync(filePath, JSON.stringify(out) + "\n", "utf8");
+  return { realm: realmSlug, faction, commodities: Object.keys(out.commodities).length };
+}
+
+async function main() {
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  const tasks = [];
+  for (const r of REALMS) {
+    for (const f of FACTIONS) {
+      tasks.push({ realm: r.slug, faction: f });
+    }
   }
 
-  fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
-  fs.writeFileSync(OUT_FILE, JSON.stringify(out, null, 2) + "\n", "utf8");
-  console.log(`Wrote ${OUT_FILE}`);
+  let okCount = 0;
+  const CONCURRENCY = 4;
+  for (let i = 0; i < tasks.length; i += CONCURRENCY) {
+    const batch = tasks.slice(i, i + CONCURRENCY);
+    const settled = await Promise.allSettled(
+      batch.map((t) => fetchRealmFaction(t.realm, t.faction))
+    );
+    for (let j = 0; j < settled.length; j++) {
+      const s = settled[j];
+      const t = batch[j];
+      if (s.status === "fulfilled") {
+        okCount++;
+        console.log(`  OK ${t.realm} (${t.faction}) — ${s.value.commodities} commodities`);
+      } else {
+        console.warn(`  WARN ${t.realm} (${t.faction}): ${s.reason?.message || s.reason}`);
+      }
+    }
+  }
+
+  const indexData = {
+    updatedAt: new Date().toISOString(),
+    defaultRealm: "rp-pvp-forever-us",
+    defaultFaction: "alliance",
+    realms: REALMS,
+    factions: FACTIONS,
+  };
+  fs.writeFileSync(path.join(OUT_DIR, "index.json"), JSON.stringify(indexData, null, 2) + "\n", "utf8");
+  console.log(`Updated ${okCount}/${tasks.length} realm-faction snapshots.`);
+  if (okCount === 0) process.exit(1);
 }
 
 main().catch((err) => {
-  console.error("Price update failed (keeping existing snapshot if present):", err.message);
-  if (fs.existsSync(OUT_FILE)) process.exit(0);
+  console.error("Fatal price update error:", err.message);
   process.exit(1);
 });

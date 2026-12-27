@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T22:55:59.555Z",
+  "generatedAt": "2026-12-27T23:00:15.761Z",
   "repo": "Skullfurious/web-fragments",
   "count": 5,
   "projects": [
@@ -17,12 +17,12 @@
       "href": "./soundboard-scourer/",
       "preview": null,
       "featured": true,
-      "updatedAt": "2026-12-22T18:55:41-04:00"
+      "updatedAt": "2026-12-22T18:55:59-04:00"
     },
     {
       "slug": "wow-forever-professions",
       "title": "WoW Forever: Profession Leveling (1–300)",
-      "description": "Auto-updating US RP-PVP Alliance 1–300 leveling & gold-making hub for Leatherworking, Engineering, Blacksmithing, Alchemy, Tailoring, and Enchanting.",
+      "description": "Auto-updating 1–300 leveling & gold guide for all 9 professions (including Mining, Herbalism & Fishing), all US/EU realms, Alliance & Horde, with trainer locations & costs.",
       "tags": [
         "WoW Forever",
         "Professions",

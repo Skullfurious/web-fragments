@@ -1,0 +1,51 @@
+{
+  "updatedAt": "2026-12-27T22:56:46.349Z",
+  "defaultRealm": "rp-pvp-forever-us",
+  "defaultFaction": "alliance",
+  "realms": [
+    {
+      "slug": "rp-pvp-forever-us",
+      "label": "US RP-PvP",
+      "region": "US"
+    },
+    {
+      "slug": "pvp-forever-us",
+      "label": "US PvP",
+      "region": "US"
+    },
+    {
+      "slug": "pve-forever-us",
+      "label": "US PvE",
+      "region": "US"
+    },
+    {
+      "slug": "rp-forever-us",
+      "label": "US RP-PvE",
+      "region": "US"
+    },
+    {
+      "slug": "rp-pvp-forever-eu",
+      "label": "EU RP-PvP",
+      "region": "EU"
+    },
+    {
+      "slug": "pvp-forever-eu",
+      "label": "EU PvP",
+      "region": "EU"
+    },
+    {
+      "slug": "pve-forever-eu",
+      "label": "EU PvE",
+      "region": "EU"
+    },
+    {
+      "slug": "rp-forever-eu",
+      "label": "EU RP-PvE",
+      "region": "EU"
+    }
+  ],
+  "factions": [
+    "alliance",
+    "horde"
+  ]
+}
