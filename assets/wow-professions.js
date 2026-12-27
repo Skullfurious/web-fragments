@@ -465,6 +465,57 @@
     return `${sign}${c}c`;
   }
 
+  // Scalable WoW Gold / Silver / Copper SVG coin renderer
+  function renderCoins(targetEl, copper, signed = false, suffix = "") {
+    targetEl.textContent = "";
+    if (copper === null || copper === undefined || Number.isNaN(copper)) {
+      targetEl.textContent = "N/A";
+      return;
+    }
+    const wrap = document.createElement("span");
+    wrap.className = "coin-wrap";
+    const neg = copper < 0;
+    const sign = neg ? "−" : signed && copper > 0 ? "+" : "";
+    if (sign) wrap.append(document.createTextNode(sign));
+
+    const abs = Math.abs(Math.round(copper));
+    const g = Math.floor(abs / 10000);
+    const s = Math.floor((abs % 10000) / 100);
+    const c = abs % 100;
+
+    const addPart = (val, coinFile) => {
+      const part = document.createElement("span");
+      part.className = "coin-part";
+      part.append(document.createTextNode(String(val)));
+      const img = document.createElement("img");
+      img.className = "coin-ico";
+      img.src = `../assets/wow-ui/${coinFile}`;
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      part.append(img);
+      wrap.append(part);
+    };
+
+    if (g >= 100) {
+      addPart(g.toLocaleString(), "coin-gold.svg");
+    } else if (g > 0) {
+      addPart(g, "coin-gold.svg");
+      if (s > 0) addPart(String(s).padStart(2, "0"), "coin-silver.svg");
+    } else if (s > 0) {
+      addPart(s, "coin-silver.svg");
+      if (c > 0) addPart(String(c).padStart(2, "0"), "coin-copper.svg");
+    } else {
+      addPart(c, "coin-copper.svg");
+    }
+    if (suffix) wrap.append(document.createTextNode(suffix));
+    targetEl.append(wrap);
+  }
+
+  // Close any open mobile tap-tooltip when clicking elsewhere
+  document.addEventListener("click", () => {
+    document.querySelectorAll(".action-badge.open").forEach((b) => b.classList.remove("open"));
+  });
+
   function fmtRate(spd) {
     if (!spd) return "0/d";
     if (spd >= 10000) return `${(spd / 1000).toFixed(1)}k/d`;
@@ -545,7 +596,15 @@
 
     const tag = document.createElement("span");
     tag.className = "trainer-tag" + (t.quest ? " quest-tag" : "");
-    tag.textContent = t.quest ? "Quest / Book" : "Trainer";
+    if (t.quest) {
+      const bang = document.createElement("img");
+      bang.className = "quest-ico";
+      bang.src = "../assets/wow-ui/quest-bang.svg";
+      bang.alt = "";
+      bang.setAttribute("aria-hidden", "true");
+      tag.append(bang);
+    }
+    tag.append(document.createTextNode(t.quest ? "Quest / Book" : "Trainer"));
 
     const title = document.createElement("span");
     title.className = "trainer-title";
@@ -559,7 +618,8 @@
 
     const cost = document.createElement("span");
     cost.className = "trainer-cost";
-    cost.textContent = t.cost > 0 ? fmtGold(t.cost) : "Free";
+    if (t.cost > 0) renderCoins(cost, t.cost, false);
+    else cost.textContent = "Free";
 
     card.append(left, cost);
     return card;
@@ -677,7 +737,12 @@
         const badge = document.createElement("span");
         badge.className = "action-badge act-ah";
         badge.tabIndex = 0;
-        badge.addEventListener("click", (e) => e.stopPropagation());
+        badge.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wasOpen = badge.classList.contains("open");
+          document.querySelectorAll(".action-badge.open").forEach((b) => b.classList.remove("open"));
+          if (!wasOpen) badge.classList.add("open");
+        });
         badge.append(document.createTextNode("Tip"));
         const q = document.createElement("span");
         q.className = "tip-q";
@@ -712,13 +777,13 @@
 
       // KPIs for Gathering
       els.kpiNetLabel.textContent = "Remaining Trainer / Book Cost";
-      els.kpiNet.textContent = remainingTrainCost > 0 ? fmtGold(-remainingTrainCost) : "0c";
+      renderCoins(els.kpiNet, remainingTrainCost > 0 ? -remainingTrainCost : 0, false);
       els.kpiNet.className = `kpi-val ${remainingTrainCost === 0 ? "c-ok" : "c-warn"}`;
       els.kpiNetSub.textContent = `From skill ${currentSkill} → 300 (${facLabel})`;
 
       els.kpiVendLabel.textContent = "Full 1–300 Training Cost";
       const fullTrain = trainers.reduce((a, t) => a + (t.cost || 0), 0);
-      els.kpiVend.textContent = fmtGold(-fullTrain);
+      renderCoins(els.kpiVend, -fullTrain, false);
       els.kpiVendSub.textContent = "Apprentice → Artisan trainers/books";
 
       els.kpiCraftsLabel.textContent = "Brackets Remaining";
@@ -756,7 +821,7 @@
 
       const vb = liveData && liveData.professions && liveData.professions[activeProf] && liveData.professions[activeProf].vendorBaseline;
       if (vb && vb.afterVendor != null) {
-        els.kpiVend.textContent = fmtGold(-vb.afterVendor);
+        renderCoins(els.kpiVend, -vb.afterVendor, false);
         const back = (vb.cost || 0) - vb.afterVendor;
         els.kpiVendSub.textContent = `Full 1–300: ${fmtGold(vb.cost)} upfront, ${fmtGold(back)} vendor back`;
       } else {
@@ -903,7 +968,12 @@
         const badge = document.createElement("span");
         badge.className = `action-badge ${actClass}`;
         badge.tabIndex = 0;
-        badge.addEventListener("click", (e) => e.stopPropagation());
+        badge.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wasOpen = badge.classList.contains("open");
+          document.querySelectorAll(".action-badge.open").forEach((b) => b.classList.remove("open"));
+          if (!wasOpen) badge.classList.add("open");
+        });
         badge.append(document.createTextNode(actLabel));
         const qMark = document.createElement("span");
         qMark.className = "tip-q";
@@ -928,7 +998,7 @@
           netEl.textContent = "Feeds Next";
         } else {
           netEl.className = `net ${stepNet >= 0 ? "c-ok" : "c-err"}`;
-          netEl.textContent = fmtGold(stepNet, true);
+          renderCoins(netEl, stepNet, true);
         }
         const pricesEl = document.createElement("div");
         pricesEl.className = "prices";
@@ -964,7 +1034,7 @@
       // Only add remaining trainer fees if there are remaining uncompleted crafts
       if (remainingCrafts > 0) remainingNet -= remainingTrainCost;
 
-      els.kpiNet.textContent = fmtGold(remainingNet, true);
+      renderCoins(els.kpiNet, remainingNet, true);
       els.kpiNet.className = `kpi-val ${remainingNet >= 0 ? "c-ok" : remainingNet > -150000 ? "c-warn" : "c-err"}`;
       els.kpiNetSub.textContent = `Fresh from skill ${currentSkill} → 300 (incl. ${fmtGold(remainingCrafts > 0 ? remainingTrainCost : 0)} trainer fees)`;
       els.kpiCrafts.textContent = String(remainingCrafts);
@@ -994,7 +1064,7 @@
 
         const rt = document.createElement("div");
         rt.className = `mono ${profit >= 0 ? "c-ok" : "c-err"}`;
-        rt.textContent = `${fmtGold(profit, true)}/craft`;
+        renderCoins(rt, profit, true, "/craft");
 
         row.append(l, rt);
         els.goldList.appendChild(row);

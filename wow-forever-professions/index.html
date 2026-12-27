@@ -13,7 +13,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="../assets/wow-professions.css?v=6" />
+  <link rel="stylesheet" href="../assets/wow-professions.css?v=8" />
 </head>
 <body>
   <div class="wrap">
@@ -21,9 +21,9 @@
     <div class="topbar">
       <div class="topbar-left">
         <div class="theme-switcher" role="group" aria-label="Color theme">
-          <button type="button" class="theme-btn active" data-theme="slate">Midnight Slate</button>
+          <button type="button" class="theme-btn active" data-theme="slate">Azeroth Slate</button>
           <button type="button" class="theme-btn" data-theme="mocha">Catppuccin Mocha</button>
-          <button type="button" class="theme-btn" data-theme="latte">Catppuccin Latte</button>
+          <button type="button" class="theme-btn" data-theme="latte">Elwynn Parchment</button>
         </div>
         <a class="back-link" href="../">← web-fragments</a>
       </div>
@@ -41,19 +41,25 @@
             <option value="rp-forever-eu">EU RP-PvE</option>
           </select>
           <div class="faction-toggle" role="group" aria-label="Select faction">
-            <button type="button" id="fac-alliance" class="fac-btn active" data-faction="alliance">Alliance</button>
-            <button type="button" id="fac-horde" class="fac-btn" data-faction="horde">Horde</button>
+            <button type="button" id="fac-alliance" class="fac-btn active" data-faction="alliance">
+              <img src="../assets/wow-ui/faction-alliance.svg" alt="" aria-hidden="true" />Alliance
+            </button>
+            <button type="button" id="fac-horde" class="fac-btn" data-faction="horde">
+              <img src="../assets/wow-ui/faction-horde.svg" alt="" aria-hidden="true" />Horde
+            </button>
           </div>
         </div>
         <span id="live-updated" class="live-pill">Loading live prices…</span>
       </div>
     </div>
 
-    <!-- Horizontal Profession Tabs (6 Crafting + 3 Gathering) -->
+    <!-- Horizontal Profession Tabs (10 Professions) -->
     <nav id="prof-tabs" class="prof-tabs" aria-label="Choose profession"></nav>
 
     <!-- Header -->
     <header class="panel header-panel">
+      <img class="crest-tl" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
+      <img class="crest-br" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
       <img id="hero-watermark" class="hero-watermark" src="../assets/icons/leatherworking.svg" alt="" aria-hidden="true" />
       <div class="header-content">
         <div id="prof-eyebrow" class="eyebrow">WoW Forever • US RP-PvP Alliance • Auto-Updates Every 3 Hours</div>
@@ -65,6 +71,8 @@
         <button id="mode-vend" class="btn" type="button">Fast AH + Vendor Gear</button>
       </div>
     </header>
+
+    <img class="ornament-divider" src="../assets/wow-ui/divider-ornament.svg" alt="" aria-hidden="true" />
 
     <!-- Current Skill & Progress Bar -->
     <section class="skill-bar" aria-label="Current skill level">
@@ -113,15 +121,15 @@
       </div>
     </section>
 
-    <!-- Step-by-Step Route (includes inline Trainer & Quest Trainer milestones) -->
+    <!-- Step-by-Step Route -->
     <section class="panel">
       <div class="section-head">
         <h2>Step-by-Step Route &amp; Trainer Milestones</h2>
         <div id="route-legend" class="legend">
-          <span><span class="dot bg-ok"></span>Instant Clear (&lt;25% of 1d vol)</span>
+          <span><span class="dot bg-ok"></span>Instant Clear (&lt;25%)</span>
           <span><span class="dot bg-pri"></span>Moderate (25–80%)</span>
           <span><span class="dot bg-warn"></span>Drip-List (&gt;80%)</span>
-          <span><span class="dot bg-err"></span>Just Vendor (&gt;400%)</span>
+          <span><span class="dot bg-err"></span>Vendor (&gt;400%)</span>
         </div>
       </div>
       <div id="steps" class="steps"></div>
@@ -141,6 +149,6 @@
   </div>
 
   <img id="bg-watermark" class="bg-watermark" src="../assets/icons/leatherworking.svg" alt="" aria-hidden="true" />
-  <script src="../assets/wow-professions.js?v=7"></script>
+  <script src="../assets/wow-professions.js?v=8"></script>
 </body>
 </html>
