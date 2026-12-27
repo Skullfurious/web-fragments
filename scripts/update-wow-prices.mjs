@@ -114,6 +114,14 @@ const TRACKED = {
       "Heavy Runecloth Bandage", "Powerful Anti-Venom", "Powerful Poultice",
     ],
   },
+  cooking: {
+    skillId: 185, from: 1, to: 300,
+    recipes: [
+      "Basic Campfire", "Roasted Boar Meat", "Longjaw Mud Snapper", "Clam Chowder",
+      "Curiously Tasty Omelet", "Barbecued Buzzard Wing", "Undermine Clam Chowder",
+      "Iron Oven", "Sunny Tea", "Flank au Poivre", "Thistle Tea",
+    ],
+  },
 };
 
 const TRACKED_COMMODITIES = new Set([
@@ -129,6 +137,9 @@ const TRACKED_COMMODITIES = new Set([
   "Truesilver Ore", "Thorium Ore", "Dark Iron Ore", "Heavy Thorium Ore",
   "Copper Bar", "Tin Bar", "Iron Bar", "Mithril Bar", "Thorium Bar",
   "Heavy Thorium Bar", "Arcanite Bar", "Pyrite", "Bauxite", "Pitchblende",
+  // Leather (Skinning)
+  "Light Leather", "Medium Leather", "Heavy Leather", "Thick Leather",
+  "Rugged Leather", "Devilsaur Leather", "Fel Leather", "Fel Hide",
   // Fish
   "Oily Blackmouth", "Firefin Snapper", "Stonescale Eel", "Deviate Fish",
   "Raw Glossy Mightfish", "Large Raw Mightfish", "Raw Winter Squid",

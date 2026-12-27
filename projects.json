@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-27T23:01:58.180Z",
+  "generatedAt": "2026-12-27T23:19:04.952Z",
   "repo": "Skullfurious/web-fragments",
   "count": 5,
   "projects": [
     {
       "slug": "wow-forever-professions",
       "title": "WoW Forever: Profession Leveling (1–300)",
-      "description": "Auto-updating 1–300 leveling & gold guide for all 10 professions (including First Aid, Mining, Herbalism & Fishing), all US/EU realms, Alliance & Horde, with trainer locations & costs.",
+      "description": "Auto-updating 1–300 leveling & gold guide for all 14 WoW Forever professions (Artisan, Gathering, Secondary & Rogue skills), all US/EU realms, Alliance & Horde.",
       "tags": [
         "WoW Forever",
         "Professions",
@@ -15,7 +15,7 @@
       "href": "./wow-forever-professions/",
       "preview": null,
       "featured": true,
-      "updatedAt": "2026-12-27T19:00:15-04:00"
+      "updatedAt": "2026-12-27T19:04:06-04:00"
     },
     {
       "slug": "soundboard-scourer",

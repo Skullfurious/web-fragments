@@ -236,8 +236,117 @@
         { name: "Lesser Mana Oil", skill: 250, fProf: 258, fSpd: 209, fSt: 45 },
       ],
       notes: [
-        "<strong>Uldaman Artisan Trainer:</strong> Annora is inside Uldaman (Badlands) — bring a group or stealth/clear the scorpid room. She also sells high-tier formulas.",
-        "<strong>Oil Formulas:</strong> Bought directly from Kania in Silithus (Cenarion Hold) or Lorelae Wintersong in Moonglade.",
+        "<strong>WoW Forever Overhaul:</strong> All 6 Healing Potions (Minor → Major) moved from Alchemy into First Aid, making <strong>Major Healing Potion</strong> (3,115/day!) a huge First Aid gold-maker.",
+        "<strong>Buy Manuals With Expert Book:</strong> Grab <em>Manual: Heavy Silk Bandage</em> (22s) and <em>Manual: Mageweave Bandage</em> (50s) from the same vendor when you buy <em>Expert First Aid</em>.",
+        "<strong>Triage Quest Tip:</strong> Enable friendly nameplates (<code>Shift+V</code>) and heal <em>Critically Injured</em> patients first.",
+      ],
+    },
+
+    cooking: {
+      label: "Cooking",
+      group: "secondary",
+      type: "crafting",
+      subtitle: "WoW Forever Cooking grants +5% XP from kills on Well Fed food — and 1–300 is net profitable on the AH (~+4g).",
+      trainers: [
+        { at: 1,   rank: "Apprentice (1–75)",       cost: 10,    a: "Starter-zone Junior Trainer or Stephen Ryback (Stormwind, 75,53)", h: "Starter-zone Junior Trainer or Zamja (Orgrimmar, 57,53)" },
+        { at: 50,  rank: "Journeyman (50–150)",     cost: 500,   a: "Stephen Ryback (Stormwind, 75,53) / Daryl Riknussun (Ironforge, 60,36)", h: "Zamja (Orgrimmar, 57,53) / Eunice Burch (Undercity, 62,44)" },
+        { at: 125, rank: "Expert Cookbook (125–225)", cost: 10000, quest: true, a: "Buy 'Expert Cookbook' from Shandrina (Ashenvale, Silverwind Refuge 49,67) — 1g", h: "Buy 'Expert Cookbook' from Wulan (Desolace, Shadowprey Village 26,69) — 1g" },
+        { at: 225, rank: "Artisan Quest (225–300)", cost: 0,     quest: true, a: "Quest: 'Clamlette Surprise' — Dirge Quikcleave (Tanaris, Gadgetzan 52,28) — Lvl 35+, 225 skill", h: "Quest: 'Clamlette Surprise' — Dirge Quikcleave (Tanaris, Gadgetzan 52,28) — Lvl 35+, 225 skill" },
+      ],
+      steps: [
+        { from: 1,   to: 50,  name: "Roasted Boar Meat",      qty: 49, source: "Known",              sell: "AH or Vendor",       pat: 0,    vend: 6,   fCost: 73,   fAh: 32,   fSpd: 514, keepAh: true },
+        { from: 50,  to: 90,  name: "Longjaw Mud Snapper",    qty: 40, source: "Vendor Recipe (4s)", sell: "AH — Instant Clear", pat: 400,  vend: 10,  fCost: 11,   fAh: 33,   fSpd: 1908, keepAh: true },
+        { from: 90,  to: 130, name: "Clam Chowder",           qty: 40, source: "Vendor Recipe (8s)", sell: "AH — Profitable",    pat: 800,  vend: 25,  fCost: 82,   fAh: 148,  fSpd: 53.2, keepAh: true },
+        { from: 130, to: 180, name: "Curiously Tasty Omelet", qty: 54, source: "Vendor / AH (~5s)",  sell: "AH or Vendor",       pat: 469,  vend: 50,  fCost: 198,  fAh: 186,  fSpd: 169, keepAh: true },
+        { from: 180, to: 225, name: "Barbecued Buzzard Wing", qty: 45, source: "Quest / Trainer (5s)", sell: "AH — Profitable",  pat: 500,  vend: 100, fCost: 436,  fAh: 1470, fSpd: 359, keepAh: true },
+        { from: 225, to: 300, name: "Undermine Clam Chowder", qty: 120, source: "Vendor Recipe (30s, Gadgetzan)", sell: "AH — Instant Clear", pat: 3000, vend: 200, fCost: 389, fAh: 878, fSpd: 663, keepAh: true },
+      ],
+      goldMakers: [
+        { name: "Iron Oven", skill: 300, extra: "Camp object", fProf: 995, fSpd: 972, fSt: 77 },
+        { name: "Sunny Tea", skill: 200, fProf: 3174, fSpd: 171, fSt: 37 },
+        { name: "Flank au Poivre", skill: 275, fProf: 267, fSpd: 1747, fSt: 56 },
+        { name: "Thistle Tea", skill: 60, fProf: 99, fSpd: 3224, fSt: 82 },
+      ],
+      notes: [
+        "<strong>WoW Forever Bonus:</strong> Well Fed buffs also grant <strong>+5% XP from kills</strong>, keeping mid-level & endgame food in high demand.",
+        "<strong>Clamlette Surprise (225):</strong> Bring 12 Giant Eggs, 10 Zesty Clam Meat, and 20 Alterac Swiss to Dirge Quikcleave in Gadgetzan.",
+      ],
+    },
+
+    skinning: {
+      label: "Skinning",
+      group: "gathering",
+      type: "gathering",
+      subtitle: "Zero-cost gathering profession that pairs cleanly with Leatherworking and WoW Forever's Tanning Rack camp object.",
+      trainers: [
+        { at: 1,   rank: "Apprentice (1–75)",   cost: 10,    a: "Starter-zone Junior Trainer or Maris Granger (Stormwind, 72,62)", h: "Starter-zone Junior Trainer or Thuwd (Orgrimmar, 63,45)" },
+        { at: 50,  rank: "Journeyman (50–150)", cost: 500,   a: "Maris Granger (Stormwind, 72,62) / Balthus Stoneflayer (Ironforge, 40,32)", h: "Thuwd (Orgrimmar, 63,45) / Killian Hagey (Undercity, 70,58)" },
+        { at: 125, rank: "Expert (125–225)",    cost: 5000,  a: "Maris Granger (Stormwind) / Eladriel (Darnassus, 64,21)", h: "Thuwd (Orgrimmar) / Mooranta (Thunder Bluff, 44,43)" },
+        { at: 200, rank: "Artisan (200–300)",   cost: 50000, a: "Maris Granger (Stormwind) / Balthus Stoneflayer (Ironforge) — Lvl 35+", h: "Thuwd (Orgrimmar) / Mooranta (Thunder Bluff) — Lvl 35+" },
+      ],
+      steps: [
+        { from: 1,   to: 75,  name: "Light Leather & Scraps",   zonesA: "Elwynn Forest, Dun Morogh, Teldrassil", zonesH: "Durotar, Mulgore, Tirisfal Glades", item: "Light Leather", bonus: "Medium Leather", tip: "Buy a Skinning Knife (82c) from any Trade Goods vendor. Skin every beast you kill." },
+        { from: 75,  to: 150, name: "Medium & Heavy Leather",   zonesA: "Westfall, Loch Modan, Redridge, Wetlands", zonesH: "The Barrens, Silverpine, Hillsbrad, Stonetalon", item: "Medium Leather", bonus: "Heavy Leather", tip: "Max mob level you can skin = (Skill / 5) + 10." },
+        { from: 150, to: 225, name: "Heavy & Thick Leather",    zonesA: "Stranglethorn Vale, Badlands, Feralas, Hinterlands", zonesH: "Stranglethorn Vale, Thousand Needles, Badlands, Feralas", item: "Heavy Leather", bonus: "Thick Leather", tip: "STV tigers/panthers & Feralas yetis are packed with fast skinning respawns." },
+        { from: 225, to: 300, name: "Rugged, Devilsaur & Fel Leather", zonesA: "Un'Goro Crater, Winterspring, Azshara, EPL", zonesH: "Un'Goro Crater, Winterspring, Azshara, EPL", item: "Rugged Leather", bonus: "Devilsaur Leather", tip: "At 300, Un'Goro Devilsaurs and Fel beasts drop high-value endgame hides." },
+      ],
+      goldCommodities: [
+        { name: "Devilsaur Leather", note: "Un'Goro Crater elites (300)" },
+        { name: "Fel Hide", note: "WoW Forever endgame leatherworking" },
+        { name: "Fel Leather", note: "Wild Leather Armor Kit & 300 crafts" },
+        { name: "Rugged Leather", note: "Un'Goro / Winterspring (225+)" },
+        { name: "Thick Leather", note: "Feralas / Hinterlands (175+)" },
+      ],
+      notes: [
+        "<strong>Required Tool:</strong> Skinning Knife (82c). Pip's Skinner / Finkle's Skinner (+10) & Glove Enchant (+5) let you skin level 63 raid bosses.",
+        "<strong>Total Training Cost (1–300):</strong> ~5g 55s across Apprentice → Artisan.",
+      ],
+    },
+
+    poisons: {
+      label: "Poisons",
+      group: "secondary",
+      type: "gathering",
+      subtitle: "Rogue class skill (1–300). Unlocked at level 20 via class quest — crafted poisons are Bind on Pickup (vendor reagents only).",
+      trainers: [
+        { at: 1,   rank: "Unlock Quest (Lvl 20)", cost: 0, quest: true, a: "Quest: 'Klaven's Tower' — Master Mathias Shaw (Stormwind, SI:7 75,59) — requires Lockpicking ~70", h: "Quest: 'The Shattered Salute / Mission: Possible But Not Probable' — Shenthul (Orgrimmar, 43,53)" },
+        { at: 100, rank: "Poison Vendors (1–300)", cost: 0, a: "Sly Garrett (Stormwind, 75,57) / Tynnus Venomsprout (Ironforge, 52,14)", h: "Rekkul (Orgrimmar, 42,50) / Ezekiel Graves (Undercity, 75,75)" },
+      ],
+      steps: [
+        { from: 1,   to: 80,  name: "Instant Poison I & Crippling Poison I", zonesA: "Vendor mats: Dust of Decay + Crystal Vial (~2s/craft)", zonesH: "Vendor mats: Dust of Decay + Crystal Vial (~2s/craft)", item: "Dust of Decay", bonus: "Crippling Poison", tip: "Skill cap is 5 × Character Level (need Lvl 60 for 300). Buy all mats from Poison Vendors." },
+        { from: 80,  to: 160, name: "Instant Poison II & Mind-numbing I",  zonesA: "Vendor mats: Dust of Decay / Essence of Pain + Leaded Vial", zonesH: "Vendor mats: Dust of Decay / Essence of Pain + Leaded Vial", item: "Instant Poison II", bonus: "Mind-numbing Poison", tip: "Craft Instant Poison II (100) and Deadly Poison I (150) as you level." },
+        { from: 160, to: 230, name: "Instant Poison III & Deadly II/III",  zonesA: "Vendor mats: Dust of Deterioration + Crystal Vial", zonesH: "Vendor mats: Dust of Deterioration + Crystal Vial", item: "Instant Poison III", bonus: "Deadly Poison III", tip: "Wound Poison (165) and Instant Poison IV (220) carry smoothly through mid-40s." },
+        { from: 230, to: 300, name: "Instant Poison V/VI & Deadly IV/V",   zonesA: "Vendor mats: Dust of Deterioration / Deathweed + Crystal Vial", zonesH: "Vendor mats: Dust of Deterioration / Deathweed + Crystal Vial", item: "Instant Poison VI", bonus: "Deadly Poison V", tip: "Crafted poisons are BoP in WoW Forever — craft batches you'll actually use in dungeons/raids." },
+      ],
+      goldCommodities: [
+        { name: "Fadeleaf", note: "Blinding Powder (1× Fadeleaf → 3× Blinding Powder)" },
+      ],
+      notes: [
+        "<strong>Rogue-Only Skill:</strong> Max skill = <code>5 × Character Level</code> (e.g. 200 at Lvl 40, 300 at Lvl 60).",
+        "<strong>Bind on Pickup:</strong> Crafted poisons cannot be sold on the AH in WoW Forever; buy reagents straight from your city Poison Vendor.",
+      ],
+    },
+
+    lockpicking: {
+      label: "Lockpicking",
+      group: "secondary",
+      type: "gathering",
+      subtitle: "Rogue class skill (1–300). Requires Thieves' Tools (from Poison Vendors) — note that BRD doors cap early (~265–270) in WoW Forever.",
+      trainers: [
+        { at: 1,   rank: "Unlock Quest (Lvl 16)", cost: 150, quest: true, a: "Quest: 'Aliden's Peril / Redridge' — SI:7 (Stormwind) → Lucius (Lakeshire). Buy Thieves' Tools (1s 50c)", h: "Quest: 'Plundering the Ship' — Shenthul (Orgrimmar) → Ratchet pirate ship. Buy Thieves' Tools (1s 50c)" },
+      ],
+      steps: [
+        { from: 1,   to: 100, name: "Practice Lockboxes & Pirate Ship", zonesA: "Alther's Mill (Redridge Mtns, 52,45) — instant respawn boxes", zonesH: "Buccaneer's Ship (Southern Ratchet, The Barrens, 65,45)", item: "Thieves' Tools", bonus: "Practice Lockbox", tip: "Skill cap is 5 × Character Level. Alther's Mill / Ratchet ship takes you smoothly to 100." },
+        { from: 100, to: 150, name: "Battered Footlockers",             zonesA: "Durnholde Keep (Hillsbrad) or Wetlands (Murloc camps / Menethil)", zonesH: "Durnholde Keep (Hillsbrad) or Windshear Crag (Stonetalon)", item: "Battered Footlocker", bonus: "Worn Junkbox", tip: "Pickpocketing Scarlet Monastery humanoids for Worn Junkboxes also carries to ~170." },
+        { from: 150, to: 225, name: "Dented & Mossy Footlockers",       zonesA: "Angor Fortress (Badlands) or Sar'theris Strand underwater (Desolace)", zonesH: "Angor Fortress (Badlands) or Sar'theris Strand underwater (Desolace)", item: "Dented Footlocker", bonus: "Mossy Footlocker", tip: "Angor Fortress lower hall has dense fast-respawning footlockers." },
+        { from: 225, to: 300, name: "Slag Pit & Lost Rigger Cove",      zonesA: "The Slag Pit (Searing Gorge) & Lost Rigger Cove (Tanaris) / Tyr's Hand", zonesH: "The Slag Pit (Searing Gorge) & Lost Rigger Cove (Tanaris) / Tyr's Hand", item: "Scarlet Footlocker", bonus: "Eternium Lockbox", tip: "In WoW Forever, BRD doors cap around 265–270 — finish 270–300 on Tanaris / Tyr's Hand footlockers or player lockboxes." },
+      ],
+      goldCommodities: [
+        { name: "Thorium Ore", note: "Tip: Advertise 300 Lockpicking in Trade for lockbox tips!" },
+      ],
+      notes: [
+        "<strong>WoW Forever BRD Cap:</strong> Blackrock Depths doors stop giving skill-ups around ~265–270; use Searing Gorge Slag Pit, Lost Rigger Cove (Tanaris), or Tyr's Hand footlockers to hit 300.",
+        "<strong>Max Skill Formula:</strong> <code>5 × Character Level</code> (requires Lvl 60 to reach 300).",
       ],
     },
 
@@ -565,25 +674,45 @@
     renderAll();
   }
 
+  const TAB_GROUPS = [
+    { id: "crafting",  label: "Artisan",   keys: ["leatherworking", "engineering", "blacksmithing", "alchemy", "tailoring", "enchanting"] },
+    { id: "gathering", label: "Gathering", keys: ["mining", "herbalism", "skinning"] },
+    { id: "secondary", label: "Secondary", keys: ["cooking", "first-aid", "fishing", "poisons", "lockpicking"] },
+  ];
+
   function renderTabs() {
     els.tabs.textContent = "";
-    for (const [key, cfg] of Object.entries(PROFESSIONS)) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `prof-tab${key === activeProf ? " active" : ""}`;
-      const ico = document.createElement("img");
-      ico.className = "tab-icon";
-      ico.src = `../assets/icons/${key}.svg`;
-      ico.alt = "";
-      ico.setAttribute("aria-hidden", "true");
-      btn.append(ico, document.createTextNode(cfg.label));
-      btn.addEventListener("click", () => {
-        activeProf = key;
-        localStorage.setItem("wowForever.activeProf", key);
-        history.replaceState(null, "", `#${key}`);
-        renderAll();
-      });
-      els.tabs.appendChild(btn);
+    for (const grp of TAB_GROUPS) {
+      const wrap = document.createElement("div");
+      wrap.className = "tab-group";
+      const lbl = document.createElement("span");
+      lbl.className = "tab-group-label";
+      lbl.textContent = grp.label;
+      const row = document.createElement("div");
+      row.className = "tab-row";
+
+      for (const key of grp.keys) {
+        const cfg = PROFESSIONS[key];
+        if (!cfg) continue;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `prof-tab${key === activeProf ? " active" : ""}`;
+        const ico = document.createElement("img");
+        ico.className = "tab-icon";
+        ico.src = `../assets/icons/${key}.svg`;
+        ico.alt = "";
+        ico.setAttribute("aria-hidden", "true");
+        btn.append(ico, document.createTextNode(cfg.label));
+        btn.addEventListener("click", () => {
+          activeProf = key;
+          localStorage.setItem("wowForever.activeProf", key);
+          history.replaceState(null, "", `#${key}`);
+          renderAll();
+        });
+        row.appendChild(btn);
+      }
+      wrap.append(lbl, row);
+      els.tabs.appendChild(wrap);
     }
   }
 

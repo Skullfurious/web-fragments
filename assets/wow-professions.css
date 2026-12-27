@@ -128,11 +128,25 @@ body {
 
 .live-pill { font-size: 0.74rem; color: var(--muted); }
 
-/* Horizontal Profession Tabs */
+/* Grouped Horizontal Profession Tabs (Primary Crafting / Gathering / Secondary & Class) */
 .prof-tabs {
-  display: flex; gap: 0.42rem; overflow-x: auto; padding: 2px 2px 6px;
+  display: flex; flex-direction: column; gap: 0.55rem;
+}
+.tab-group {
+  display: flex; align-items: center; gap: 0.55rem;
+}
+.tab-group-label {
+  font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--gold); min-width: 84px; flex-shrink: 0;
+}
+.tab-row {
+  display: flex; gap: 0.4rem; overflow-x: auto; padding: 2px 2px 4px; flex: 1;
   -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
   scrollbar-width: thin;
+}
+@media (max-width: 640px) {
+  .tab-group { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+  .tab-row { width: 100%; }
 }
 .prof-tab {
   scroll-snap-align: start;
