@@ -644,8 +644,102 @@
 
   // Close any open mobile tap-tooltip when clicking elsewhere
   document.addEventListener("click", () => {
-    document.querySelectorAll(".action-badge.open").forEach((b) => b.classList.remove("open"));
+    document.querySelectorAll(".action-badge.open, .de-badge.open").forEach((b) => b.classList.remove("open"));
   });
+
+  // Render clean 3-line Cost / Value (or Vendor Value) / Profit stack with WoW coins
+  function buildPriceStack(costCopper, valueCopper, valueLabel, profitCopper, reuseText = null) {
+    const stack = document.createElement("div");
+    stack.className = "price-stack";
+
+    const addRow = (label, copper, signed = false, cls = "") => {
+      const row = document.createElement("div");
+      row.className = `price-row${cls ? " " + cls : ""}`;
+      const lbl = document.createElement("span");
+      lbl.className = "price-lbl";
+      lbl.textContent = label;
+      const val = document.createElement("span");
+      if (typeof copper === "string") {
+        val.textContent = copper;
+      } else {
+        renderCoins(val, copper, signed);
+      }
+      row.append(lbl, val);
+      stack.appendChild(row);
+    };
+
+    addRow("Cost:", costCopper, false);
+    if (reuseText) {
+      addRow("Value:", reuseText, false, "c-pri");
+    } else {
+      addRow(valueLabel, valueCopper, false);
+      addRow("Profit:", profitCopper, true, `is-profit ${profitCopper >= 0 ? "c-ok" : "c-err"}`);
+    }
+    return stack;
+  }
+
+  // Disenchant (DE) lookup for Uncommon (green) crafted gear -> Classic/Forever Dust (75%) + Essence (20%)
+  const DE_TABLE = {
+    "Embossed Leather Gloves":  { dust: "Strange Dust",  dQty: 1.5, ess: "Lesser Magic Essence",   eQty: 1.5 },
+    "Light Leather Pants":      { dust: "Strange Dust",  dQty: 3.5, ess: "Greater Magic Essence",  eQty: 1.5 },
+    "Hillman's Leather Gloves": { dust: "Soul Dust",     dQty: 1.5, ess: "Lesser Mystic Essence",  eQty: 1.5 },
+    "Barbaric Harness":         { dust: "Soul Dust",     dQty: 3.5, ess: "Greater Mystic Essence", eQty: 1.5 },
+    "Nightscape Headband":      { dust: "Vision Dust",   dQty: 1.5, ess: "Lesser Nether Essence",  eQty: 1.5 },
+    "Nightscape Pants":         { dust: "Vision Dust",   dQty: 3.5, ess: "Greater Nether Essence", eQty: 1.5 },
+    "Wicked Leather Gauntlets": { dust: "Dream Dust",    dQty: 1.5, ess: "Lesser Eternal Essence", eQty: 1.5 },
+    "Runic Leather Bracers":    { dust: "Dream Dust",    dQty: 3.5, ess: "Lesser Eternal Essence", eQty: 1.5 },
+    "Wicked Leather Belt":      { dust: "Illusion Dust", dQty: 1.5, ess: "Greater Eternal Essence",eQty: 1.5 },
+    "Flying Tiger Goggles":     { dust: "Strange Dust",  dQty: 3.5, ess: "Greater Magic Essence",  eQty: 1.5 },
+    "Catseye Ultra Goggles":    { dust: "Vision Dust",   dQty: 3.5, ess: "Greater Nether Essence", eQty: 1.5 },
+    "Rough Bronze Shoulders":   { dust: "Strange Dust",  dQty: 3.5, ess: "Greater Magic Essence",  eQty: 1.5 },
+    "Green Iron Bracers":       { dust: "Soul Dust",     dQty: 1.5, ess: "Lesser Mystic Essence",  eQty: 1.5 },
+    "Dazzling Mithril Rapier":  { dust: "Vision Dust",   dQty: 3.5, ess: "Greater Nether Essence", eQty: 1.5, isWeapon: true },
+    "Radiant Boots":            { dust: "Dream Dust",    dQty: 3.5, ess: "Greater Eternal Essence",eQty: 1.5 },
+    "Radiant Leggings":         { dust: "Illusion Dust", dQty: 1.5, ess: "Greater Eternal Essence",eQty: 1.5 },
+    "Azure Silk Hood":          { dust: "Soul Dust",     dQty: 1.5, ess: "Lesser Mystic Essence",  eQty: 1.5 },
+    "Azure Silk Cloak":         { dust: "Soul Dust",     dQty: 3.5, ess: "Greater Mystic Essence", eQty: 1.5 },
+    "Black Mageweave Leggings": { dust: "Vision Dust",   dQty: 3.5, ess: "Greater Nether Essence", eQty: 1.5 },
+    "Brightcloth Robe":         { dust: "Dream Dust",    dQty: 3.5, ess: "Lesser Eternal Essence", eQty: 1.5 },
+  };
+
+  function getDisenchantEstimate(name) {
+    const entry = DE_TABLE[name];
+    if (!entry) return null;
+    const dPrice = getCommodity(entry.dust);
+    const ePrice = getCommodity(entry.ess);
+    if (dPrice == null && ePrice == null) return null;
+    // Armor = 75% dust / 20% essence; Weapons = 20% dust / 75% essence
+    const dChance = entry.isWeapon ? 0.2 : 0.75;
+    const eChance = entry.isWeapon ? 0.75 : 0.2;
+    const expected = Math.round((dPrice || 0) * entry.dQty * dChance + (ePrice || 0) * entry.eQty * eChance);
+    if (expected <= 0) return null;
+    return { expected, dust: entry.dust, ess: entry.ess, dPct: Math.round(dChance * 100), ePct: Math.round(eChance * 100) };
+  }
+
+  function buildDeBadge(de, unitCost, vendVal) {
+    const badge = document.createElement("span");
+    badge.className = "de-badge";
+    badge.tabIndex = 0;
+    badge.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wasOpen = badge.classList.contains("open");
+      document.querySelectorAll(".action-badge.open, .de-badge.open").forEach((b) => b.classList.remove("open"));
+      if (!wasOpen) badge.classList.add("open");
+    });
+    const ico = document.createElement("img");
+    ico.className = "de-ico";
+    ico.src = "../assets/wow-ui/disenchant.svg";
+    ico.alt = "";
+    ico.setAttribute("aria-hidden", "true");
+    const isProfitable = de.expected * 0.95 > unitCost;
+    badge.append(ico, document.createTextNode(isProfitable ? "DE Profit!" : "DE > Vend"));
+    const tip = document.createElement("span");
+    tip.className = "tooltip-box";
+    const deNet = Math.round(de.expected * 0.95);
+    tip.textContent = `Disenchanting (any Enchanter breaks green gear into enchanting mats): avg value ~${fmtGold(deNet)} (${de.dPct}% ${de.dust}, ${de.ePct}% ${de.ess}) vs Vendor ${fmtGold(vendVal)}. ${isProfitable ? "Profitable to craft & DE!" : "Mail to an Enchanter alt instead of vendoring."}`;
+    badge.append(tip);
+    return badge;
+  }
 
   function fmtRate(spd) {
     if (!spd) return "0/d";
@@ -1129,7 +1223,7 @@
         badge.addEventListener("click", (e) => {
           e.stopPropagation();
           const wasOpen = badge.classList.contains("open");
-          document.querySelectorAll(".action-badge.open").forEach((b) => b.classList.remove("open"));
+          document.querySelectorAll(".action-badge.open, .de-badge.open").forEach((b) => b.classList.remove("open"));
           if (!wasOpen) badge.classList.add("open");
         });
         badge.append(document.createTextNode(actLabel));
@@ -1141,6 +1235,12 @@
         tipBox.textContent = tipText;
         badge.append(qMark, tipBox);
         titleRow.append(badge);
+
+        // Add Disenchant (DE) crystal badge if DE value beats Vendor (or beats Craft Cost!)
+        const deInfo = getDisenchantEstimate(s.name);
+        if (deInfo && (deInfo.expected * 0.95 > vendVal + 1500 || deInfo.expected * 0.95 > unitCost)) {
+          titleRow.append(buildDeBadge(deInfo, unitCost, vendVal));
+        }
 
         const meta = document.createElement("div");
         meta.className = "step-meta";
@@ -1156,23 +1256,22 @@
 
         const right = document.createElement("div");
         right.className = "step-right";
-        const netEl = document.createElement("div");
-        if (s.reuseNext) {
-          netEl.className = "net c-pri";
-          netEl.textContent = "Feeds Next";
-        } else {
-          netEl.className = `net ${stepNet >= 0 ? "c-ok" : "c-err"}`;
-          renderCoins(netEl, stepNet, true);
-        }
-        const pricesEl = document.createElement("div");
-        pricesEl.className = "prices";
-        pricesEl.textContent = s.reuseNext
-          ? `Cost ${fmtGold(unitCost)}`
-          : ahVal > 0
-          ? `AH ${fmtGold(ahVal)} · Vend ${fmtGold(vendVal)}`
-          : `Cost ${fmtGold(unitCost)}`;
+        const totalCost = matTotal + patCost;
+        const isVendSale = useVendor || (actLabel === "Vendor");
+        const totalValue = s.reuseNext
+          ? 0
+          : isVendSale
+          ? vendVal * qtyForCalc
+          : Math.round(ahVal * 0.95 * qtyForCalc);
+        const valLabel = isVendSale ? "Vendor Value:" : ahVal > 0 ? "AH Value:" : "Value:";
 
-        right.append(netEl, pricesEl);
+        if (s.reuseNext) {
+          right.append(buildPriceStack(totalCost, 0, "Value:", 0, "Feeds Next"));
+        } else if (ahVal === 0 && vendVal === 0) {
+          right.append(buildPriceStack(totalCost, 0, "Value:", -totalCost));
+        } else {
+          right.append(buildPriceStack(totalCost, totalValue, valLabel, stepNet));
+        }
         top.append(left, right);
         el.append(top);
 
@@ -1520,13 +1619,10 @@
 
       const right = document.createElement("div");
       right.className = "mm-right";
-      const net = document.createElement("div");
-      net.className = "net c-ok";
-      renderCoins(net, m.profit * mmBatch, true, mmBatch > 1 ? ` (×${mmBatch})` : "/ea");
-      const sub = document.createElement("div");
-      sub.className = "prices";
-      sub.textContent = `Cost ${fmtGold(m.cost * mmBatch)} · AH ${fmtGold(m.value * mmBatch)}`;
-      right.append(net, sub);
+      const bCost = m.cost * mmBatch;
+      const bVal = Math.round(m.value * 0.95 * mmBatch);
+      const bProf = m.profit * mmBatch;
+      right.append(buildPriceStack(bCost, bVal, "AH Value:", bProf));
 
       top.append(left, right);
       card.append(top);

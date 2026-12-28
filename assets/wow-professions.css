@@ -422,6 +422,27 @@ h2 { margin: 0; font-size: 1.04rem; font-weight: 700; color: var(--fg); }
   color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 48%, transparent);
 }
 .step-right { text-align: right; flex-shrink: 0; }
+.price-stack {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 0.12rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.77rem; line-height: 1.35; font-variant-numeric: tabular-nums;
+}
+.price-row { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+.price-lbl { color: var(--muted); font-family: inherit; font-weight: 600; font-size: 0.72rem; }
+.price-row.is-profit { font-size: 0.84rem; font-weight: 800; margin-top: 0.06rem; }
+
+.de-badge {
+  position: relative; display: inline-flex; align-items: center; gap: 0.25rem;
+  font-size: 0.7rem; font-weight: 750; padding: 0.1rem 0.48rem; border-radius: 999px;
+  background: rgba(168, 85, 247, 0.16); color: #d8b4fe;
+  border: 1px solid rgba(192, 132, 252, 0.45); cursor: help;
+}
+:root[data-theme="latte"] .de-badge { background: rgba(126, 34, 206, 0.1); color: #7e22ce; border-color: rgba(126, 34, 206, 0.35); }
+.de-ico { width: 13px; height: 13px; flex-shrink: 0; }
+.de-badge:hover .tooltip-box,
+.de-badge:focus-within .tooltip-box,
+.de-badge.open .tooltip-box { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
 .net { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 750; font-size: 0.92rem; display: flex; justify-content: flex-end; align-items: center; }
 .prices { font-size: 0.73rem; color: var(--muted); margin-top: 0.1rem; font-variant-numeric: tabular-nums; }
 
@@ -462,7 +483,9 @@ h2 { margin: 0; font-size: 1.04rem; font-weight: 700; color: var(--fg); }
   .crest-tl, .crest-br { width: 22px; height: 22px; }
   .kpi { padding: 0.78rem; }
   .kpi-val { font-size: 1.15rem; }
-  .step-right { width: 100%; display: flex; align-items: center; justify-content: space-between; padding-left: 2.05rem; text-align: left; }
+  .step-right { width: 100%; display: flex; align-items: flex-start; justify-content: flex-start; padding-left: 2.05rem; text-align: left; }
+  .price-stack { align-items: flex-start; }
+  .mm-right { width: 100%; display: flex; align-items: flex-start; justify-content: flex-start; padding-left: 2.3rem; text-align: left; }
   .net { justify-content: flex-start; }
   .bar-wrap { padding-left: 2.05rem; }
   .tooltip-box { left: 50%; transform: translate(-50%, 4px); }

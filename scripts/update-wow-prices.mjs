@@ -145,6 +145,12 @@ const TRACKED_COMMODITIES = new Set([
   "Raw Glossy Mightfish", "Large Raw Mightfish", "Raw Winter Squid",
   "Raw Rainbow Fin Albacore", "Raw Nightfin Snapper", "Raw Summer Bass",
   "Blackmouth Oil", "Fire Oil", "Stonescale Oil",
+  // Enchanting / Disenchant Mats (Dusts & Essences)
+  "Strange Dust", "Soul Dust", "Vision Dust", "Dream Dust", "Illusion Dust",
+  "Lesser Magic Essence", "Greater Magic Essence", "Lesser Astral Essence",
+  "Greater Astral Essence", "Lesser Mystic Essence", "Greater Mystic Essence",
+  "Lesser Nether Essence", "Greater Nether Essence", "Lesser Eternal Essence",
+  "Greater Eternal Essence",
 ]);
 
 async function fetchJson(url) {
