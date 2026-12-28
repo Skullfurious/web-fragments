@@ -511,9 +511,29 @@
     goldList: document.getElementById("gold-list"),
     notesList: document.getElementById("notes-list"),
     resetBtn: document.getElementById("reset-checks"),
+    copyRouteBtn: document.getElementById("copy-route"),
     heroWatermark: document.getElementById("hero-watermark"),
     bgWatermark: document.getElementById("bg-watermark"),
+    viewLevelingBtn: document.getElementById("view-leveling"),
+    viewMoneyBtn: document.getElementById("view-money"),
+    sectionLeveling: document.getElementById("section-leveling"),
+    sectionMoney: document.getElementById("section-money"),
+    mmEyebrow: document.getElementById("mm-eyebrow"),
+    mmProf: document.getElementById("mm-prof"),
+    mmBudget: document.getElementById("mm-budget"),
+    mmSkill: document.getElementById("mm-skill"),
+    mmSort: document.getElementById("mm-sort"),
+    mmSafe: document.getElementById("mm-safe"),
+    mmList: document.getElementById("mm-list"),
+    mmKpiTop: document.getElementById("mm-kpi-top"),
+    mmKpiTopSub: document.getElementById("mm-kpi-top-sub"),
+    mmKpiBest: document.getElementById("mm-kpi-best"),
+    mmKpiBestSub: document.getElementById("mm-kpi-best-sub"),
+    mmKpiCount: document.getElementById("mm-kpi-count"),
   };
+
+  let activeView = location.hash === "#money" ? "money" : (localStorage.getItem("wowForever.view") || "leveling");
+  let mmBatch = 1;
 
   const priceCache = new Map();
   let liveData = null;
@@ -1262,5 +1282,202 @@
     renderAll();
   });
 
+  // Copy Remaining Route to clipboard
+  if (els.copyRouteBtn) {
+    els.copyRouteBtn.addEventListener("click", () => {
+      const cfg = PROFESSIONS[activeProf];
+      const currentSkill = getSkill(activeProf);
+      const manualDone = getManualDone(activeProf);
+      const lines = [`${cfg.label} (${currentSkill} -> 300) — ${REALM_LABELS[activeRealm]} ${activeFaction}`];
+      cfg.steps.forEach((s, idx) => {
+        if (currentSkill >= s.to || manualDone.has(idx)) return;
+        const frac = currentSkill > s.from && currentSkill < s.to ? (s.to - currentSkill) / (s.to - s.from) : 1;
+        const q = s.qty ? ` x${Math.max(1, Math.ceil(s.qty * frac))}` : "";
+        lines.push(`- ${Math.max(s.from, currentSkill)}-${s.to}: ${s.name}${q}`);
+      });
+      navigator.clipboard?.writeText(lines.join("\n")).then(() => {
+        const orig = els.copyRouteBtn.textContent;
+        els.copyRouteBtn.textContent = "Copied!";
+        setTimeout(() => { els.copyRouteBtn.textContent = orig; }, 1400);
+      }).catch(() => {});
+    });
+  }
+
+  // View Switcher (Leveling vs I Just Wanna Make Money)
+  function applyView(v) {
+    activeView = v === "money" ? "money" : "leveling";
+    localStorage.setItem("wowForever.view", activeView);
+    els.sectionLeveling.hidden = activeView !== "leveling";
+    els.sectionMoney.hidden = activeView !== "money";
+    els.viewLevelingBtn.classList.toggle("active", activeView === "leveling");
+    els.viewMoneyBtn.classList.toggle("active", activeView === "money");
+    els.viewLevelingBtn.setAttribute("aria-selected", String(activeView === "leveling"));
+    els.viewMoneyBtn.setAttribute("aria-selected", String(activeView === "money"));
+    if (activeView === "money") renderMoneyMakers();
+  }
+
+  function renderMoneyMakers() {
+    if (!els.mmList) return;
+    const facLabel = activeFaction === "alliance" ? "Alliance" : "Horde";
+    els.mmEyebrow.textContent = `WoW Forever • ${REALM_LABELS[activeRealm]} ${facLabel} • Live Cross-Profession Gold Scanner`;
+
+    const all = (liveData && Array.isArray(liveData.moneyMakers)) ? liveData.moneyMakers : [];
+    const fProf = els.mmProf.value;
+    const fBudget = els.mmBudget.value;
+    const fSkill = els.mmSkill.value;
+    const fSort = els.mmSort.value;
+    const safeOnly = els.mmSafe.checked;
+
+    const list = all.filter((m) => {
+      if (fProf !== "all" && m.prof !== fProf) return false;
+      if (safeOnly && (m.spd < 20 || m.st < 35)) return false;
+      if (fBudget === "low" && m.cost >= 50000) return false;
+      if (fBudget === "mid" && m.cost >= 250000) return false;
+      if (fBudget === "high" && m.cost < 250000) return false;
+      if (fSkill === "mine") {
+        if (m.skill > getSkill(m.prof)) return false;
+      } else {
+        if (m.skill > parseInt(fSkill, 10)) return false;
+      }
+      return true;
+    });
+
+    list.sort((a, b) => {
+      if (fSort === "profit") return b.profit - a.profit;
+      if (fSort === "roi") return b.roi - a.roi;
+      if (fSort === "spd") return b.spd - a.spd;
+      if (fSort === "consistent") return (b.pDays / Math.max(1, b.dDays)) - (a.pDays / Math.max(1, a.dDays)) || (b.profit * b.spd - a.profit * a.spd);
+      return b.profit * b.spd - a.profit * a.spd;
+    });
+
+    els.mmKpiCount.textContent = String(list.length);
+    if (list.length > 0) {
+      const top = list[0];
+      const bestProf = [...list].sort((a, b) => b.profit - a.profit)[0];
+      els.mmKpiTop.textContent = top.name;
+      els.mmKpiTopSub.textContent = `${PROFESSIONS[top.prof]?.label || top.prof} • ${fmtRate(top.spd)} (${top.st}% ST)`;
+      renderCoins(els.mmKpiBest, bestProf.profit * mmBatch, true, mmBatch > 1 ? ` (×${mmBatch})` : "");
+      els.mmKpiBestSub.textContent = bestProf.name;
+    } else {
+      els.mmKpiTop.textContent = "No matches";
+      els.mmKpiTopSub.textContent = "Try widening your budget or volume filter";
+      els.mmKpiBest.textContent = "—";
+      els.mmKpiBestSub.textContent = "";
+    }
+
+    els.mmList.textContent = "";
+    if (list.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "note-item";
+      empty.textContent = "No crafts match your current filters — try unchecking 'Safe Volume Only' or selecting 'Any Craft Cost'.";
+      els.mmList.appendChild(empty);
+      return;
+    }
+
+    for (const m of list.slice(0, 40)) {
+      const card = document.createElement("div");
+      card.className = "mm-card";
+
+      const top = document.createElement("div");
+      top.className = "mm-top";
+
+      const left = document.createElement("div");
+      left.className = "mm-left";
+
+      const ico = document.createElement("img");
+      ico.className = "mm-prof-ico";
+      ico.src = `../assets/icons/${m.prof}.svg`;
+      ico.alt = "";
+      ico.setAttribute("aria-hidden", "true");
+
+      const info = document.createElement("div");
+      const row = document.createElement("div");
+      row.className = "title-row";
+
+      const profPill = document.createElement("span");
+      profPill.className = "range-pill";
+      profPill.textContent = `${PROFESSIONS[m.prof]?.label || m.prof} ${m.skill}`;
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "step-name";
+      nameEl.textContent = m.name;
+
+      const roiPill = document.createElement("span");
+      roiPill.className = "roi-pill";
+      roiPill.textContent = `+${m.roi}% ROI`;
+
+      row.append(profPill, nameEl, roiPill);
+
+      if (m.dDays > 0) {
+        const cPill = document.createElement("span");
+        cPill.className = "consist-pill";
+        cPill.textContent = `${m.pDays}/${m.dDays}d profitable`;
+        row.append(cPill);
+      }
+
+      const mats = document.createElement("div");
+      mats.className = "mm-mats";
+      mats.textContent = m.mats ? `Mats (×1): ${m.mats}` : "";
+
+      info.append(row, mats);
+      left.append(ico, info);
+
+      const right = document.createElement("div");
+      right.className = "mm-right";
+      const net = document.createElement("div");
+      net.className = "net c-ok";
+      renderCoins(net, m.profit * mmBatch, true, mmBatch > 1 ? ` (×${mmBatch})` : "/ea");
+      const sub = document.createElement("div");
+      sub.className = "prices";
+      sub.textContent = `Cost ${fmtGold(m.cost * mmBatch)} · AH ${fmtGold(m.value * mmBatch)}`;
+      right.append(net, sub);
+
+      top.append(left, right);
+      card.append(top);
+
+      const stats = document.createElement("div");
+      stats.className = "mm-stats";
+      const stDot = document.createElement("span");
+      const dot = document.createElement("span");
+      dot.className = `dot ${m.st >= 50 ? "bg-ok" : m.st >= 35 ? "bg-pri" : "bg-warn"}`;
+      stDot.append(dot, document.createTextNode(`${fmtRate(m.spd)} · ${m.st}% sell-through`));
+
+      const share = document.createElement("span");
+      const daily20 = Math.round(m.profit * m.spd * 0.2);
+      share.textContent = `20% mkt share ≈ ${fmtGold(daily20)}/day`;
+
+      stats.append(stDot, share);
+      card.append(stats);
+      els.mmList.appendChild(card);
+    }
+  }
+
+  els.viewLevelingBtn.addEventListener("click", () => {
+    history.replaceState(null, "", `#${activeProf}`);
+    applyView("leveling");
+  });
+  els.viewMoneyBtn.addEventListener("click", () => {
+    history.replaceState(null, "", "#money");
+    applyView("money");
+  });
+
+  [els.mmProf, els.mmBudget, els.mmSkill, els.mmSort, els.mmSafe].forEach((el) => {
+    el.addEventListener("change", renderMoneyMakers);
+  });
+  document.querySelectorAll(".mm-batch").forEach((b) => {
+    b.addEventListener("click", () => {
+      mmBatch = parseInt(b.dataset.batch, 10) || 1;
+      document.querySelectorAll(".mm-batch").forEach((x) => x.classList.toggle("active", x === b));
+      renderMoneyMakers();
+    });
+  });
+
+  const origRenderAll = renderAll;
+  renderAll = function () {
+    origRenderAll();
+    if (activeView === "money") renderMoneyMakers();
+  };
+
+  applyView(activeView);
   loadRealmData(activeRealm, activeFaction);
 })();

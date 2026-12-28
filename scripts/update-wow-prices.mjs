@@ -236,7 +236,44 @@ async function fetchRealmFaction(realmSlug, faction) {
       },
       recipes,
     };
+
+    // Auto-discover top live money-makers for this profession (real volume + profitable)
+    if (key !== "mining") {
+      const mm = [];
+      for (const r of profData.recipes || []) {
+        const pf = r.profit;
+        const cost = r.cost;
+        if (pf == null || pf <= 0 || cost == null || cost <= 0) continue;
+        const o = r.output || {};
+        const s = o.sales || {};
+        const spd = s.sold_per_day || 0;
+        const st = s.sell_through_pct || 0;
+        if (spd < 5 || st < 20) continue;
+        const tr = r.trend || {};
+        const mats = (r.reagents || []).map((rg) => `${rg.count}x ${rg.name}`).join(", ");
+        mm.push({
+          prof: key,
+          name: r.name,
+          skill: r.skill_orange || 1,
+          cost,
+          value: r.value || 0,
+          profit: pf,
+          roi: Math.round((pf / cost) * 100),
+          spd: Math.round(spd * 10) / 10,
+          st: Math.round(st),
+          pDays: tr.profitable_days || 0,
+          dDays: tr.days_with_data || 0,
+          mats,
+        });
+      }
+      mm.sort((a, b) => b.profit * b.spd - a.profit * a.spd);
+      out.moneyMakers = (out.moneyMakers || []).concat(mm.slice(0, 15));
+    }
   });
+
+  if (out.moneyMakers) {
+    out.moneyMakers.sort((a, b) => b.profit * b.spd - a.profit * a.spd);
+  }
 
   const filePath = path.join(OUT_DIR, `${realmSlug}-${faction}.json`);
   fs.writeFileSync(filePath, JSON.stringify(out) + "\n", "utf8");

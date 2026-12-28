@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Auto-updating WoW Forever 1-300 profession leveling & gold guide for all realms (US/EU, PvP/RP-PvP/PvE/RP-PvE), Alliance & Horde, with trainer locations, costs, and gathering." />
-  <title>WoW Forever — Profession Leveling (1–300)</title>
+  <meta name="description" content="Auto-updating WoW Forever 1-300 profession leveling & live gold-making finder for all US/EU realms, Alliance & Horde." />
+  <title>WoW Forever — Profession Leveling &amp; Gold Maker</title>
   <script>
     (function () {
       var t = localStorage.getItem("wowForever.theme");
@@ -13,7 +13,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="../assets/wow-professions.css?v=10" />
+  <link rel="stylesheet" href="../assets/wow-professions.css?v=11" />
 </head>
 <body>
   <div class="wrap">
@@ -53,102 +53,216 @@
       </div>
     </div>
 
-    <!-- Horizontal Profession Tabs (10 Professions) -->
-    <nav id="prof-tabs" class="prof-tabs" aria-label="Choose profession"></nav>
+    <!-- Primary View Switcher: Leveling vs I Just Wanna Make Money -->
+    <div class="view-switcher" role="tablist" aria-label="Choose guide mode">
+      <button type="button" id="view-leveling" class="view-btn active" role="tab" aria-selected="true">
+        Leveling Routes (1–300)
+      </button>
+      <button type="button" id="view-money" class="view-btn view-btn-gold" role="tab" aria-selected="false">
+        <img class="coin-ico" src="../assets/wow-ui/coin-gold.svg" alt="" aria-hidden="true" />
+        I Just Wanna Make Money
+      </button>
+    </div>
 
-    <!-- Header -->
-    <header class="panel header-panel">
-      <img class="crest-tl" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
-      <img class="crest-br" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
-      <img id="hero-watermark" class="hero-watermark" src="../assets/icons/leatherworking.svg" alt="" aria-hidden="true" />
-      <div class="header-content">
-        <div id="prof-eyebrow" class="eyebrow">WoW Forever • US RP-PvP Alliance • Auto-Updates Every 3 Hours</div>
-        <h1 id="prof-title">Leatherworking 1 → 300 Leveling &amp; Gold Guide</h1>
-        <p id="prof-sub" class="sub"></p>
-      </div>
-      <div id="mode-wrap" class="btn-group header-actions">
-        <button id="mode-ah" class="btn active" type="button">Hybrid AH Mode</button>
-        <button id="mode-vend" class="btn" type="button">Fast AH + Vendor Gear</button>
-      </div>
-    </header>
+    <!-- ==================== LEVELING VIEW ==================== -->
+    <div id="section-leveling" class="view-section">
+      <!-- Grouped Horizontal Profession Tabs -->
+      <nav id="prof-tabs" class="prof-tabs" aria-label="Choose profession"></nav>
 
-    <img class="ornament-divider" src="../assets/wow-ui/divider-ornament.svg" alt="" aria-hidden="true" />
-
-    <!-- Current Skill & Progress Bar -->
-    <section class="skill-bar" aria-label="Current skill level">
-      <div class="skill-input-group">
-        <label for="skill-input">My Current Skill:</label>
-        <input id="skill-input" class="skill-num" type="number" min="1" max="300" value="1" />
-        <div class="preset-btns">
-          <button type="button" class="preset-btn" data-skill="1">1</button>
-          <button type="button" class="preset-btn" data-skill="75">75</button>
-          <button type="button" class="preset-btn" data-skill="150">150</button>
-          <button type="button" class="preset-btn" data-skill="180">180</button>
-          <button type="button" class="preset-btn" data-skill="225">225</button>
-          <button type="button" class="preset-btn" data-skill="250">250</button>
+      <!-- Header -->
+      <header class="panel header-panel">
+        <img class="crest-tl" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
+        <img class="crest-br" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
+        <img id="hero-watermark" class="hero-watermark" src="../assets/icons/leatherworking.svg" alt="" aria-hidden="true" />
+        <div class="header-content">
+          <div id="prof-eyebrow" class="eyebrow">WoW Forever • US RP-PvP Alliance • Auto-Updates Every 3 Hours</div>
+          <h1 id="prof-title">Leatherworking 1 → 300 Leveling &amp; Gold Guide</h1>
+          <p id="prof-sub" class="sub"></p>
         </div>
-      </div>
-      <div class="skill-right">
+        <div id="mode-wrap" class="btn-group header-actions">
+          <button id="mode-ah" class="btn active" type="button">Hybrid AH Mode</button>
+          <button id="mode-vend" class="btn" type="button">Fast AH + Vendor Gear</button>
+        </div>
+      </header>
+
+      <img class="ornament-divider" src="../assets/wow-ui/divider-ornament.svg" alt="" aria-hidden="true" />
+
+      <!-- Current Skill & Progress Bar -->
+      <section class="skill-bar" aria-label="Current skill level">
+        <div class="skill-input-group">
+          <label for="skill-input">My Current Skill:</label>
+          <input id="skill-input" class="skill-num" type="number" min="1" max="300" value="1" />
+          <div class="preset-btns">
+            <button type="button" class="preset-btn" data-skill="1">1</button>
+            <button type="button" class="preset-btn" data-skill="75">75</button>
+            <button type="button" class="preset-btn" data-skill="150">150</button>
+            <button type="button" class="preset-btn" data-skill="180">180</button>
+            <button type="button" class="preset-btn" data-skill="225">225</button>
+            <button type="button" class="preset-btn" data-skill="250">250</button>
+          </div>
+        </div>
+        <div class="skill-right">
+          <label class="toggle-label">
+            <input id="hide-done" type="checkbox" />
+            Hide completed
+          </label>
+          <button id="copy-route" class="btn" type="button">Copy Remaining</button>
+          <button id="reset-checks" class="btn" type="button">Reset</button>
+        </div>
+      </section>
+
+      <!-- Dynamic Remaining KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi">
+          <div id="kpi-net-label" class="kpi-label">Remaining Net Result</div>
+          <div id="kpi-net" class="kpi-val c-ok">…</div>
+          <div id="kpi-net-sub" class="kpi-sub">Fresh start from current skill</div>
+        </div>
+        <div class="kpi">
+          <div id="kpi-vend-label" class="kpi-label">Straight-Vendor Baseline (1–300)</div>
+          <div id="kpi-vend" class="kpi-val c-err">…</div>
+          <div id="kpi-vend-sub" class="kpi-sub">Zero AH selling</div>
+        </div>
+        <div class="kpi">
+          <div id="kpi-crafts-label" class="kpi-label">Remaining Crafts</div>
+          <div id="kpi-crafts" class="kpi-val">…</div>
+          <div id="kpi-crafts-sub" class="kpi-sub">Scales automatically mid-bracket</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Steps Completed</div>
+          <div id="kpi-prog" class="kpi-val">0 / 0</div>
+          <div class="kpi-sub">Click any step to check off</div>
+        </div>
+      </section>
+
+      <!-- Step-by-Step Route -->
+      <section class="panel">
+        <div class="section-head">
+          <h2>Step-by-Step Route &amp; Trainer Milestones</h2>
+          <div id="route-legend" class="legend">
+            <span><span class="dot bg-ok"></span>Instant Clear (&lt;25%)</span>
+            <span><span class="dot bg-pri"></span>Moderate (25–80%)</span>
+            <span><span class="dot bg-warn"></span>Drip-List (&gt;80%)</span>
+            <span><span class="dot bg-err"></span>Vendor (&gt;400%)</span>
+          </div>
+        </div>
+        <div id="steps" class="steps"></div>
+      </section>
+
+      <!-- Bottom Grid -->
+      <section class="two-col">
+        <div class="panel">
+          <h2 id="gold-heading">Top Gold-Makers (Live Profit &amp; Volume)</h2>
+          <div id="gold-list" class="mini-list"></div>
+        </div>
+        <div class="panel">
+          <h2>Market Rules &amp; WoW Forever Notes</h2>
+          <div id="notes-list" class="mini-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== I JUST WANNA MAKE MONEY VIEW ==================== -->
+    <div id="section-money" class="view-section" hidden>
+      <header class="panel header-panel">
+        <img class="crest-tl" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
+        <img class="crest-br" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
+        <div class="header-content">
+          <div id="mm-eyebrow" class="eyebrow">WoW Forever • Live Cross-Profession Gold Scanner</div>
+          <h1>I Just Wanna Make Money</h1>
+          <p class="sub">Auto-discovered, high-liquidity profitable crafts on your selected realm &amp; faction — ranked by real daily gold volume, ROI %, and 30-day consistency.</p>
+        </div>
+        <div class="btn-group header-actions" aria-label="Batch size multiplier">
+          <button type="button" class="btn mm-batch active" data-batch="1">×1</button>
+          <button type="button" class="btn mm-batch" data-batch="5">×5</button>
+          <button type="button" class="btn mm-batch" data-batch="10">×10</button>
+          <button type="button" class="btn mm-batch" data-batch="20">×20</button>
+        </div>
+      </header>
+
+      <!-- Money-Maker Filters -->
+      <section class="mm-filters panel" aria-label="Gold finder filters">
+        <select id="mm-prof" class="realm-select" aria-label="Filter by profession">
+          <option value="all">All Crafting Professions</option>
+          <option value="leatherworking">Leatherworking</option>
+          <option value="engineering">Engineering</option>
+          <option value="blacksmithing">Blacksmithing</option>
+          <option value="alchemy">Alchemy</option>
+          <option value="tailoring">Tailoring</option>
+          <option value="enchanting">Enchanting</option>
+          <option value="cooking">Cooking</option>
+          <option value="first-aid">First Aid</option>
+        </select>
+
+        <select id="mm-budget" class="realm-select" aria-label="Filter by upfront capital">
+          <option value="any">Any Craft Cost</option>
+          <option value="low">Low Capital (&lt; 5g/craft)</option>
+          <option value="mid">Mid Capital (&lt; 25g/craft)</option>
+          <option value="high">High Ticket (25g+)</option>
+        </select>
+
+        <select id="mm-skill" class="realm-select" aria-label="Filter by skill level">
+          <option value="300">All Skills (1–300)</option>
+          <option value="mine">Up to My Saved Skill</option>
+          <option value="250">Skill ≤ 250</option>
+          <option value="200">Skill ≤ 200</option>
+          <option value="150">Skill ≤ 150</option>
+        </select>
+
+        <select id="mm-sort" class="realm-select" aria-label="Sort crafts">
+          <option value="pool">Sort: Best Daily Gold Pool</option>
+          <option value="profit">Sort: Highest Profit / Craft</option>
+          <option value="roi">Sort: Highest ROI %</option>
+          <option value="spd">Sort: Fastest Selling (Sold/Day)</option>
+          <option value="consistent">Sort: Most Consistent (30d)</option>
+        </select>
+
         <label class="toggle-label">
-          <input id="hide-done" type="checkbox" />
-          Hide completed
+          <input id="mm-safe" type="checkbox" checked />
+          Safe Volume Only (≥20/d &amp; ≥35% ST)
         </label>
-        <button id="reset-checks" class="btn" type="button">Reset</button>
-      </div>
-    </section>
+      </section>
 
-    <!-- Dynamic Remaining KPIs -->
-    <section class="kpi-grid">
-      <div class="kpi">
-        <div id="kpi-net-label" class="kpi-label">Remaining Net Result</div>
-        <div id="kpi-net" class="kpi-val c-ok">…</div>
-        <div id="kpi-net-sub" class="kpi-sub">Fresh start from current skill</div>
-      </div>
-      <div class="kpi">
-        <div id="kpi-vend-label" class="kpi-label">Straight-Vendor Baseline (1–300)</div>
-        <div id="kpi-vend" class="kpi-val c-err">…</div>
-        <div id="kpi-vend-sub" class="kpi-sub">Zero AH selling</div>
-      </div>
-      <div class="kpi">
-        <div id="kpi-crafts-label" class="kpi-label">Remaining Crafts</div>
-        <div id="kpi-crafts" class="kpi-val">…</div>
-        <div id="kpi-crafts-sub" class="kpi-sub">Scales automatically mid-bracket</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Steps Completed</div>
-        <div id="kpi-prog" class="kpi-val">0 / 0</div>
-        <div class="kpi-sub">Click any step to check off</div>
-      </div>
-    </section>
-
-    <!-- Step-by-Step Route -->
-    <section class="panel">
-      <div class="section-head">
-        <h2>Step-by-Step Route &amp; Trainer Milestones</h2>
-        <div id="route-legend" class="legend">
-          <span><span class="dot bg-ok"></span>Instant Clear (&lt;25%)</span>
-          <span><span class="dot bg-pri"></span>Moderate (25–80%)</span>
-          <span><span class="dot bg-warn"></span>Drip-List (&gt;80%)</span>
-          <span><span class="dot bg-err"></span>Vendor (&gt;400%)</span>
+      <!-- Money-Maker KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Top Craft Right Now</div>
+          <div id="mm-kpi-top" class="kpi-val c-gold" style="font-size:1.02rem;">…</div>
+          <div id="mm-kpi-top-sub" class="kpi-sub">Highest daily profit pool</div>
         </div>
-      </div>
-      <div id="steps" class="steps"></div>
-    </section>
+        <div class="kpi">
+          <div class="kpi-label">Best Live Profit / Craft</div>
+          <div id="mm-kpi-best" class="kpi-val c-ok">…</div>
+          <div id="mm-kpi-best-sub" class="kpi-sub">After 5% AH cut</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Matching Crafts</div>
+          <div id="mm-kpi-count" class="kpi-val">0</div>
+          <div class="kpi-sub">Profitable &amp; actively selling</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">LIFO Queue Rule</div>
+          <div class="kpi-val c-pri" style="font-size:1.05rem;">Match MinBO</div>
+          <div class="kpi-sub">No 1c undercuts on stackables</div>
+        </div>
+      </section>
 
-    <!-- Bottom Grid -->
-    <section class="two-col">
-      <div class="panel">
-        <h2 id="gold-heading">Top Gold-Makers (Live Profit &amp; Volume)</h2>
-        <div id="gold-list" class="mini-list"></div>
-      </div>
-      <div class="panel">
-        <h2>Market Rules &amp; WoW Forever Notes</h2>
-        <div id="notes-list" class="mini-list"></div>
-      </div>
-    </section>
+      <!-- Live Money-Maker List -->
+      <section class="panel">
+        <div class="section-head">
+          <h2>Live Profitable Crafts (After 5% AH Cut)</h2>
+          <div class="legend">
+            <span><span class="dot bg-ok"></span>Very Safe (≥50% ST)</span>
+            <span><span class="dot bg-pri"></span>Solid (35–49% ST)</span>
+            <span><span class="dot bg-warn"></span>Slower (20–34% ST)</span>
+          </div>
+        </div>
+        <div id="mm-list" class="steps"></div>
+      </section>
+    </div>
   </div>
 
   <img id="bg-watermark" class="bg-watermark" src="../assets/icons/leatherworking.svg" alt="" aria-hidden="true" />
-  <script src="../assets/wow-professions.js?v=10"></script>
+  <script src="../assets/wow-professions.js?v=11"></script>
 </body>
 </html>
