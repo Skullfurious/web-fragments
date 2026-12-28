@@ -518,8 +518,10 @@
     viewMoneyBtn: document.getElementById("view-money"),
     sectionLeveling: document.getElementById("section-leveling"),
     sectionMoney: document.getElementById("section-money"),
+    mmProfTabs: document.getElementById("mm-prof-tabs"),
+    mmWatermark: document.getElementById("mm-watermark"),
+    mmTitle: document.getElementById("mm-title"),
     mmEyebrow: document.getElementById("mm-eyebrow"),
-    mmProf: document.getElementById("mm-prof"),
     mmBudget: document.getElementById("mm-budget"),
     mmSkill: document.getElementById("mm-skill"),
     mmSort: document.getElementById("mm-sort"),
@@ -533,6 +535,7 @@
   };
 
   let activeView = location.hash === "#money" ? "money" : (localStorage.getItem("wowForever.view") || "leveling");
+  let mmActiveProf = "all";
   let mmBatch = 1;
 
   const priceCache = new Map();
@@ -1316,13 +1319,62 @@
     if (activeView === "money") renderMoneyMakers();
   }
 
+  const MM_TAB_GROUPS = [
+    { label: "All",       keys: ["all"] },
+    { label: "Artisan",   keys: ["leatherworking", "engineering", "blacksmithing", "alchemy", "tailoring", "enchanting"] },
+    { label: "Secondary", keys: ["cooking", "first-aid"] },
+  ];
+
+  function renderMoneyTabs() {
+    if (!els.mmProfTabs) return;
+    els.mmProfTabs.textContent = "";
+    for (const grp of MM_TAB_GROUPS) {
+      const wrap = document.createElement("div");
+      wrap.className = "tab-group";
+      const lbl = document.createElement("span");
+      lbl.className = "tab-group-label";
+      lbl.textContent = grp.label;
+      const row = document.createElement("div");
+      row.className = "tab-row";
+
+      for (const key of grp.keys) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `prof-tab${key === mmActiveProf ? " active" : ""}`;
+        const ico = document.createElement("img");
+        ico.className = "tab-icon";
+        ico.src = key === "all" ? "../assets/wow-ui/coin-gold.svg" : `../assets/icons/${key}.svg`;
+        ico.alt = "";
+        ico.setAttribute("aria-hidden", "true");
+        const text = key === "all" ? "All Professions" : (PROFESSIONS[key]?.label || key);
+        btn.append(ico, document.createTextNode(text));
+        btn.addEventListener("click", () => {
+          mmActiveProf = key;
+          renderMoneyMakers();
+        });
+        row.appendChild(btn);
+      }
+      wrap.append(lbl, row);
+      els.mmProfTabs.appendChild(wrap);
+    }
+  }
+
   function renderMoneyMakers() {
     if (!els.mmList) return;
+    renderMoneyTabs();
     const facLabel = activeFaction === "alliance" ? "Alliance" : "Horde";
     els.mmEyebrow.textContent = `WoW Forever • ${REALM_LABELS[activeRealm]} ${facLabel} • Live Cross-Profession Gold Scanner`;
+    if (els.mmTitle) {
+      els.mmTitle.textContent = mmActiveProf === "all"
+        ? "I Just Wanna Make Money"
+        : `I Just Wanna Make Money — ${PROFESSIONS[mmActiveProf]?.label || mmActiveProf}`;
+    }
+    if (els.mmWatermark) {
+      els.mmWatermark.src = mmActiveProf === "all" ? "../assets/wow-ui/coin-gold.svg" : `../assets/icons/${mmActiveProf}.svg`;
+    }
 
     const all = (liveData && Array.isArray(liveData.moneyMakers)) ? liveData.moneyMakers : [];
-    const fProf = els.mmProf.value;
+    const fProf = mmActiveProf;
     const fBudget = els.mmBudget.value;
     const fSkill = els.mmSkill.value;
     const fSort = els.mmSort.value;
@@ -1461,7 +1513,7 @@
     applyView("money");
   });
 
-  [els.mmProf, els.mmBudget, els.mmSkill, els.mmSort, els.mmSafe].forEach((el) => {
+  [els.mmBudget, els.mmSkill, els.mmSort, els.mmSafe].forEach((el) => {
     el.addEventListener("change", renderMoneyMakers);
   });
   document.querySelectorAll(".mm-batch").forEach((b) => {

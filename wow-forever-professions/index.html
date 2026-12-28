@@ -13,7 +13,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="../assets/wow-professions.css?v=11" />
+  <link rel="stylesheet" href="../assets/wow-professions.css?v=12" />
 </head>
 <body>
   <div class="wrap">
@@ -164,12 +164,16 @@
 
     <!-- ==================== I JUST WANNA MAKE MONEY VIEW ==================== -->
     <div id="section-money" class="view-section" hidden>
+      <!-- Same Grouped Horizontal Profession Tabs as Leveling Routes -->
+      <nav id="mm-prof-tabs" class="prof-tabs" aria-label="Filter gold scanner by profession"></nav>
+
       <header class="panel header-panel">
         <img class="crest-tl" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
         <img class="crest-br" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
+        <img id="mm-watermark" class="hero-watermark" src="../assets/wow-ui/coin-gold.svg" alt="" aria-hidden="true" />
         <div class="header-content">
           <div id="mm-eyebrow" class="eyebrow">WoW Forever • Live Cross-Profession Gold Scanner</div>
-          <h1>I Just Wanna Make Money</h1>
+          <h1 id="mm-title">I Just Wanna Make Money</h1>
           <p class="sub">Auto-discovered, high-liquidity profitable crafts on your selected realm &amp; faction — ranked by real daily gold volume, ROI %, and 30-day consistency.</p>
         </div>
         <div class="btn-group header-actions" aria-label="Batch size multiplier">
@@ -180,20 +184,10 @@
         </div>
       </header>
 
+      <img class="ornament-divider" src="../assets/wow-ui/divider-ornament.svg" alt="" aria-hidden="true" />
+
       <!-- Money-Maker Filters -->
       <section class="mm-filters panel" aria-label="Gold finder filters">
-        <select id="mm-prof" class="realm-select" aria-label="Filter by profession">
-          <option value="all">All Crafting Professions</option>
-          <option value="leatherworking">Leatherworking</option>
-          <option value="engineering">Engineering</option>
-          <option value="blacksmithing">Blacksmithing</option>
-          <option value="alchemy">Alchemy</option>
-          <option value="tailoring">Tailoring</option>
-          <option value="enchanting">Enchanting</option>
-          <option value="cooking">Cooking</option>
-          <option value="first-aid">First Aid</option>
-        </select>
-
         <select id="mm-budget" class="realm-select" aria-label="Filter by upfront capital">
           <option value="any">Any Craft Cost</option>
           <option value="low">Low Capital (&lt; 5g/craft)</option>
@@ -263,6 +257,6 @@
   </div>
 
   <img id="bg-watermark" class="bg-watermark" src="../assets/icons/leatherworking.svg" alt="" aria-hidden="true" />
-  <script src="../assets/wow-professions.js?v=11"></script>
+  <script src="../assets/wow-professions.js?v=12"></script>
 </body>
 </html>
