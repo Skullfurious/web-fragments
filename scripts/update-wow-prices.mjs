@@ -230,6 +230,7 @@ async function fetchRealmFaction(realmSlug, faction) {
         spd: s.sold_per_day ?? 0,
         st: s.sell_through_pct ?? 0,
         countAvg: (cMin + cMax) / 2,
+        mats: (r.reagents || []).map((rg) => [rg.count, rg.name, rg.unit_price ?? 0]),
       };
     }
 
@@ -256,7 +257,7 @@ async function fetchRealmFaction(realmSlug, faction) {
         const st = s.sell_through_pct || 0;
         if (spd < 5 || st < 20) continue;
         const tr = r.trend || {};
-        const mats = (r.reagents || []).map((rg) => `${rg.count}x ${rg.name}`).join(", ");
+        const mats = (r.reagents || []).map((rg) => [rg.count, rg.name, rg.unit_price ?? 0]);
         mm.push({
           prof: key,
           name: r.name,

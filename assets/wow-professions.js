@@ -716,6 +716,48 @@
     return { expected, dust: entry.dust, ess: entry.ess, dPct: Math.round(dChance * 100), ePct: Math.round(eChance * 100) };
   }
 
+  function buildMatsBreakdown(mats, mult = 1, showTotal = false) {
+    if (!mats || (Array.isArray(mats) && mats.length === 0)) return null;
+    const wrap = document.createElement("div");
+    wrap.className = "mats-row";
+    if (typeof mats === "string") {
+      wrap.textContent = `Mats (×1): ${mats}`;
+      return wrap;
+    }
+    const lbl = document.createElement("span");
+    lbl.className = "mats-lbl";
+    lbl.textContent = showTotal && mult > 1 ? `Mats (×1 · ×${mult} step):` : `Mats (×${mult}):`;
+    wrap.append(lbl);
+
+    for (const [cnt, name, unitPrice] of mats) {
+      const chip = document.createElement("span");
+      chip.className = "mat-chip";
+
+      const displayCnt = showTotal ? cnt : cnt * mult;
+      const qEl = document.createElement("span");
+      qEl.className = "mat-qty";
+      qEl.textContent = `${displayCnt}×`;
+      chip.append(qEl, document.createTextNode(` ${name}`));
+
+      if (unitPrice > 0) {
+        const pEl = document.createElement("span");
+        pEl.className = "mat-price";
+        pEl.textContent = fmtGold(unitPrice);
+        chip.append(pEl);
+      }
+
+      if (showTotal && mult > 1) {
+        const tEl = document.createElement("span");
+        tEl.className = "mat-tot";
+        tEl.textContent = `(${cnt * mult})`;
+        chip.append(tEl);
+      }
+
+      wrap.append(chip);
+    }
+    return wrap;
+  }
+
   function buildDeBadge(de, unitCost, vendVal) {
     const badge = document.createElement("span");
     badge.className = "de-badge";
@@ -1252,6 +1294,8 @@
           altEl.textContent = s.alt;
           info.append(altEl);
         }
+        const matsEl = r && r.mats ? buildMatsBreakdown(r.mats, qtyForCalc, true) : null;
+        if (matsEl) info.append(matsEl);
         left.append(chk, info);
 
         const right = document.createElement("div");
@@ -1395,8 +1439,13 @@
       cfg.steps.forEach((s, idx) => {
         if (currentSkill >= s.to || manualDone.has(idx)) return;
         const frac = currentSkill > s.from && currentSkill < s.to ? (s.to - currentSkill) / (s.to - s.from) : 1;
-        const q = s.qty ? ` x${Math.max(1, Math.ceil(s.qty * frac))}` : "";
-        lines.push(`- ${Math.max(s.from, currentSkill)}-${s.to}: ${s.name}${q}`);
+        const qNum = s.qty ? Math.max(1, Math.ceil(s.qty * frac)) : 0;
+        const q = qNum ? ` x${qNum}` : "";
+        const r = getRecipe(activeProf, s.name);
+        const matStr = r && Array.isArray(r.mats) && r.mats.length && qNum
+          ? ` (${r.mats.map(([c, n]) => `${c * qNum}x ${n}`).join(", ")})`
+          : "";
+        lines.push(`- ${Math.max(s.from, currentSkill)}-${s.to}: ${s.name}${q}${matStr}`);
       });
       navigator.clipboard?.writeText(lines.join("\n")).then(() => {
         const orig = els.copyRouteBtn.textContent;
@@ -1610,11 +1659,9 @@
         row.append(cPill);
       }
 
-      const mats = document.createElement("div");
-      mats.className = "mm-mats";
-      mats.textContent = m.mats ? `Mats (×1): ${m.mats}` : "";
-
-      info.append(row, mats);
+      info.append(row);
+      const mmMatsEl = buildMatsBreakdown(m.mats, mmBatch, false);
+      if (mmMatsEl) info.append(mmMatsEl);
       left.append(ico, info);
 
       const right = document.createElement("div");
