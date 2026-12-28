@@ -13,7 +13,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="../assets/wow-professions.css?v=12" />
+  <link rel="stylesheet" href="../assets/wow-professions.css?v=13" />
 </head>
 <body>
   <div class="wrap">
@@ -64,11 +64,11 @@
       </button>
     </div>
 
+    <!-- Shared Grouped Horizontal Profession Tabs (exact same layout for both views) -->
+    <nav id="prof-tabs" class="prof-tabs" aria-label="Choose profession"></nav>
+
     <!-- ==================== LEVELING VIEW ==================== -->
     <div id="section-leveling" class="view-section">
-      <!-- Grouped Horizontal Profession Tabs -->
-      <nav id="prof-tabs" class="prof-tabs" aria-label="Choose profession"></nav>
-
       <!-- Header -->
       <header class="panel header-panel">
         <img class="crest-tl" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
@@ -164,9 +164,6 @@
 
     <!-- ==================== I JUST WANNA MAKE MONEY VIEW ==================== -->
     <div id="section-money" class="view-section" hidden>
-      <!-- Same Grouped Horizontal Profession Tabs as Leveling Routes -->
-      <nav id="mm-prof-tabs" class="prof-tabs" aria-label="Filter gold scanner by profession"></nav>
-
       <header class="panel header-panel">
         <img class="crest-tl" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
         <img class="crest-br" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
@@ -188,6 +185,11 @@
 
       <!-- Money-Maker Filters -->
       <section class="mm-filters panel" aria-label="Gold finder filters">
+        <label class="toggle-label">
+          <input id="mm-all-profs" type="checkbox" />
+          Show All Professions
+        </label>
+
         <select id="mm-budget" class="realm-select" aria-label="Filter by upfront capital">
           <option value="any">Any Craft Cost</option>
           <option value="low">Low Capital (&lt; 5g/craft)</option>
@@ -257,6 +259,6 @@
   </div>
 
   <img id="bg-watermark" class="bg-watermark" src="../assets/icons/leatherworking.svg" alt="" aria-hidden="true" />
-  <script src="../assets/wow-professions.js?v=12"></script>
+  <script src="../assets/wow-professions.js?v=13"></script>
 </body>
 </html>

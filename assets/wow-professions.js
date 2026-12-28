@@ -518,10 +518,10 @@
     viewMoneyBtn: document.getElementById("view-money"),
     sectionLeveling: document.getElementById("section-leveling"),
     sectionMoney: document.getElementById("section-money"),
-    mmProfTabs: document.getElementById("mm-prof-tabs"),
     mmWatermark: document.getElementById("mm-watermark"),
     mmTitle: document.getElementById("mm-title"),
     mmEyebrow: document.getElementById("mm-eyebrow"),
+    mmAllProfs: document.getElementById("mm-all-profs"),
     mmBudget: document.getElementById("mm-budget"),
     mmSkill: document.getElementById("mm-skill"),
     mmSort: document.getElementById("mm-sort"),
@@ -728,7 +728,8 @@
         btn.addEventListener("click", () => {
           activeProf = key;
           localStorage.setItem("wowForever.activeProf", key);
-          history.replaceState(null, "", `#${key}`);
+          if (els.mmAllProfs) els.mmAllProfs.checked = false;
+          if (activeView === "leveling") history.replaceState(null, "", `#${key}`);
           renderAll();
         });
         row.appendChild(btn);
@@ -1319,62 +1320,105 @@
     if (activeView === "money") renderMoneyMakers();
   }
 
-  const MM_TAB_GROUPS = [
-    { label: "All",       keys: ["all"] },
-    { label: "Artisan",   keys: ["leatherworking", "engineering", "blacksmithing", "alchemy", "tailoring", "enchanting"] },
-    { label: "Secondary", keys: ["cooking", "first-aid"] },
-  ];
-
-  function renderMoneyTabs() {
-    if (!els.mmProfTabs) return;
-    els.mmProfTabs.textContent = "";
-    for (const grp of MM_TAB_GROUPS) {
-      const wrap = document.createElement("div");
-      wrap.className = "tab-group";
-      const lbl = document.createElement("span");
-      lbl.className = "tab-group-label";
-      lbl.textContent = grp.label;
-      const row = document.createElement("div");
-      row.className = "tab-row";
-
-      for (const key of grp.keys) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `prof-tab${key === mmActiveProf ? " active" : ""}`;
-        const ico = document.createElement("img");
-        ico.className = "tab-icon";
-        ico.src = key === "all" ? "../assets/wow-ui/coin-gold.svg" : `../assets/icons/${key}.svg`;
-        ico.alt = "";
-        ico.setAttribute("aria-hidden", "true");
-        const text = key === "all" ? "All Professions" : (PROFESSIONS[key]?.label || key);
-        btn.append(ico, document.createTextNode(text));
-        btn.addEventListener("click", () => {
-          mmActiveProf = key;
-          renderMoneyMakers();
-        });
-        row.appendChild(btn);
-      }
-      wrap.append(lbl, row);
-      els.mmProfTabs.appendChild(wrap);
-    }
-  }
+  const NO_GOLD_REASONS = {
+    poisons: "Poisons can't be sold for gold — crafted poisons are Bind on Pickup in WoW Forever and cannot be traded or listed on the Auction House.",
+    lockpicking: "Lockpicking doesn't craft items for the Auction House — the only way to make gold with it is advertising 300 Lockpicking in Trade chat for player lockbox tips.",
+  };
 
   function renderMoneyMakers() {
     if (!els.mmList) return;
-    renderMoneyTabs();
     const facLabel = activeFaction === "alliance" ? "Alliance" : "Horde";
-    els.mmEyebrow.textContent = `WoW Forever • ${REALM_LABELS[activeRealm]} ${facLabel} • Live Cross-Profession Gold Scanner`;
+    const showAll = els.mmAllProfs && els.mmAllProfs.checked;
+    const profCfg = PROFESSIONS[activeProf];
+
+    els.mmEyebrow.textContent = `WoW Forever • ${REALM_LABELS[activeRealm]} ${facLabel} • Live Gold Scanner`;
     if (els.mmTitle) {
-      els.mmTitle.textContent = mmActiveProf === "all"
-        ? "I Just Wanna Make Money"
-        : `I Just Wanna Make Money — ${PROFESSIONS[mmActiveProf]?.label || mmActiveProf}`;
+      els.mmTitle.textContent = showAll
+        ? "I Just Wanna Make Money — All Professions"
+        : `I Just Wanna Make Money — ${profCfg?.label || activeProf}`;
     }
     if (els.mmWatermark) {
-      els.mmWatermark.src = mmActiveProf === "all" ? "../assets/wow-ui/coin-gold.svg" : `../assets/icons/${mmActiveProf}.svg`;
+      els.mmWatermark.src = showAll ? "../assets/wow-ui/coin-gold.svg" : `../assets/icons/${activeProf}.svg`;
+    }
+
+    // Handle non-gold professions (Poisons, Lockpicking) plainly
+    if (!showAll && NO_GOLD_REASONS[activeProf]) {
+      els.mmKpiCount.textContent = "0";
+      els.mmKpiTop.textContent = "Not a gold-maker";
+      els.mmKpiTopSub.textContent = profCfg.label;
+      els.mmKpiBest.textContent = "—";
+      els.mmKpiBestSub.textContent = "";
+      els.mmList.textContent = "";
+      const box = document.createElement("div");
+      box.className = "note-item";
+      box.textContent = NO_GOLD_REASONS[activeProf];
+      els.mmList.appendChild(box);
+      return;
+    }
+
+    // Handle Gathering professions (Mining, Herbalism, Skinning, Fishing) with live commodity prices
+    if (!showAll && profCfg && profCfg.type === "gathering" && profCfg.goldCommodities) {
+      const items = profCfg.goldCommodities.map((c) => ({
+        name: c.name,
+        note: c.note,
+        price: getCommodity(c.name),
+      })).sort((a, b) => (b.price || 0) - (a.price || 0));
+
+      els.mmKpiCount.textContent = String(items.length);
+      els.mmKpiTop.textContent = items[0]?.name || "—";
+      els.mmKpiTopSub.textContent = `Top ${profCfg.label} farm right now`;
+      if (items[0]?.price != null) {
+        renderCoins(els.mmKpiBest, items[0].price * mmBatch, false, mmBatch > 1 ? ` (×${mmBatch})` : "/ea");
+      } else {
+        els.mmKpiBest.textContent = "Check AH";
+      }
+      els.mmKpiBestSub.textContent = items[0]?.name || "";
+
+      els.mmList.textContent = "";
+      for (const it of items) {
+        const card = document.createElement("div");
+        card.className = "mm-card";
+        const top = document.createElement("div");
+        top.className = "mm-top";
+        const left = document.createElement("div");
+        left.className = "mm-left";
+        const ico = document.createElement("img");
+        ico.className = "mm-prof-ico";
+        ico.src = `../assets/icons/${activeProf}.svg`;
+        ico.alt = "";
+        ico.setAttribute("aria-hidden", "true");
+        const info = document.createElement("div");
+        const row = document.createElement("div");
+        row.className = "title-row";
+        const nameEl = document.createElement("span");
+        nameEl.className = "step-name";
+        nameEl.textContent = it.name;
+        row.append(nameEl);
+        const sub = document.createElement("div");
+        sub.className = "mm-mats";
+        sub.textContent = it.note;
+        info.append(row, sub);
+        left.append(ico, info);
+
+        const right = document.createElement("div");
+        right.className = "mm-right";
+        const net = document.createElement("div");
+        net.className = "net c-ok";
+        if (it.price != null) renderCoins(net, it.price * mmBatch, false, mmBatch > 1 ? ` (×${mmBatch})` : "/ea");
+        else net.textContent = "Check AH";
+        const pSub = document.createElement("div");
+        pSub.className = "prices";
+        pSub.textContent = "Zero mat cost (gathered)";
+        right.append(net, pSub);
+        top.append(left, right);
+        card.append(top);
+        els.mmList.appendChild(card);
+      }
+      return;
     }
 
     const all = (liveData && Array.isArray(liveData.moneyMakers)) ? liveData.moneyMakers : [];
-    const fProf = mmActiveProf;
+    const fProf = showAll ? "all" : activeProf;
     const fBudget = els.mmBudget.value;
     const fSkill = els.mmSkill.value;
     const fSort = els.mmSort.value;
@@ -1513,8 +1557,8 @@
     applyView("money");
   });
 
-  [els.mmBudget, els.mmSkill, els.mmSort, els.mmSafe].forEach((el) => {
-    el.addEventListener("change", renderMoneyMakers);
+  [els.mmAllProfs, els.mmBudget, els.mmSkill, els.mmSort, els.mmSafe].forEach((el) => {
+    if (el) el.addEventListener("change", renderMoneyMakers);
   });
   document.querySelectorAll(".mm-batch").forEach((b) => {
     b.addEventListener("click", () => {
