@@ -260,6 +260,7 @@ async function fetchRealmFaction(realmSlug, faction) {
         const mats = (r.reagents || []).map((rg) => [rg.count, rg.name, rg.unit_price ?? 0]);
         mm.push({
           prof: key,
+          sid: r.spell_id || 0,
           name: r.name,
           skill: r.skill_orange || 1,
           cost,

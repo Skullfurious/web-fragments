@@ -415,6 +415,34 @@ h2 { margin: 0; font-size: 1.04rem; font-weight: 700; color: var(--fg); }
 }
 
 .step-meta { font-size: 0.75rem; color: var(--muted); margin-top: 0.16rem; }
+.source-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.34rem;
+  margin-top: 0.24rem; font-size: 0.74rem; line-height: 1.35;
+}
+.src-badge {
+  display: inline-flex; align-items: center;
+  font-size: 0.67rem; font-weight: 750; letter-spacing: 0.02em;
+  padding: 0.06rem 0.42rem; border-radius: 5px; border: 1px solid var(--border-strong);
+  background: var(--card); color: var(--fg); white-space: nowrap;
+}
+.src-trainer  { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); }
+.src-vendor   { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
+.src-commerce { color: var(--gold);    border-color: color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 12%, var(--card)); }
+.src-quest    { color: #c084fc;        border-color: rgba(192, 132, 252, 0.45); background: rgba(168, 85, 247, 0.12); }
+.src-dungeon  { color: var(--error);   border-color: color-mix(in srgb, var(--error) 48%, transparent); background: color-mix(in srgb, var(--error) 10%, var(--card)); }
+.src-drop     { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 48%, transparent); }
+.src-event    { color: #38bdf8;        border-color: rgba(56, 189, 248, 0.45); }
+.src-lookup   { color: var(--muted); }
+:root[data-theme="latte"] .src-quest { color: #7e22ce; border-color: rgba(126, 34, 206, 0.35); background: rgba(126, 34, 206, 0.08); }
+:root[data-theme="latte"] .src-event { color: #0284c7; border-color: rgba(2, 132, 199, 0.35); }
+.src-where { color: var(--muted); }
+.src-req {
+  font-size: 0.68rem; font-weight: 700; padding: 0.05rem 0.4rem; border-radius: 5px;
+  background: color-mix(in srgb, var(--warning) 14%, var(--card));
+  color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+}
+.src-link { color: var(--primary); text-decoration: none; font-weight: 600; }
+.src-link:hover { text-decoration: underline; }
 .step-alt { font-size: 0.73rem; color: var(--gold); margin-top: 0.14rem; opacity: 0.92; }
 .mats-row {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem;

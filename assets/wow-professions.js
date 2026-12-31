@@ -235,9 +235,9 @@
         { name: "Lesser Mana Oil", skill: 250, fProf: 258, fSpd: 209, fSt: 45 },
       ],
       notes: [
-        "<strong>WoW Forever Overhaul:</strong> All 6 Healing Potions (Minor → Major) moved from Alchemy into First Aid, making <strong>Major Healing Potion</strong> (3,115/day!) a huge First Aid gold-maker.",
-        "<strong>Buy Manuals With Expert Book:</strong> Grab <em>Manual: Heavy Silk Bandage</em> (22s) and <em>Manual: Mageweave Bandage</em> (50s) from the same vendor when you buy <em>Expert First Aid</em>.",
-        "<strong>Triage Quest Tip:</strong> Enable friendly nameplates (<code>Shift+V</code>) and heal <em>Critically Injured</em> patients first.",
+        "<strong>Artisan Trainer Inside Uldaman:</strong> Annora (200–300) is inside the Uldaman dungeon — clear the scorpid room right before her.",
+        "<strong>Disenchanting &amp; Oils:</strong> Mail green gear from alts to break into Dust/Essence; Mana/Wizard Oils sell fast to raiders every week.",
+        "<strong>Rods Needed:</strong> Keep your Runed Copper → Runed Arcanite Rod in your bags (or bank) to craft higher-tier enchants.",
       ],
     },
 
@@ -323,6 +323,7 @@
       notes: [
         "<strong>Rogue-Only Skill:</strong> Max skill = <code>5 × Character Level</code> (e.g. 200 at Lvl 40, 300 at Lvl 60).",
         "<strong>Bind on Pickup:</strong> Crafted poisons cannot be sold on the AH in WoW Forever; buy reagents straight from your city Poison Vendor.",
+        "<strong>Legacy Passive Warning (Reagent Economy):</strong> The <em>Reagent Economy</em> passive (Resourcefulness tree) makes poison vendor reagents free, but has a known bug that can block Poisons skill-ups while leveling — disable it until 300 if you stop getting points.",
       ],
     },
 
@@ -379,9 +380,9 @@
         { name: "Heavy Runecloth Bandage", skill: 290, fProf: 153, fSpd: 511, fSt: 58 },
       ],
       notes: [
-        "<strong>WoW Forever Overhaul:</strong> All 6 Healing Potions (Minor → Major) moved from Alchemy into First Aid, making <strong>Major Healing Potion</strong> (3,115/day!) a huge First Aid gold-maker.",
-        "<strong>Buy Manuals With Expert Book:</strong> Grab <em>Manual: Heavy Silk Bandage</em> (22s) and <em>Manual: Mageweave Bandage</em> (50s) from the same vendor when you buy <em>Expert First Aid</em>.",
-        "<strong>Triage Quest Tip:</strong> Enable friendly nameplates (<code>Shift+V</code>) and heal <em>Critically Injured</em> patients first.",
+        "<strong>Artisan Trainer Inside Uldaman:</strong> Annora (200–300) is inside the Uldaman dungeon — clear the scorpid room right before her.",
+        "<strong>Disenchanting &amp; Oils:</strong> Mail green gear from alts to break into Dust/Essence; Mana/Wizard Oils sell fast to raiders every week.",
+        "<strong>Rods Needed:</strong> Keep your Runed Copper → Runed Arcanite Rod in your bags (or bank) to craft higher-tier enchants.",
       ],
     },
 
@@ -714,6 +715,276 @@
     const expected = Math.round((dPrice || 0) * entry.dQty * dChance + (ePrice || 0) * entry.eQty * eChance);
     if (expected <= 0) return null;
     return { expected, dust: entry.dust, ess: entry.ess, dPct: Math.round(dChance * 100), ePct: Math.round(eChance * 100) };
+  }
+
+  // Curated WoW Forever Recipe Sources & Requirements (faction-aware whereA / whereH)
+  const COMMERCE_A = "Azeroth Commerce Authority (Redridge Mtns, 9.7, 71.8)";
+  const COMMERCE_H = "Durotar Supply & Logistics (The Barrens, 42.0, 34.0)";
+
+  const RECIPE_SOURCES = {
+    // --- LEATHERWORKING ---
+    "Light Armor Kit":          { tag: "Trainer", cls: "src-trainer", where: "Known on learning Leatherworking" },
+    "Embossed Leather Gloves":  { tag: "Trainer", cls: "src-trainer", where: "Leatherworking Trainer (1.5s)" },
+    "Light Leather Pants":      { tag: "Trainer", cls: "src-trainer", where: "Leatherworking Trainer (4s)" },
+    "Cured Heavy Hide":         { tag: "Trainer", cls: "src-trainer", where: "Leatherworking Trainer (10s)" },
+    "Hillman's Leather Gloves": { tag: "Trainer", cls: "src-trainer", where: "Leatherworking Trainer (5s)" },
+    "Barbaric Harness":         { tag: "Trainer", cls: "src-trainer", where: "Leatherworking Trainer (20s)" },
+    "Thick Armor Kit":          { tag: "Trainer", cls: "src-trainer", where: "Leatherworking Trainer (20s)" },
+    "Nightscape Headband":      { tag: "Trainer", cls: "src-trainer", where: "Leatherworking Trainer (25s)" },
+    "Nightscape Pants":         { tag: "Trainer", cls: "src-trainer", where: "Leatherworking Trainer (40s)" },
+    "Cured Rugged Hide":        { tag: "Trainer", cls: "src-trainer", where: "Artisan LW Trainer (250)", req: "Salt Shaker (3-day CD)" },
+    "Mystic Medium Armor Kit":  { tag: "Commerce / Supply", cls: "src-commerce", whereA: COMMERCE_A, whereH: COMMERCE_H, req: "Merchant's Favor + Rep" },
+    "Forceful Medium Armor Kit":{ tag: "Commerce / Supply", cls: "src-commerce", whereA: COMMERCE_A, whereH: COMMERCE_H, req: "Merchant's Favor + Rep" },
+    "Mystic Thick Armor Kit":   { tag: "Quest / Rep", cls: "src-quest", where: "1-step Quest: Leather Technique (Desolace, 34,87)", req: "1× Barbaric Harness (no rep)" },
+    "Mystic Rugged Armor Kit":  { tag: "Commerce / Supply", cls: "src-commerce", whereA: COMMERCE_A, whereH: COMMERCE_H, req: "Honored + Merchant's Favor" },
+    "Wild Leather Armor Kit":   { tag: "Quest / Rep", cls: "src-quest", where: "WoW Forever Endgame LW Pattern (Mount Hyjal / Camp)", req: "Skill 300" },
+    "Sewing Machine":           { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Blueprint drops from Vectus (Scholomance) or AH", req: "Placed near Campfire" },
+    "Wicked Leather Gauntlets": { tag: "AH / Drop", cls: "src-drop", where: "World drop (Green/Jadefire mobs) or AH" },
+    "Runic Leather Bracers":    { tag: "AH / Drop", cls: "src-drop", where: "World drop ( lvl 50+ mobs) or AH" },
+    "Wicked Leather Belt":      { tag: "AH / Drop", cls: "src-drop", where: "World drop (Winterspring / EPL) or AH" },
+    "Devilsaur Gauntlets":      { tag: "AH / Drop", cls: "src-drop", where: "Drops from Un'Goro Oozes (or AH)" },
+    "Devilsaur Leggings":       { tag: "AH / Drop", cls: "src-drop", where: "Drops from Un'Goro Cloning Oozes (or AH)" },
+    "Hide of the Wild":         { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Knot Thimblejack's Cache (Dire Maul North) or AH", req: "Tribal LW (300)" },
+    "Timbermaw Tunic":          { tag: "Quest / Rep", cls: "src-quest", where: "Meilosh (Felwood, Timbermaw Hold)", req: "Timbermaw Hold Rep" },
+    "Warbear Helm":             { tag: "Quest / Rep", cls: "src-quest", where: "Meilosh (Felwood, Timbermaw Hold)", req: "Timbermaw Hold (Friendly)" },
+    "Black Dragonscale Helm":   { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Drops in UBRS / Blackrock Spire or AH", req: "Dragonscale LW" },
+    "Ironfeather Leggings":     { tag: "AH / Drop", cls: "src-drop", where: "Drops from Vilebranch mobs (Hinterlands) or AH" },
+    "Pristine Scorpid Leggings":{ tag: "Commerce / Supply", cls: "src-commerce", whereA: COMMERCE_A, whereH: COMMERCE_H, req: "Merchant's Favor / WoW Forever LW" },
+    "Dawn Armor":               { tag: "Quest / Rep", cls: "src-quest", where: "Argent Dawn Quartermaster (EPL / WPL)", req: "Argent Dawn Rep" },
+    "Mongoose Boots":           { tag: "AH / Drop", cls: "src-drop", where: "WoW Forever Pattern (AH / Endgame Drop)", req: "Skill 300" },
+
+    // --- ENGINEERING ---
+    "Rough Dynamite":           { tag: "Trainer", cls: "src-trainer", where: "Known on learning Engineering" },
+    "Handful of Copper Bolts":  { tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (1s)" },
+    "Copper Tube":              { tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (1.5s)" },
+    "Copper Modulator":         { tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (2s)" },
+    "Crafted Heavy Shot":       { tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (2.5s)" },
+    "Flying Tiger Goggles":     { tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (4s)" },
+    "Crafted Solid Shot":       { tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (5s)" },
+    "Aquadynamic Fish Attractor":{ tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (5s)" },
+    "Iron Strut":               { tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (6s)" },
+    "Iron Grenade":             { tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (9s)" },
+    "Solid Dynamite":           { tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (175)" },
+    "Unstable Trigger":         { tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (12s)" },
+    "Hi-Explosive Bomb":        { tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (25s)" },
+    "Dense Blasting Powder":    { tag: "Trainer", cls: "src-trainer", where: "Engineering Trainer (30s)" },
+    "Mithril Gyro-Shot":        { tag: "Trainer", cls: "src-trainer", where: "Artisan Engineering Trainer (240)" },
+    "Truesilver Transformer":   { tag: "Trainer", cls: "src-trainer", where: "Artisan Engineering Trainer (260)" },
+    "Goblin Sapper Charge":     { tag: "Trainer", cls: "src-trainer", where: "Goblin Engineering Trainer (Gadgetzan)", req: "Goblin Engineering" },
+    "Catseye Ultra Goggles":    { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 40–50 mobs) or AH" },
+    "Sniper Scope":             { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 45–55 mobs) or AH" },
+    "Thorium Widget":           { tag: "Vendor", cls: "src-vendor", where: "Xizzer Fizzbolt (Winterspring, Everlook 60,38) — limited stock or AH" },
+    "Delicate Arcanite Converter":{ tag: "Vendor", cls: "src-vendor", where: "Xizzer Fizzbolt (Winterspring, Everlook 60,38) — limited stock or AH" },
+    "Thorium Shells":           { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 55+ mobs / Dungeons) or AH" },
+    "Swiftfeather Arrow":       { tag: "Quest / Rep", cls: "src-quest", where: "Quest: Choice Ammunition — Aisarra Nightmeadow (Mount Hyjal, Summit of Eternity)", req: "Guardians of Hyjal (Friendly) · Pick 1 of 2" },
+    "Swiftstrike Shot":         { tag: "Quest / Rep", cls: "src-quest", where: "Quest: Choice Ammunition — Aisarra Nightmeadow (Mount Hyjal, Summit of Eternity)", req: "Guardians of Hyjal (Friendly) · Pick 1 of 2" },
+    "Ultrasafe Rechargeable Battery": { tag: "Commerce / Supply", cls: "src-commerce", whereA: "Fritz Fizzle — " + COMMERCE_A, whereH: "Fizzlefuse — " + COMMERCE_H, req: "Honored + 360 Merchant's Favor" },
+    "EZ-Thro Field Transporter: Gadgetzan": { tag: "Commerce / Supply", cls: "src-commerce", whereA: "Fritz Fizzle — " + COMMERCE_A, whereH: "Fizzlefuse — " + COMMERCE_H, req: "Merchant's Favor + Rep" },
+    "SAF-T Emergency Ripper: Everlook":     { tag: "Commerce / Supply", cls: "src-commerce", whereA: "Fritz Fizzle — " + COMMERCE_A, whereH: "Fizzlefuse — " + COMMERCE_H, req: "Merchant's Favor + Rep" },
+    "SAF-T Ultra Precision Scope":          { tag: "Commerce / Supply", cls: "src-commerce", whereA: "Fritz Fizzle — " + COMMERCE_A, whereH: "Fizzlefuse — " + COMMERCE_H, req: "Merchant's Favor + Rep" },
+    "Anarchist's Workbench":    { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Blueprint drops in high-level Dungeons / AH", req: "Placed near Campfire" },
+
+    // --- BLACKSMITHING ---
+    "Rough Sharpening Stone":   { tag: "Trainer", cls: "src-trainer", where: "Known on learning Blacksmithing" },
+    "Rough Grinding Stone":     { tag: "Trainer", cls: "src-trainer", where: "Blacksmithing Trainer (1s)" },
+    "Coarse Sharpening Stone":  { tag: "Trainer", cls: "src-trainer", where: "Blacksmithing Trainer (2s)" },
+    "Coarse Grinding Stone":    { tag: "Trainer", cls: "src-trainer", where: "Blacksmithing Trainer (2s)" },
+    "Silver Rod":               { tag: "Trainer", cls: "src-trainer", where: "Blacksmithing Trainer (1s)" },
+    "Rough Bronze Leggings":    { tag: "Trainer", cls: "src-trainer", where: "Blacksmithing Trainer (3s)" },
+    "Rough Bronze Shoulders":   { tag: "Trainer", cls: "src-trainer", where: "Blacksmithing Trainer (4s)" },
+    "Heavy Sharpening Stone":   { tag: "Trainer", cls: "src-trainer", where: "Blacksmithing Trainer (10s)" },
+    "Golden Rod":               { tag: "Trainer", cls: "src-trainer", where: "Blacksmithing Trainer (10s)" },
+    "Green Iron Bracers":       { tag: "Trainer", cls: "src-trainer", where: "Blacksmithing Trainer (10s)" },
+    "Solid Sharpening Stone":   { tag: "Trainer", cls: "src-trainer", where: "Blacksmithing Trainer (25s)" },
+    "Truesilver Rod":           { tag: "Trainer", cls: "src-trainer", where: "Blacksmithing Trainer (25s)" },
+    "Dense Sharpening Stone":   { tag: "Trainer", cls: "src-trainer", where: "Artisan Blacksmithing Trainer (1g)" },
+    "Dense Grinding Stone":     { tag: "Trainer", cls: "src-trainer", where: "Artisan Blacksmithing Trainer (250)" },
+    "Dense Weightstone":        { tag: "Trainer", cls: "src-trainer", where: "Artisan Blacksmithing Trainer (250)" },
+    "Arcanite Rod":             { tag: "Trainer", cls: "src-trainer", where: "Artisan Blacksmithing Trainer (275)" },
+    "Arcanite Skeleton Key":    { tag: "Trainer", cls: "src-trainer", where: "Artisan Blacksmithing Trainer (275)" },
+    "Inlaid Mithril Cylinder":  { tag: "Trainer", cls: "src-trainer", where: "Gnomish Engineering / Blacksmithing Quest (Booty Bay)" },
+    "Ornate Mithril Helm":      { tag: "Quest / Rep", cls: "src-quest", where: "Mithril Order Questline (Galvan the Ancient, STV 50,20)" },
+    "Iron Shield Spike":        { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 25–35 mobs) or AH" },
+    "Steel Weapon Chain":       { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 35–45 mobs) or AH" },
+    "Moonsteel Broadsword":     { tag: "Vendor", cls: "src-vendor", where: "Zarena Cromwind (Booty Bay, 28,75) — limited stock or AH" },
+    "Mithril Shield Spike":     { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 40–50 mobs) or AH" },
+    "Dazzling Mithril Rapier":  { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 45–55 mobs) or AH" },
+    "Phantom Blade":            { tag: "AH / Drop", cls: "src-drop", where: "World drop / Stratholme or AH", req: "Weaponsmith" },
+    "Thorium Shield Spike":     { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 55+ / Dungeons) or AH" },
+    "Radiant Boots":            { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 55+ mobs) or AH" },
+    "Radiant Leggings":         { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 55+ mobs) or AH" },
+    "Elemental Sharpening Stone":{ tag: "Dungeon / Raid", cls: "src-dungeon", where: "Molten Core boss drop (or AH)" },
+    "Lionheart Helm":           { tag: "Dungeon / Raid", cls: "src-dungeon", where: "World / Raid boss drop (or AH)", req: "Armorsmith (300)" },
+    "Master Forge":             { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Blueprint drops in Endgame Dungeons (or AH)", req: "Placed near Campfire" },
+    "Ironwood Blade":           { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Plans: Ironwood Blade (Endgame drop / AH)", req: "Placed Master Forge (300)" },
+
+    // --- ALCHEMY ---
+    "Elixir of Minor Force":    { tag: "Trainer", cls: "src-trainer", where: "Known on learning Alchemy" },
+    "Elixir of Minor Defense":  { tag: "Trainer", cls: "src-trainer", where: "Known on learning Alchemy" },
+    "Lesser Discolored Healing Potion": { tag: "Trainer", cls: "src-trainer", where: "Alchemy Trainer (1s)" },
+    "Elixir of Wisdom":         { tag: "Trainer", cls: "src-trainer", where: "Alchemy Trainer (5s)" },
+    "Discolored Healing Potion":{ tag: "Trainer", cls: "src-trainer", where: "Alchemy Trainer (5s)" },
+    "Greater Discolored Healing Potion":{ tag: "Trainer", cls: "src-trainer", where: "Alchemy Trainer (15s)" },
+    "Elixir of Greater Agility":{ tag: "Trainer", cls: "src-trainer", where: "Artisan Alchemy Trainer (1g 20s)" },
+    "Greater Arcane Elixir":    { tag: "Trainer", cls: "src-trainer", where: "Artisan Alchemy Trainer (285)" },
+    "Draught of Detect Lesser Invisibility": { tag: "AH / Drop", cls: "src-drop", where: "World drop or AH (~8s)" },
+    "Elixir of Greater Defense":{ tag: "Trainer", cls: "src-trainer", where: "Artisan Alchemy Trainer (or AH Recipe)" },
+    "Elixir of the Phalanx":    { tag: "Commerce / Supply", cls: "src-commerce", whereA: COMMERCE_A, whereH: COMMERCE_H, req: "Merchant's Favor + Rep" },
+    "Elixir of Greater Fortitude":{ tag: "Commerce / Supply", cls: "src-commerce", whereA: COMMERCE_A, whereH: COMMERCE_H, req: "Merchant's Favor + Rep" },
+    "Transmute: Arcanite":      { tag: "Vendor", cls: "src-vendor", where: "Alchemist Pestlezugg (Tanaris, Gadgetzan 50,27) — 5g", req: "48h Cooldown" },
+    "Transmute: Undeath to Water":{ tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 55+ undead / Scholo / Strat) or AH", req: "24h Cooldown" },
+    "Transmute: Earth to Water":{ tag: "Vendor", cls: "src-vendor", where: "Timbermaw Hold / Azshara Vendor or AH", req: "24h Cooldown" },
+    "Transmute: Earth to Life": { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 55+ mobs) or AH", req: "24h Cooldown" },
+    "Transmute: Legionite":     { tag: "AH / Drop", cls: "src-drop", where: "Drops from Felguard Sentinels (Mount Hyjal) or AH", req: "47h Cooldown (275)" },
+    "Flask of the Titans":      { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Drops from General Drakkisath (UBRS) or AH", req: "Alchemy Lab" },
+    "Flask of Supreme Power":   { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Drops from Ras Frostwhisper (Scholomance) or AH", req: "Alchemy Lab" },
+    "Flask of Distilled Wisdom":{ tag: "Dungeon / Raid", cls: "src-dungeon", where: "Drops from Balnazzar (Stratholme Live) or AH", req: "Alchemy Lab" },
+    "Flask of Chromatic Resistance":{ tag: "Dungeon / Raid", cls: "src-dungeon", where: "Drops from Gyth (UBRS) or AH", req: "Alchemy Lab" },
+    "Flask of Natural Aggression":{ tag: "Quest / Rep", cls: "src-quest", where: "Quest: A Useful Concoction — Aisarra Nightmeadow (Mount Hyjal)", req: "Guardians of Hyjal · Pick 1" },
+    "Flask of Natural Precision": { tag: "Quest / Rep", cls: "src-quest", where: "Quest: A Useful Concoction — Aisarra Nightmeadow (Mount Hyjal)", req: "Guardians of Hyjal · Pick 1" },
+    "Flask of Natural Accuracy":  { tag: "Quest / Rep", cls: "src-quest", where: "Quest: A Useful Concoction — Aisarra Nightmeadow (Mount Hyjal)", req: "Guardians of Hyjal · Pick 1" },
+    "Flask of Natural Swiftness": { tag: "Quest / Rep", cls: "src-quest", where: "Quest: A Useful Concoction — Aisarra Nightmeadow (Mount Hyjal)", req: "Guardians of Hyjal · Pick 1" },
+
+    // --- TAILORING ---
+    "Linen Bag":                { tag: "Trainer", cls: "src-trainer", where: "Known on learning Tailoring" },
+    "Brown Linen Vest":         { tag: "Trainer", cls: "src-trainer", where: "Tailoring Trainer (50c)" },
+    "Reinforced Linen Cape":    { tag: "Trainer", cls: "src-trainer", where: "Tailoring Trainer (2s)" },
+    "Red Linen Bag":            { tag: "AH / Drop", cls: "src-drop", where: "Low-level world drop or AH (~1s)" },
+    "Bolt of Silk Cloth":       { tag: "Trainer", cls: "src-trainer", where: "Tailoring Trainer (5s)" },
+    "Azure Silk Hood":          { tag: "Trainer", cls: "src-trainer", where: "Tailoring Trainer (6s)" },
+    "Azure Silk Cloak":         { tag: "Vendor", cls: "src-vendor", whereA: "Borya / Outfitter Eric (IF) or AH (15s)", whereH: "Borya (Orgrimmar, 63,51) — 15s" },
+    "Black Mageweave Leggings": { tag: "Trainer", cls: "src-trainer", where: "Tailoring Trainer (40s)" },
+    "Bolt of Runecloth":        { tag: "Trainer", cls: "src-trainer", where: "Artisan Tailoring Trainer (1g)" },
+    "Brightcloth Robe":         { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 50+ mobs) or AH (~50s)" },
+    "Mooncloth":                { tag: "Vendor", cls: "src-vendor", where: "Qia (Winterspring, Everlook 61,37) — 2g", req: "Moonwell + 4-day CD" },
+    "Mooncloth Bag":            { tag: "AH / Drop", cls: "src-drop", where: "World drop (lvl 55+ mobs / Dungeons) or AH" },
+    "Cenarion Herb Bag":        { tag: "Quest / Rep", cls: "src-quest", where: "Kania (Silithus, Cenarion Hold 52,39)", req: "Cenarion Circle (Friendly)" },
+    "Mageweave Reagent Bag":    { tag: "Vendor", cls: "src-vendor", where: "Tailoring Supplies Vendor / AH" },
+    "Runecloth Reagent Bag":    { tag: "Vendor", cls: "src-vendor", where: "Qia (Everlook, Winterspring) / Tailoring Vendor or AH" },
+    "Mooncloth Reagent Bag":    { tag: "Quest / Rep", cls: "src-quest", where: "Dala Fairmaw (Barkskin Burrow)", req: "Honored + 10 Deadwood Tribal Beads" },
+    "Bottomless Reagent Bag":   { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Drops from Venom Belchers (~4%, Undead Stratholme) or AH", req: "Skill 300" },
+    "Felcloth Bag":             { tag: "AH / Drop", cls: "src-drop", where: "Drops from Jannos / Satyrs (Felwood / DM) or AH" },
+    "Felblood Soul Bag":        { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Endgame WoW Forever Tailoring Pattern (AH / Drop)", req: "Skill 300" },
+    "Robe of Winter Night":     { tag: "AH / Drop", cls: "src-drop", where: "Drops from Cobalt Mageweavers (Winterspring) or AH" },
+    "Green Winter Clothes":     { tag: "Event", cls: "src-event", where: "Smokywood Pastures Vendor (Feast of Winter Veil) or AH" },
+    "Red Winter Clothes":       { tag: "Event", cls: "src-event", where: "Smokywood Pastures Vendor (Feast of Winter Veil) or AH" },
+    "Spinning Wheel":           { tag: "AH / Drop", cls: "src-drop", where: "Blueprint drops from Unstable Sentinel (Dalaran, ~7.4%) or AH", req: "Placed at Camp (140)" },
+    "Loom":                     { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Blueprint drops from Baroness Anastari (Stratholme) or AH", req: "Placed at Camp (300)" },
+
+    // --- ENCHANTING ---
+    "Enchant Bracer - Inferior Stamina": { tag: "Trainer", cls: "src-trainer", where: "Known on learning Enchanting" },
+    "Lesser Magic Wand":        { tag: "Trainer", cls: "src-trainer", where: "Enchanting Trainer (50c)" },
+    "Greater Magic Wand":       { tag: "Trainer", cls: "src-trainer", where: "Enchanting Trainer (2s)" },
+    "Novice's Practice Wand":   { tag: "Trainer", cls: "src-trainer", where: "Enchanting Trainer" },
+    "Enchant Bracer - Lesser Stamina": { tag: "Trainer", cls: "src-trainer", where: "Enchanting Trainer (15s)" },
+    "Enchant Boots - Lesser Agility":  { tag: "Trainer", cls: "src-trainer", where: "Enchanting Trainer (28s)" },
+    "Enchant Gloves - Agility": { tag: "Trainer", cls: "src-trainer", where: "Artisan Enchanting Trainer (Annora, Uldaman)" },
+    "Enchanted Leather":        { tag: "Trainer", cls: "src-trainer", where: "Artisan Enchanting Trainer (Annora, Uldaman — 250)" },
+    "Enchanted Thorium":        { tag: "Trainer", cls: "src-trainer", where: "Artisan Enchanting Trainer (Annora, Uldaman — 250)" },
+    "Minor Wizard Oil":         { tag: "Vendor", cls: "src-vendor", whereA: "Kania (Silithus) / Jessara Cordell (SW)", whereH: "Kania (Silithus) / Lyna (Silvermoon/UC)" },
+    "Lesser Wizard Oil":        { tag: "Vendor", cls: "src-vendor", where: "Kania (Silithus, Cenarion Hold 52,39) — 40s" },
+    "Lesser Mana Oil":          { tag: "Vendor", cls: "src-vendor", where: "Kania (Silithus, Cenarion Hold 52,39) — 1g" },
+    "Wizard Oil":               { tag: "Vendor", cls: "src-vendor", where: "Kania (Silithus, Cenarion Hold 52,39) — 2g" },
+    "Arcane Salvager":          { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Blueprint: Arcane Salvager (Dungeon Drop / AH)", req: "Placed at Camp (140)" },
+    "Enchanted Lute":           { tag: "Commerce / Supply", cls: "src-commerce", whereA: COMMERCE_A, whereH: COMMERCE_H, req: "Merchant's Favor + Rep" },
+
+    // --- FIRST AID ---
+    "Linen Bandage":            { tag: "Trainer", cls: "src-trainer", where: "Known on learning First Aid" },
+    "First Aid Kit":            { tag: "Trainer", cls: "src-trainer", where: "First Aid Trainer (20)", req: "Camp Object" },
+    "Minor Healing Potion":     { tag: "Trainer", cls: "src-trainer", where: "First Aid Trainer (1s)" },
+    "Anti-Venom":               { tag: "Trainer", cls: "src-trainer", where: "First Aid Trainer (2.6s)" },
+    "Strong Anti-Venom":        { tag: "Vendor", cls: "src-vendor", whereA: "Deneb Walker (Arathi Highlands, 27,58)", whereH: "Balai Lok'Wein (Dustwallow Marsh, 36,30)" },
+    "Simple Poultice":          { tag: "Trainer", cls: "src-trainer", where: "First Aid Trainer (2.6s)" },
+    "Superior Poultice":        { tag: "Trainer", cls: "src-trainer", where: "Expert First Aid Trainer (210)" },
+    "Powerful Poultice":        { tag: "Quest / Rep", cls: "src-quest", where: "Quest: Transmuted Tincture (Manual: Powerful Poultice)", req: "Skill 280–300" },
+    "Healing Potion":           { tag: "Trainer", cls: "src-trainer", where: "First Aid Trainer (8.4s)" },
+    "Greater Healing Potion":   { tag: "Trainer", cls: "src-trainer", where: "First Aid Trainer (15s)" },
+    "Heavy Silk Bandage":       { tag: "Vendor", cls: "src-vendor", whereA: "Deneb Walker (Arathi Highlands, 27,58) — 22s", whereH: "Balai Lok'Wein (Dustwallow Marsh, 36,30) — 22s" },
+    "Mageweave Bandage":        { tag: "Vendor", cls: "src-vendor", whereA: "Deneb Walker (Arathi Highlands, 27,58) — 50s", whereH: "Balai Lok'Wein (Dustwallow Marsh, 36,30) — 50s" },
+    "Runecloth Bandage":        { tag: "Trainer", cls: "src-trainer", whereA: "Doctor Gustaf VanHowzen (Theramore, 67,49)", whereH: "Doctor Gregory Victor (Hammerfall, 73,36)", req: "Complete Triage Quest" },
+    "Heavy Runecloth Bandage":  { tag: "Trainer", cls: "src-trainer", whereA: "Doctor Gustaf VanHowzen (Theramore, 67,49)", whereH: "Doctor Gregory Victor (Hammerfall, 73,36)", req: "Skill 290" },
+    "Major Healing Potion":     { tag: "Vendor", cls: "src-vendor", where: "Evie Whirlbrew (Winterspring, Everlook 60,38) — limited stock or AH" },
+    "Powerful Anti-Venom":      { tag: "Quest / Rep", cls: "src-quest", where: "Quartermaster Miranda Breechlock (EPL, Light's Hope)", req: "Argent Dawn (Honored)" },
+    "Toxin Study":              { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Blueprint drops from Commander Springvale (SFK, ~7.6%) or AH", req: "Placed near Campfire (140)" },
+
+    // --- COOKING ---
+    "Basic Campfire":           { tag: "Trainer", cls: "src-trainer", where: "Known on learning Cooking" },
+    "Journeyman Campfire":      { tag: "Trainer", cls: "src-trainer", where: "Cooking Trainer" },
+    "Roasted Boar Meat":        { tag: "Trainer", cls: "src-trainer", where: "Known on learning Cooking" },
+    "Longjaw Mud Snapper":      { tag: "Vendor", cls: "src-vendor", where: "Fishing Supplies Vendors (Stormwind / Orgrimmar / Loch Modan) — 4s" },
+    "Clam Chowder":             { tag: "Vendor", cls: "src-vendor", whereA: "Kriggon Talsone (Westfall, 36,90) — 8s", whereH: "Tansy Puddlefizz / Trade Vendors — 8s" },
+    "Curiously Tasty Omelet":   { tag: "Vendor", cls: "src-vendor", whereA: "Kendor Kabonka (Stormwind, 77,53) — 5s", whereH: "Keena (Arathi Highlands, Hammerfall 74,32) — 5s" },
+    "Barbecued Buzzard Wing":   { tag: "Quest / Rep", cls: "src-quest", where: "Quest: Barbecued Buzzard Wings (Badlands, 42,52) or AH", req: "1 Quest (no rep)" },
+    "Undermine Clam Chowder":   { tag: "Vendor", cls: "src-vendor", where: "Jabbey (Tanaris, Steamwheedle 67,22) — 30s" },
+    "Spotted Yellowtail":       { tag: "Vendor", cls: "src-vendor", where: "Gikkix (Tanaris, Steamwheedle 66,22) — 1g 60s" },
+    "Poached Sunscale Salmon":  { tag: "Vendor", cls: "src-vendor", where: "Gikkix (Tanaris, Steamwheedle 66,22) — 2g" },
+    "Jungle Stew":              { tag: "Vendor", cls: "src-vendor", where: "Corporal Bluth (STV, Rebel Camp) / Trade Vendor" },
+    "Briny Seafood Stew":       { tag: "Vendor", cls: "src-vendor", where: "Trade Goods / Cooking Vendors (STV / Dustwallow)" },
+    "Goldthorn Tea":            { tag: "Quest / Rep", cls: "src-quest", where: "Henry Stern (Razorfen Downs dungeon — free teach)" },
+    "Thistle Tea":              { tag: "Vendor", cls: "src-vendor", whereA: "Smudge Thunderwood (Alterac Mtns, Ravenholdt) — Rogue", whereH: "Smudge Thunderwood (Ravenholdt) / Shenthul (Org) — Rogue" },
+    "Runn Tum Tuber Surprise":  { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Drops from Pusillin (Dire Maul East) or AH" },
+    "Gingerbread Cookie":       { tag: "Event", cls: "src-event", where: "Smokywood Pastures Vendor (Feast of Winter Veil) or AH" },
+    "Iron Oven":                { tag: "Dungeon / Raid", cls: "src-dungeon", where: "Blueprint drops from Quartermaster Zigris (LBRS) or AH", req: "Placed near Campfire (300)" },
+    "Flank au Poivre":          { tag: "AH / Drop", cls: "src-drop", where: "Recipe: Flank au Poivre (Endgame Drop / AH)", req: "Placed Iron Oven (275)" },
+    "Sunny Tea":                { tag: "AH / Drop", cls: "src-drop", where: "Drops from Marsh Oracles (Swamp of Sorrows) or AH" },
+  };
+
+  function buildSourceLine(name, fallbackText = "", spellId = 0) {
+    const info = RECIPE_SOURCES[name];
+    const row = document.createElement("div");
+    row.className = "source-row";
+
+    if (info) {
+      const badge = document.createElement("span");
+      badge.className = `src-badge ${info.cls}`;
+      badge.textContent = info.tag;
+      row.append(badge);
+
+      const whereText = activeFaction === "alliance"
+        ? (info.whereA || info.where || "")
+        : (info.whereH || info.where || "");
+      if (whereText) {
+        const w = document.createElement("span");
+        w.className = "src-where";
+        w.textContent = whereText;
+        row.append(w);
+      }
+
+      if (info.req) {
+        const rq = document.createElement("span");
+        rq.className = "src-req";
+        rq.textContent = `Req: ${info.req}`;
+        row.append(rq);
+      }
+      return row;
+    }
+
+    if (fallbackText) {
+      const w = document.createElement("span");
+      w.className = "src-where";
+      w.textContent = fallbackText;
+      row.append(w);
+      return row;
+    }
+
+    // Fallback for newly auto-discovered recipes not yet in curated table
+    const badge = document.createElement("span");
+    badge.className = "src-badge src-lookup";
+    badge.textContent = "Source";
+    const link = document.createElement("a");
+    link.className = "src-link";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.addEventListener("click", (e) => e.stopPropagation());
+    if (spellId && spellId < 1000000) {
+      link.href = `https://www.wowhead.com/classic/spell=${spellId}`;
+      link.textContent = "Check recipe source on Wowhead ↗";
+    } else {
+      link.href = `https://www.google.com/search?q=${encodeURIComponent(`"WoW Forever" "${name}" recipe OR pattern OR schematic`)}`;
+      link.textContent = "Look up WoW Forever recipe source ↗";
+    }
+    row.append(badge, link);
+    return row;
   }
 
   function buildMatsBreakdown(mats, mult = 1, showTotal = false) {
@@ -1284,10 +1555,8 @@
           titleRow.append(buildDeBadge(deInfo, unitCost, vendVal));
         }
 
-        const meta = document.createElement("div");
-        meta.className = "step-meta";
-        meta.textContent = s.source;
-        info.append(titleRow, meta);
+        const srcEl = buildSourceLine(s.name, s.source, 0);
+        info.append(titleRow, srcEl);
         if (s.alt) {
           const altEl = document.createElement("div");
           altEl.className = "step-alt";
@@ -1660,6 +1929,8 @@
       }
 
       info.append(row);
+      const mmSrcEl = buildSourceLine(m.name, "", m.sid || 0);
+      info.append(mmSrcEl);
       const mmMatsEl = buildMatsBreakdown(m.mats, mmBatch, false);
       if (mmMatsEl) info.append(mmMatsEl);
       left.append(ico, info);
