@@ -58,7 +58,7 @@
       subtitle: "Virtually free 1–300: stackable ammo, dynamite, and engineering parts clear in <20% of a single day's AH volume.",
       trainers: [
         { at: 1,   rank: "Apprentice (1–75)",   cost: 10,    a: "Starter-zone Junior Trainer or Lilliam Sparkspindle (Stormwind, 62,32)", h: "Starter-zone Junior Trainer or Roxxik (Orgrimmar, 76,25)" },
-        { at: 50,  rank: "Journeyman (50–150)", cost: 500,   a: "Springspindle Fizzlegear (Ironforge, 68,44) / Lilliam Sparkspindle (SW)", h: "Roxxik (Orgrimmar, 76,25) / Franklin Lloyd (Undercity, 75,74)" },
+        { at: 50,  rank: "Journeyman (50–150)", cost: 500,   a: "Springspindle Fizzlegear (Ironforge, 68,44) / Lilliam Sparkspindle (Stormwind, 62,32)", h: "Roxxik (Orgrimmar, 76,25) / Franklin Lloyd (Undercity, 75,74)" },
         { at: 125, rank: "Expert (125–225)",    cost: 5000,  a: "Springspindle Fizzlegear (Ironforge, 68,44) — Lvl 20+", h: "Roxxik (Orgrimmar, 76,25) — Lvl 20+" },
         { at: 200, rank: "Artisan (200–300)",   cost: 50000, a: "Buzzek Bracketswing (Tanaris, Gadgetzan 52,27) — Lvl 35+", h: "Buzzek Bracketswing (Tanaris, Gadgetzan 52,27) — Lvl 35+" },
       ],
@@ -929,7 +929,40 @@
     "Sunny Tea":                { tag: "AH / Drop", cls: "src-drop", where: "Drops from Marsh Oracles (Swamp of Sorrows) or AH" },
   };
 
-  function buildSourceLine(name, fallbackText = "", spellId = 0) {
+  function resolveTrainerText(profKey, skillReq, rawWhere) {
+    // Only enrich generic "<Prof> Trainer" entries; leave "Known on learning..." and already-named NPCs alone
+    if (!rawWhere || !/Trainer\b/i.test(rawWhere) || /\([A-Z][a-z]+,/.test(rawWhere) || /Goblin|Annora|Gadgetzan|Uldaman/i.test(rawWhere)) {
+      return rawWhere;
+    }
+    const cfg = PROFESSIONS[profKey];
+    if (!cfg || !cfg.trainers || !cfg.trainers.length) return rawWhere;
+
+    // Pick the trainer tier that teaches this skill level:
+    // <75 -> Apprentice/Journeyman (at 1 or 50), 75..149 -> Journeyman (50), 150..224 -> Expert (125), 225+ -> Artisan (200/225)
+    const sk = Number(skillReq) || 1;
+    let targetAt = 1;
+    if (sk >= 225) targetAt = 200;
+    else if (sk >= 150) targetAt = 125;
+    else if (sk >= 75) targetAt = 50;
+
+    // Find highest trainer whose `at` <= targetAt (skip book-only entries if a city trainer exists)
+    let picked = cfg.trainers[0];
+    for (const t of cfg.trainers) {
+      if (t.at <= targetAt && !t.quest) picked = t;
+    }
+    const locRaw = activeFaction === "alliance" ? picked.a : picked.h;
+    const locClean = (locRaw || "")
+      .replace(/^Starter-zone Junior Trainer or /i, "")
+      .replace(/\s*—\s*Lvl \d+\+.*$/i, "")
+      .trim();
+
+    // Preserve any training cost in parens like "(4s)" or "(1g 20s)"
+    const costMatch = rawWhere.match(/\(([\d.]+[gsc](?:\s+[\d.]+[sc])?)\)/i);
+    const costSuffix = costMatch ? ` — ${costMatch[1]}` : "";
+    return locClean ? `${locClean}${costSuffix}` : rawWhere;
+  }
+
+  function buildSourceLine(name, fallbackText = "", spellId = 0, profKey = "", skillReq = 1) {
     const info = RECIPE_SOURCES[name];
     const row = document.createElement("div");
     row.className = "source-row";
@@ -940,9 +973,12 @@
       badge.textContent = info.tag;
       row.append(badge);
 
-      const whereText = activeFaction === "alliance"
+      let whereText = activeFaction === "alliance"
         ? (info.whereA || info.where || "")
         : (info.whereH || info.where || "");
+      if (info.tag === "Trainer" && profKey) {
+        whereText = resolveTrainerText(profKey, skillReq, whereText);
+      }
       if (whereText) {
         const w = document.createElement("span");
         w.className = "src-where";
@@ -1555,7 +1591,7 @@
           titleRow.append(buildDeBadge(deInfo, unitCost, vendVal));
         }
 
-        const srcEl = buildSourceLine(s.name, s.source, 0);
+        const srcEl = buildSourceLine(s.name, s.source, 0, activeProf, s.from);
         info.append(titleRow, srcEl);
         if (s.alt) {
           const altEl = document.createElement("div");
@@ -1929,7 +1965,7 @@
       }
 
       info.append(row);
-      const mmSrcEl = buildSourceLine(m.name, "", m.sid || 0);
+      const mmSrcEl = buildSourceLine(m.name, "", m.sid || 0, m.prof, m.skill);
       info.append(mmSrcEl);
       const mmMatsEl = buildMatsBreakdown(m.mats, mmBatch, false);
       if (mmMatsEl) info.append(mmMatsEl);
