@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Auto-updating WoW Forever 1-300 profession leveling & live gold-making finder for all US/EU realms, Alliance & Horde." />
-  <title>WoW Forever — Profession Leveling &amp; Gold Maker</title>
+  <meta name="description" content="Auto-updating WoW Forever 1-300 profession leveling, live gold-making scanner, and Waylaid Crates & Craftsman's Writs optimizer for all US/EU realms." />
+  <title>WoW Forever — Professions, Gold &amp; Waylaid Crates</title>
   <script>
     (function () {
       var t = localStorage.getItem("wowForever.theme");
@@ -13,47 +13,45 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="../assets/wow-professions.css?v=17" />
+  <link rel="stylesheet" href="../assets/wow-professions.css?v=18" />
 </head>
 <body>
   <div class="wrap">
-    <!-- Top bar: 3 Themes top-left + Realm/Faction selector + Live timestamp -->
+    <!-- Calm, Single-Line Utility Top Bar -->
     <div class="topbar">
       <div class="topbar-left">
-        <div class="theme-switcher" role="group" aria-label="Color theme">
-          <button type="button" class="theme-btn active" data-theme="slate">Azeroth Slate</button>
-          <button type="button" class="theme-btn" data-theme="mocha">Catppuccin Mocha</button>
-          <button type="button" class="theme-btn" data-theme="latte">Elwynn Parchment</button>
-        </div>
         <a class="back-link" href="../">← web-fragments</a>
+        <select id="theme-select" class="util-select" aria-label="Color theme">
+          <option value="slate">Theme: Azeroth Slate</option>
+          <option value="mocha">Theme: Catppuccin Mocha</option>
+          <option value="latte">Theme: Elwynn Parchment</option>
+        </select>
       </div>
 
       <div class="topbar-right">
-        <div class="realm-controls" aria-label="Realm and faction">
-          <select id="realm-select" class="realm-select" aria-label="Select WoW Forever realm">
-            <option value="rp-pvp-forever-us">US RP-PvP</option>
-            <option value="pvp-forever-us">US PvP</option>
-            <option value="pve-forever-us">US PvE</option>
-            <option value="rp-forever-us">US RP-PvE</option>
-            <option value="rp-pvp-forever-eu">EU RP-PvP</option>
-            <option value="pvp-forever-eu">EU PvP</option>
-            <option value="pve-forever-eu">EU PvE</option>
-            <option value="rp-forever-eu">EU RP-PvE</option>
-          </select>
-          <div class="faction-toggle" role="group" aria-label="Select faction">
-            <button type="button" id="fac-alliance" class="fac-btn active" data-faction="alliance">
-              <img src="../assets/wow-ui/faction-alliance.svg" alt="" aria-hidden="true" />Alliance
-            </button>
-            <button type="button" id="fac-horde" class="fac-btn" data-faction="horde">
-              <img src="../assets/wow-ui/faction-horde.svg" alt="" aria-hidden="true" />Horde
-            </button>
-          </div>
+        <select id="realm-select" class="util-select" aria-label="Select WoW Forever realm">
+          <option value="rp-pvp-forever-us">US RP-PvP</option>
+          <option value="pvp-forever-us">US PvP</option>
+          <option value="pve-forever-us">US PvE</option>
+          <option value="rp-forever-us">US RP-PvE</option>
+          <option value="rp-pvp-forever-eu">EU RP-PvP</option>
+          <option value="pvp-forever-eu">EU PvP</option>
+          <option value="pve-forever-eu">EU PvE</option>
+          <option value="rp-forever-eu">EU RP-PvE</option>
+        </select>
+        <div class="faction-toggle" role="group" aria-label="Select faction">
+          <button type="button" id="fac-alliance" class="fac-btn active" data-faction="alliance">
+            <img src="../assets/wow-ui/faction-alliance.svg" alt="" aria-hidden="true" />Alliance
+          </button>
+          <button type="button" id="fac-horde" class="fac-btn" data-faction="horde">
+            <img src="../assets/wow-ui/faction-horde.svg" alt="" aria-hidden="true" />Horde
+          </button>
         </div>
-        <span id="live-updated" class="live-pill">Loading live prices…</span>
+        <span id="live-updated" class="live-pill">Loading…</span>
       </div>
     </div>
 
-    <!-- Primary View Switcher: Leveling vs I Just Wanna Make Money -->
+    <!-- Primary 3-Tab Mode Switcher (Segmented Bar) -->
     <div class="view-switcher" role="tablist" aria-label="Choose guide mode">
       <button type="button" id="view-leveling" class="view-btn active" role="tab" aria-selected="true">
         Leveling Routes (1–300)
@@ -62,56 +60,58 @@
         <img class="coin-ico" src="../assets/wow-ui/coin-gold.svg" alt="" aria-hidden="true" />
         I Just Wanna Make Money
       </button>
+      <button type="button" id="view-crates" class="view-btn view-btn-crate" role="tab" aria-selected="false">
+        Waylaid Crates &amp; Writs
+      </button>
     </div>
 
-    <!-- Shared Grouped Horizontal Profession Tabs (exact same layout for both views) -->
+    <!-- Shared Grouped Horizontal Profession Tabs (Leveling & Money views) -->
     <nav id="prof-tabs" class="prof-tabs" aria-label="Choose profession"></nav>
 
     <!-- ==================== LEVELING VIEW ==================== -->
     <div id="section-leveling" class="view-section">
-      <!-- Header -->
-      <header class="panel header-panel">
-        <img class="crest-tl" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
-        <img class="crest-br" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
-        <img id="hero-watermark" class="hero-watermark" src="../assets/icons/leatherworking.svg" alt="" aria-hidden="true" />
-        <div class="header-content">
-          <div id="prof-eyebrow" class="eyebrow">WoW Forever • US RP-PvP Alliance • Auto-Updates Every 3 Hours</div>
-          <h1 id="prof-title">Leatherworking 1 → 300 Leveling &amp; Gold Guide</h1>
-          <p id="prof-sub" class="sub"></p>
-        </div>
-        <div id="mode-wrap" class="btn-group header-actions">
-          <button id="mode-ah" class="btn active" type="button">Hybrid AH Mode</button>
-          <button id="mode-vend" class="btn" type="button">Fast AH + Vendor Gear</button>
-        </div>
-      </header>
-
-      <img class="ornament-divider" src="../assets/wow-ui/divider-ornament.svg" alt="" aria-hidden="true" />
-
-      <!-- Current Skill & Progress Bar -->
-      <section class="skill-bar" aria-label="Current skill level">
-        <div class="skill-input-group">
-          <label for="skill-input">My Current Skill:</label>
-          <input id="skill-input" class="skill-num" type="number" min="1" max="300" value="1" />
-          <div class="preset-btns">
-            <button type="button" class="preset-btn" data-skill="1">1</button>
-            <button type="button" class="preset-btn" data-skill="75">75</button>
-            <button type="button" class="preset-btn" data-skill="150">150</button>
-            <button type="button" class="preset-btn" data-skill="180">180</button>
-            <button type="button" class="preset-btn" data-skill="225">225</button>
-            <button type="button" class="preset-btn" data-skill="250">250</button>
+      <!-- Unified Compact Header + Attached Skill Toolbar -->
+      <section class="panel shell-panel">
+        <div class="shell-head">
+          <img id="hero-watermark" class="hero-watermark" src="../assets/icons/leatherworking.svg" alt="" aria-hidden="true" />
+          <div class="header-content">
+            <div id="prof-eyebrow" class="eyebrow">WoW Forever • US RP-PvP Alliance</div>
+            <h1 id="prof-title">Leatherworking 1 → 300</h1>
+            <p id="prof-sub" class="sub"></p>
+          </div>
+          <div id="mode-wrap" class="seg-group header-actions">
+            <button id="mode-ah" class="seg-btn active" type="button">Hybrid AH</button>
+            <button id="mode-vend" class="seg-btn" type="button">Fast AH + Vendor</button>
           </div>
         </div>
-        <div class="skill-right">
-          <label class="toggle-label">
-            <input id="hide-done" type="checkbox" />
-            Hide completed
-          </label>
-          <button id="copy-route" class="btn" type="button">Copy Remaining</button>
-          <button id="reset-checks" class="btn" type="button">Reset</button>
+
+        <div class="shell-toolbar" aria-label="Current skill level and controls">
+          <div class="toolbar-group">
+            <label for="skill-input" class="tb-label">Skill</label>
+            <input id="skill-input" class="skill-num" type="number" min="1" max="300" value="1" />
+            <div class="preset-btns">
+              <button type="button" class="preset-btn" data-skill="1">1</button>
+              <button type="button" class="preset-btn" data-skill="75">75</button>
+              <button type="button" class="preset-btn" data-skill="150">150</button>
+              <button type="button" class="preset-btn" data-skill="225">225</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <label class="toggle-label">
+              <input id="hide-done" type="checkbox" />
+              Hide done
+            </label>
+            <label class="toggle-label">
+              <input id="expand-all-lvl" type="checkbox" />
+              Expand details
+            </label>
+            <button id="copy-route" class="btn-ghost" type="button">Copy</button>
+            <button id="reset-checks" class="btn-ghost" type="button">Reset</button>
+          </div>
         </div>
       </section>
 
-      <!-- Dynamic Remaining KPIs -->
+      <!-- Compact KPI Strip -->
       <section class="kpi-grid">
         <div class="kpi">
           <div id="kpi-net-label" class="kpi-label">Remaining Net Result</div>
@@ -119,19 +119,19 @@
           <div id="kpi-net-sub" class="kpi-sub">Fresh start from current skill</div>
         </div>
         <div class="kpi">
-          <div id="kpi-vend-label" class="kpi-label">Straight-Vendor Baseline (1–300)</div>
+          <div id="kpi-vend-label" class="kpi-label">Vendor Baseline (1–300)</div>
           <div id="kpi-vend" class="kpi-val c-err">…</div>
           <div id="kpi-vend-sub" class="kpi-sub">Zero AH selling</div>
         </div>
         <div class="kpi">
           <div id="kpi-crafts-label" class="kpi-label">Remaining Crafts</div>
           <div id="kpi-crafts" class="kpi-val">…</div>
-          <div id="kpi-crafts-sub" class="kpi-sub">Scales automatically mid-bracket</div>
+          <div id="kpi-crafts-sub" class="kpi-sub">Scales mid-bracket</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Steps Completed</div>
           <div id="kpi-prog" class="kpi-val">0 / 0</div>
-          <div class="kpi-sub">Click any step to check off</div>
+          <div class="kpi-sub">Click step to check off</div>
         </div>
       </section>
 
@@ -140,10 +140,10 @@
         <div class="section-head">
           <h2>Step-by-Step Route &amp; Trainer Milestones</h2>
           <div id="route-legend" class="legend">
-            <span><span class="dot bg-ok"></span>Instant Clear (&lt;25%)</span>
-            <span><span class="dot bg-pri"></span>Moderate (25–80%)</span>
-            <span><span class="dot bg-warn"></span>Drip-List (&gt;80%)</span>
-            <span><span class="dot bg-err"></span>Vendor (&gt;400%)</span>
+            <span><span class="dot bg-ok"></span>Instant (&lt;25%)</span>
+            <span><span class="dot bg-pri"></span>Moderate</span>
+            <span><span class="dot bg-warn"></span>Drip (&gt;80%)</span>
+            <span><span class="dot bg-err"></span>Vendor</span>
           </div>
         </div>
         <div id="steps" class="steps"></div>
@@ -152,11 +152,11 @@
       <!-- Bottom Grid -->
       <section class="two-col">
         <div class="panel">
-          <h2 id="gold-heading">Top Gold-Makers (Live Profit &amp; Volume)</h2>
+          <h2 id="gold-heading">Top Gold-Makers</h2>
           <div id="gold-list" class="mini-list"></div>
         </div>
         <div class="panel">
-          <h2>Market Rules &amp; WoW Forever Notes</h2>
+          <h2>WoW Forever Notes</h2>
           <div id="notes-list" class="mini-list"></div>
         </div>
       </section>
@@ -164,59 +164,61 @@
 
     <!-- ==================== I JUST WANNA MAKE MONEY VIEW ==================== -->
     <div id="section-money" class="view-section" hidden>
-      <header class="panel header-panel">
-        <img class="crest-tl" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
-        <img class="crest-br" src="../assets/wow-ui/crest-corner.svg" alt="" aria-hidden="true" />
-        <img id="mm-watermark" class="hero-watermark" src="../assets/wow-ui/coin-gold.svg" alt="" aria-hidden="true" />
-        <div class="header-content">
-          <div id="mm-eyebrow" class="eyebrow">WoW Forever • Live Cross-Profession Gold Scanner</div>
-          <h1 id="mm-title">I Just Wanna Make Money</h1>
-          <p class="sub">Auto-discovered, high-liquidity profitable crafts on your selected realm &amp; faction — ranked by real daily gold volume, ROI %, and 30-day consistency.</p>
+      <!-- Unified Compact Header + Attached Filter Toolbar -->
+      <section class="panel shell-panel">
+        <div class="shell-head">
+          <img id="mm-watermark" class="hero-watermark" src="../assets/wow-ui/coin-gold.svg" alt="" aria-hidden="true" />
+          <div class="header-content">
+            <div id="mm-eyebrow" class="eyebrow">WoW Forever • Live Gold Scanner</div>
+            <h1 id="mm-title">I Just Wanna Make Money</h1>
+            <p class="sub">Profitable crafts ranked by real daily gold volume, ROI %, and 30-day consistency — click any card's Details for mats &amp; recipe source.</p>
+          </div>
+          <div class="seg-group header-actions" aria-label="Batch size multiplier">
+            <button type="button" class="seg-btn mm-batch active" data-batch="1">×1</button>
+            <button type="button" class="seg-btn mm-batch" data-batch="5">×5</button>
+            <button type="button" class="seg-btn mm-batch" data-batch="10">×10</button>
+            <button type="button" class="seg-btn mm-batch" data-batch="20">×20</button>
+          </div>
         </div>
-        <div class="btn-group header-actions" aria-label="Batch size multiplier">
-          <button type="button" class="btn mm-batch active" data-batch="1">×1</button>
-          <button type="button" class="btn mm-batch" data-batch="5">×5</button>
-          <button type="button" class="btn mm-batch" data-batch="10">×10</button>
-          <button type="button" class="btn mm-batch" data-batch="20">×20</button>
+
+        <div class="shell-toolbar" aria-label="Gold finder filters">
+          <div class="toolbar-group">
+            <label class="toggle-label">
+              <input id="mm-all-profs" type="checkbox" />
+              All Professions
+            </label>
+            <select id="mm-budget" class="util-select" aria-label="Filter by upfront capital">
+              <option value="any">Any Cost</option>
+              <option value="low">&lt; 5g / craft</option>
+              <option value="mid">&lt; 25g / craft</option>
+              <option value="high">25g+ High Ticket</option>
+            </select>
+            <select id="mm-skill" class="util-select" aria-label="Filter by skill level">
+              <option value="300">All Skills</option>
+              <option value="mine">≤ My Skill</option>
+              <option value="250">Skill ≤ 250</option>
+              <option value="200">Skill ≤ 200</option>
+              <option value="150">Skill ≤ 150</option>
+            </select>
+            <select id="mm-sort" class="util-select" aria-label="Sort crafts">
+              <option value="pool">Sort: Daily Gold Pool</option>
+              <option value="profit">Sort: Highest Profit</option>
+              <option value="roi">Sort: Highest ROI %</option>
+              <option value="spd">Sort: Fastest Selling</option>
+              <option value="consistent">Sort: 30d Consistency</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <label class="toggle-label">
+              <input id="mm-safe" type="checkbox" checked />
+              Safe Volume (≥20/d)
+            </label>
+            <label class="toggle-label">
+              <input id="expand-all-mm" type="checkbox" />
+              Expand details
+            </label>
+          </div>
         </div>
-      </header>
-
-      <img class="ornament-divider" src="../assets/wow-ui/divider-ornament.svg" alt="" aria-hidden="true" />
-
-      <!-- Money-Maker Filters -->
-      <section class="mm-filters panel" aria-label="Gold finder filters">
-        <label class="toggle-label">
-          <input id="mm-all-profs" type="checkbox" />
-          Show All Professions
-        </label>
-
-        <select id="mm-budget" class="realm-select" aria-label="Filter by upfront capital">
-          <option value="any">Any Craft Cost</option>
-          <option value="low">Low Capital (&lt; 5g/craft)</option>
-          <option value="mid">Mid Capital (&lt; 25g/craft)</option>
-          <option value="high">High Ticket (25g+)</option>
-        </select>
-
-        <select id="mm-skill" class="realm-select" aria-label="Filter by skill level">
-          <option value="300">All Skills (1–300)</option>
-          <option value="mine">Up to My Saved Skill</option>
-          <option value="250">Skill ≤ 250</option>
-          <option value="200">Skill ≤ 200</option>
-          <option value="150">Skill ≤ 150</option>
-        </select>
-
-        <select id="mm-sort" class="realm-select" aria-label="Sort crafts">
-          <option value="pool">Sort: Best Daily Gold Pool</option>
-          <option value="profit">Sort: Highest Profit / Craft</option>
-          <option value="roi">Sort: Highest ROI %</option>
-          <option value="spd">Sort: Fastest Selling (Sold/Day)</option>
-          <option value="consistent">Sort: Most Consistent (30d)</option>
-        </select>
-
-        <label class="toggle-label">
-          <input id="mm-safe" type="checkbox" checked />
-          Safe Volume Only (≥20/d &amp; ≥35% ST)
-        </label>
       </section>
 
       <!-- Money-Maker KPIs -->
@@ -227,19 +229,19 @@
           <div id="mm-kpi-top-sub" class="kpi-sub">Highest daily profit pool</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Best Live Profit / Craft</div>
+          <div class="kpi-label">Best Live Profit</div>
           <div id="mm-kpi-best" class="kpi-val c-ok">…</div>
           <div id="mm-kpi-best-sub" class="kpi-sub">After 5% AH cut</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Matching Crafts</div>
           <div id="mm-kpi-count" class="kpi-val">0</div>
-          <div class="kpi-sub">Profitable &amp; actively selling</div>
+          <div class="kpi-sub">Profitable &amp; selling</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">LIFO Queue Rule</div>
-          <div class="kpi-val c-pri" style="font-size:1.05rem;">Match MinBO</div>
-          <div class="kpi-sub">No 1c undercuts on stackables</div>
+          <div class="kpi-val c-pri" style="font-size:1.02rem;">Match MinBO</div>
+          <div class="kpi-sub">No 1c undercuts</div>
         </div>
       </section>
 
@@ -248,17 +250,171 @@
         <div class="section-head">
           <h2>Live Profitable Crafts (After 5% AH Cut)</h2>
           <div class="legend">
-            <span><span class="dot bg-ok"></span>Very Safe (≥50% ST)</span>
-            <span><span class="dot bg-pri"></span>Solid (35–49% ST)</span>
-            <span><span class="dot bg-warn"></span>Slower (20–34% ST)</span>
+            <span><span class="dot bg-ok"></span>≥50% ST</span>
+            <span><span class="dot bg-pri"></span>35–49% ST</span>
+            <span><span class="dot bg-warn"></span>20–34% ST</span>
           </div>
         </div>
         <div id="mm-list" class="steps"></div>
       </section>
     </div>
+
+    <!-- ==================== WAYLAID CRATES & WRITS VIEW ==================== -->
+    <div id="section-crates" class="view-section" hidden>
+      <!-- Unified Compact Header + Sub-Tab Switcher -->
+      <section class="panel shell-panel">
+        <div class="shell-head">
+          <div class="header-content">
+            <div id="cr-eyebrow" class="eyebrow">WoW Forever • Azeroth Commerce Authority</div>
+            <h1 id="cr-title">Waylaid Crates &amp; Trading Writs</h1>
+            <p id="cr-sub" class="sub">Cheapest live Waylaid Crate fills per Merchant's Favor, daily turn-in rules, and Craftsman's Writs progress tracker with in-game chat import.</p>
+          </div>
+          <div class="seg-group header-actions" role="tablist" aria-label="Crates or Writs">
+            <button type="button" id="sub-crates-btn" class="seg-btn active" data-sub="crates">Waylaid Crates</button>
+            <button type="button" id="sub-writs-btn" class="seg-btn" data-sub="writs">Trading Writs &amp; Import</button>
+          </div>
+        </div>
+
+        <div id="cr-toolbar-crates" class="shell-toolbar">
+          <div class="toolbar-group">
+            <label for="cr-goal" class="tb-label">Favor Goal</label>
+            <input id="cr-goal" class="skill-num" type="number" min="10" max="20000" step="10" value="360" />
+            <div class="preset-btns">
+              <button type="button" class="preset-btn cr-goal-preset" data-goal="90">90</button>
+              <button type="button" class="preset-btn cr-goal-preset" data-goal="360">360</button>
+              <button type="button" class="preset-btn cr-goal-preset" data-goal="1000">1k</button>
+              <button type="button" class="preset-btn cr-goal-preset" data-goal="6000">6k Kodo</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <select id="cr-tier" class="util-select" aria-label="Filter by crate tier">
+              <option value="all">All Tiers</option>
+              <option value="Apprentice">Apprentice</option>
+              <option value="Journeyman">Journeyman</option>
+              <option value="Expert">Expert</option>
+              <option value="Artisan">Artisan</option>
+            </select>
+            <select id="cr-quality" class="util-select" aria-label="Filter by crate quality">
+              <option value="all">White &amp; Green Crates</option>
+              <option value="white">White (Raw Mats)</option>
+              <option value="green">Green (Crafted · 2× Favor)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="cr-toolbar-writs" class="shell-toolbar" hidden>
+          <div class="toolbar-group">
+            <label for="wr-rep-input" class="tb-label">Current Rep</label>
+            <input id="wr-rep-input" class="skill-num" style="width:92px" type="number" min="0" max="42000" step="100" value="0" />
+            <div class="preset-btns">
+              <button type="button" class="preset-btn wr-rep-preset" data-rep="0">Neutral</button>
+              <button type="button" class="preset-btn wr-rep-preset" data-rep="3000">Friendly</button>
+              <button type="button" class="preset-btn wr-rep-preset" data-rep="9000">Honored</button>
+              <button type="button" class="preset-btn wr-rep-preset" data-rep="21000">Revered</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <select id="wr-tier-filter" class="util-select" aria-label="Filter writs by tier">
+              <option value="all">All Writ Tiers</option>
+              <option value="Journeyman">Journeyman (+175 Rep)</option>
+              <option value="Expert">Expert (+225 Rep)</option>
+              <option value="Artisan">Artisan (+300 Rep)</option>
+            </select>
+            <label class="toggle-label">
+              <input id="wr-hide-done" type="checkbox" />
+              Hide done
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Crates & Writs KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Cheapest Crate / Favor</div>
+          <div id="cr-kpi-best" class="kpi-val c-ok" style="font-size:1.05rem;">…</div>
+          <div id="cr-kpi-best-sub" class="kpi-sub">Lowest live copper per Favor</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Est. Cost for Goal</div>
+          <div id="cr-kpi-goal" class="kpi-val c-gold">…</div>
+          <div id="cr-kpi-goal-sub" class="kpi-sub">Using top-ranked crate</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Supply Standing</div>
+          <div id="cr-kpi-standing" class="kpi-val c-pri" style="font-size:1.05rem;">Neutral</div>
+          <div id="cr-kpi-standing-sub" class="kpi-sub">0 / 3,000 to Friendly</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Writs Tracked</div>
+          <div id="cr-kpi-writs" class="kpi-val">0 / 150</div>
+          <div id="cr-kpi-writs-sub" class="kpi-sub">1-time per character</div>
+        </div>
+      </section>
+
+      <!-- SUB-VIEW 1: WAYLAID CRATES -->
+      <div id="panel-crates-list" class="sub-panel">
+        <section class="panel rules-strip">
+          <div class="rule-item"><strong>Turn-In Hub:</strong> <span id="cr-hub-loc">Marcy Baker — Azeroth Commerce Authority (Redridge Mtns, 9.7, 71.8)</span></div>
+          <div class="rule-item"><strong>Daily Limits:</strong> No hard daily Merchant's Favor cap on Waylaid Crates (character-bound Favor; 1 unfilled crate per type in bags — use mail/AH to batch). Green crafted crates pay <strong>2× Favor</strong>.</div>
+          <div class="rule-item"><strong>Fast-Track to Honored (9,000 Rep):</strong> 1st Crate → <em>Shipping Label</em> (+2,000 Rep &amp; +50 Favor), 3 more Crates → <em>You're Hired!</em> (+3,000 Rep), 3 Writs → <em>Special Deliveries</em> (+4,000 Rep).</div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <h2>Live Waylaid Crates Ranked by Cost per Merchant's Favor</h2>
+            <div class="legend">
+              <span>Only <strong>1 bundle</strong> needed per crate · Cheapest live option auto-selected</span>
+            </div>
+          </div>
+          <div id="crates-list" class="steps"></div>
+        </section>
+      </div>
+
+      <!-- SUB-VIEW 2: TRADING WRITS & IN-GAME IMPORTER -->
+      <div id="panel-writs-list" class="sub-panel" hidden>
+        <!-- In-Game /run Command Importer -->
+        <section class="panel import-panel">
+          <div class="section-head">
+            <h2>Import Completed Writs &amp; Rep From In-Game Chat</h2>
+            <button type="button" id="wr-copy-macro" class="btn-primary">Copy In-Game /run Command</button>
+          </div>
+          <p class="sub" style="margin-top:0; max-width:none;">
+            1. Paste the copied <code>/run</code> command into WoW chat — it scans your standing, Merchant's Favor, and completed Craftsman's Writs and opens a small copy box.<br />
+            2. Press <code>Ctrl+C</code> in-game, then paste below (also supports pasting <code>/writs</code> addon output or comma-separated writ names/IDs).
+          </p>
+          <div class="import-controls">
+            <textarea id="wr-import-input" class="import-box" rows="2" placeholder="Paste WFWRITS:... string from WoW chat here (or comma-separated writ names / quest IDs)…"></textarea>
+            <div class="import-btns">
+              <button type="button" id="wr-import-btn" class="btn-primary">Import Progress</button>
+              <button type="button" id="wr-clear-btn" class="btn-ghost">Clear Saved</button>
+            </div>
+          </div>
+          <div id="wr-import-status" class="import-status"></div>
+        </section>
+
+        <!-- Rep Breakdown & Daily Rules -->
+        <section class="panel rules-strip">
+          <div class="rule-item"><strong>150 Unique Writs Total:</strong> <strong>45 Journeyman</strong> (+175 Rep) · <strong>60 Expert</strong> (+225 Rep) · <strong>45 Artisan</strong> (+300 Rep) = <strong>34,875 total Rep</strong> available.</div>
+          <div class="rule-item"><strong>Daily / Repeat Rule:</strong> Each distinct Craftsman's Writ is <strong>one-time per character</strong> (cannot turn in the same writ twice). You do <em>not</em> need the profession — buy finished items on the AH!</div>
+          <div class="rule-item" id="wr-rep-plan"><strong>Next Rank Estimate:</strong> …</div>
+        </section>
+
+        <!-- Interactive Writ Checklist -->
+        <section class="panel">
+          <div class="section-head">
+            <h2>High-Efficiency Craftsman's Writs Checklist</h2>
+            <div class="legend">
+              <span>Click any writ to check off · Live AH item cost &amp; cost per 100 Rep</span>
+            </div>
+          </div>
+          <div id="writs-list" class="steps"></div>
+        </section>
+      </div>
+    </div>
   </div>
 
   <img id="bg-watermark" class="bg-watermark" src="../assets/icons/leatherworking.svg" alt="" aria-hidden="true" />
-  <script src="../assets/wow-professions.js?v=17"></script>
+  <script src="../assets/wow-professions.js?v=18"></script>
 </body>
 </html>

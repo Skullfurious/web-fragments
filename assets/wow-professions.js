@@ -515,10 +515,15 @@
     copyRouteBtn: document.getElementById("copy-route"),
     heroWatermark: document.getElementById("hero-watermark"),
     bgWatermark: document.getElementById("bg-watermark"),
+    themeSelect: document.getElementById("theme-select"),
+    expandAllLvl: document.getElementById("expand-all-lvl"),
+    expandAllMm: document.getElementById("expand-all-mm"),
     viewLevelingBtn: document.getElementById("view-leveling"),
     viewMoneyBtn: document.getElementById("view-money"),
+    viewCratesBtn: document.getElementById("view-crates"),
     sectionLeveling: document.getElementById("section-leveling"),
     sectionMoney: document.getElementById("section-money"),
+    sectionCrates: document.getElementById("section-crates"),
     mmWatermark: document.getElementById("mm-watermark"),
     mmTitle: document.getElementById("mm-title"),
     mmEyebrow: document.getElementById("mm-eyebrow"),
@@ -533,10 +538,43 @@
     mmKpiBest: document.getElementById("mm-kpi-best"),
     mmKpiBestSub: document.getElementById("mm-kpi-best-sub"),
     mmKpiCount: document.getElementById("mm-kpi-count"),
+    // Waylaid Crates & Writs elements
+    crEyebrow: document.getElementById("cr-eyebrow"),
+    crHubLoc: document.getElementById("cr-hub-loc"),
+    subCratesBtn: document.getElementById("sub-crates-btn"),
+    subWritsBtn: document.getElementById("sub-writs-btn"),
+    crToolbarCrates: document.getElementById("cr-toolbar-crates"),
+    crToolbarWrits: document.getElementById("cr-toolbar-writs"),
+    panelCratesList: document.getElementById("panel-crates-list"),
+    panelWritsList: document.getElementById("panel-writs-list"),
+    crGoal: document.getElementById("cr-goal"),
+    crTier: document.getElementById("cr-tier"),
+    crQuality: document.getElementById("cr-quality"),
+    cratesList: document.getElementById("crates-list"),
+    crKpiBest: document.getElementById("cr-kpi-best"),
+    crKpiBestSub: document.getElementById("cr-kpi-best-sub"),
+    crKpiGoal: document.getElementById("cr-kpi-goal"),
+    crKpiGoalSub: document.getElementById("cr-kpi-goal-sub"),
+    crKpiStanding: document.getElementById("cr-kpi-standing"),
+    crKpiStandingSub: document.getElementById("cr-kpi-standing-sub"),
+    crKpiWrits: document.getElementById("cr-kpi-writs"),
+    crKpiWritsSub: document.getElementById("cr-kpi-writs-sub"),
+    wrRepInput: document.getElementById("wr-rep-input"),
+    wrTierFilter: document.getElementById("wr-tier-filter"),
+    wrHideDone: document.getElementById("wr-hide-done"),
+    wrCopyMacro: document.getElementById("wr-copy-macro"),
+    wrImportInput: document.getElementById("wr-import-input"),
+    wrImportBtn: document.getElementById("wr-import-btn"),
+    wrClearBtn: document.getElementById("wr-clear-btn"),
+    wrImportStatus: document.getElementById("wr-import-status"),
+    wrRepPlan: document.getElementById("wr-rep-plan"),
+    writsList: document.getElementById("writs-list"),
   };
 
-  let activeView = location.hash === "#money" ? "money" : (localStorage.getItem("wowForever.view") || "leveling");
-  let mmActiveProf = "all";
+  let activeView = location.hash === "#money" ? "money" : location.hash === "#crates" ? "crates" : (localStorage.getItem("wowForever.view") || "leveling");
+  let activeCrateSub = localStorage.getItem("wowForever.crateSub") || "crates";
+  let expandAllLvl = false;
+  let expandAllMm = false;
   let mmBatch = 1;
 
   const priceCache = new Map();
@@ -558,13 +596,11 @@
     const valid = ["slate", "mocha", "latte"].includes(t) ? t : "slate";
     document.documentElement.setAttribute("data-theme", valid);
     localStorage.setItem("wowForever.theme", valid);
-    document.querySelectorAll(".theme-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.theme === valid);
-    });
+    if (els.themeSelect) els.themeSelect.value = valid;
   }
-  document.querySelectorAll(".theme-btn").forEach((b) => {
-    b.addEventListener("click", () => applyTheme(b.dataset.theme));
-  });
+  if (els.themeSelect) {
+    els.themeSelect.addEventListener("change", (e) => applyTheme(e.target.value));
+  }
   applyTheme(localStorage.getItem("wowForever.theme") || "slate");
 
   function getSkill(prof) {
@@ -1591,16 +1627,27 @@
           titleRow.append(buildDeBadge(deInfo, unitCost, vendVal));
         }
 
-        const srcEl = buildSourceLine(s.name, s.source, 0, activeProf, s.from);
-        info.append(titleRow, srcEl);
-        if (s.alt) {
-          const altEl = document.createElement("div");
-          altEl.className = "step-alt";
-          altEl.textContent = s.alt;
-          info.append(altEl);
+        // Compact source category pill on the main row; full NPC/mats/bars tucked in expandable Details
+        const srcInfo = RECIPE_SOURCES[s.name];
+        if (srcInfo) {
+          const sPill = document.createElement("span");
+          sPill.className = `src-badge ${srcInfo.cls}`;
+          sPill.textContent = srcInfo.tag;
+          titleRow.append(sPill);
         }
-        const matsEl = r && r.mats ? buildMatsBreakdown(r.mats, qtyForCalc, true) : null;
-        if (matsEl) info.append(matsEl);
+
+        const detBtn = document.createElement("button");
+        detBtn.type = "button";
+        detBtn.className = "details-btn";
+        detBtn.textContent = expandAllLvl ? "Hide ▴" : "Details ▾";
+        detBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const nowOpen = el.classList.toggle("is-expanded");
+          detBtn.textContent = nowOpen ? "Hide ▴" : "Details ▾";
+        });
+        titleRow.append(detBtn);
+
+        info.append(titleRow);
         left.append(chk, info);
 
         const right = document.createElement("div");
@@ -1624,6 +1671,22 @@
         top.append(left, right);
         el.append(top);
 
+        // Expandable Details Drawer (Progressive Disclosure)
+        if (expandAllLvl) el.classList.add("is-expanded");
+        const details = document.createElement("div");
+        details.className = "card-details";
+        details.addEventListener("click", (e) => e.stopPropagation());
+
+        details.append(buildSourceLine(s.name, s.source, 0, activeProf, s.from));
+        if (s.alt) {
+          const altEl = document.createElement("div");
+          altEl.className = "step-alt";
+          altEl.textContent = s.alt;
+          details.append(altEl);
+        }
+        const matsEl = r && r.mats ? buildMatsBreakdown(r.mats, qtyForCalc, true) : null;
+        if (matsEl) details.append(matsEl);
+
         if (spd > 0) {
           const barWrap = document.createElement("div");
           barWrap.className = "bar-wrap";
@@ -1637,8 +1700,9 @@
           stat.className = "bar-stat";
           stat.textContent = `${fmtRate(spd)} · ${mktPct}% of 1d`;
           barWrap.append(track, stat);
-          el.append(barWrap);
+          details.append(barWrap);
         }
+        el.append(details);
 
         els.steps.appendChild(el);
       });
@@ -1713,7 +1777,7 @@
     renderAll();
   });
 
-  document.querySelectorAll(".preset-btn").forEach((b) => {
+  document.querySelectorAll(".preset-btn[data-skill]").forEach((b) => {
     b.addEventListener("click", () => {
       setSkill(activeProf, b.dataset.skill);
       renderAll();
@@ -1724,6 +1788,19 @@
     hideCompleted = e.target.checked;
     renderAll();
   });
+
+  if (els.expandAllLvl) {
+    els.expandAllLvl.addEventListener("change", (e) => {
+      expandAllLvl = e.target.checked;
+      renderAll();
+    });
+  }
+  if (els.expandAllMm) {
+    els.expandAllMm.addEventListener("change", (e) => {
+      expandAllMm = e.target.checked;
+      renderMoneyMakers();
+    });
+  }
 
   els.modeAh.addEventListener("click", () => { sellMode = "ah"; renderAll(); });
   els.modeVend.addEventListener("click", () => { sellMode = "vend"; renderAll(); });
@@ -1760,17 +1837,25 @@
     });
   }
 
-  // View Switcher (Leveling vs I Just Wanna Make Money)
+  // View Switcher (Leveling vs I Just Wanna Make Money vs Waylaid Crates & Writs)
   function applyView(v) {
-    activeView = v === "money" ? "money" : "leveling";
+    activeView = v === "money" ? "money" : v === "crates" ? "crates" : "leveling";
     localStorage.setItem("wowForever.view", activeView);
     els.sectionLeveling.hidden = activeView !== "leveling";
     els.sectionMoney.hidden = activeView !== "money";
+    if (els.sectionCrates) els.sectionCrates.hidden = activeView !== "crates";
+    if (els.tabs) els.tabs.hidden = activeView === "crates";
+
     els.viewLevelingBtn.classList.toggle("active", activeView === "leveling");
     els.viewMoneyBtn.classList.toggle("active", activeView === "money");
+    if (els.viewCratesBtn) els.viewCratesBtn.classList.toggle("active", activeView === "crates");
+
     els.viewLevelingBtn.setAttribute("aria-selected", String(activeView === "leveling"));
     els.viewMoneyBtn.setAttribute("aria-selected", String(activeView === "money"));
+    if (els.viewCratesBtn) els.viewCratesBtn.setAttribute("aria-selected", String(activeView === "crates"));
+
     if (activeView === "money") renderMoneyMakers();
+    if (activeView === "crates") renderCratesAndWrits();
   }
 
   const NO_GOLD_REASONS = {
@@ -1960,15 +2045,30 @@
       if (m.dDays > 0) {
         const cPill = document.createElement("span");
         cPill.className = "consist-pill";
-        cPill.textContent = `${m.pDays}/${m.dDays}d profitable`;
+        cPill.textContent = `${m.pDays}/${m.dDays}d`;
         row.append(cPill);
       }
 
+      const mmSrcInfo = RECIPE_SOURCES[m.name];
+      if (mmSrcInfo) {
+        const sPill = document.createElement("span");
+        sPill.className = `src-badge ${mmSrcInfo.cls}`;
+        sPill.textContent = mmSrcInfo.tag;
+        row.append(sPill);
+      }
+
+      const detBtn = document.createElement("button");
+      detBtn.type = "button";
+      detBtn.className = "details-btn";
+      detBtn.textContent = expandAllMm ? "Hide ▴" : "Details ▾";
+      detBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const nowOpen = card.classList.toggle("is-expanded");
+        detBtn.textContent = nowOpen ? "Hide ▴" : "Details ▾";
+      });
+      row.append(detBtn);
+
       info.append(row);
-      const mmSrcEl = buildSourceLine(m.name, "", m.sid || 0, m.prof, m.skill);
-      info.append(mmSrcEl);
-      const mmMatsEl = buildMatsBreakdown(m.mats, mmBatch, false);
-      if (mmMatsEl) info.append(mmMatsEl);
       left.append(ico, info);
 
       const right = document.createElement("div");
@@ -1980,6 +2080,14 @@
 
       top.append(left, right);
       card.append(top);
+
+      // Expandable Details Drawer (Progressive Disclosure)
+      if (expandAllMm) card.classList.add("is-expanded");
+      const details = document.createElement("div");
+      details.className = "card-details";
+      details.append(buildSourceLine(m.name, "", m.sid || 0, m.prof, m.skill));
+      const mmMatsEl = buildMatsBreakdown(m.mats, mmBatch, false);
+      if (mmMatsEl) details.append(mmMatsEl);
 
       const stats = document.createElement("div");
       stats.className = "mm-stats";
@@ -1993,9 +2101,469 @@
       share.textContent = `20% mkt share ≈ ${fmtGold(daily20)}/day`;
 
       stats.append(stDot, share);
-      card.append(stats);
+      details.append(stats);
+      card.append(details);
       els.mmList.appendChild(card);
     }
+  }
+
+  // ==================== WAYLAID CRATES & AZEROTH TRADING WRITS ====================
+  // Each crate only requires ONE of its accepted fill bundles to seal.
+  // Green (Crafted) crates pay 2x Merchant's Favor compared to White (Raw) crates of the same tier.
+  const WAYLAID_CRATES = [
+    // Apprentice (Lvl 10+)
+    { name: "Waylaid Crate: Apprentice Textiles", tier: "Apprentice", quality: "white", favor: 15, bundles: [["Linen Cloth", 40], ["Light Leather", 20]] },
+    { name: "Waylaid Crate: Apprentice Ore",      tier: "Apprentice", quality: "white", favor: 15, bundles: [["Copper Ore", 20], ["Rough Stone", 20]] },
+    { name: "Waylaid Crate: Apprentice Herbs",    tier: "Apprentice", quality: "white", favor: 15, bundles: [["Peacebloom", 20], ["Silverleaf", 20], ["Earthroot", 10], ["Mageroyal", 10], ["Briarthorn", 10]] },
+    { name: "Waylaid Crate: Apprentice Ingots",   tier: "Apprentice", quality: "green", favor: 30, bundles: [["Copper Bar", 20]] },
+    { name: "Waylaid Crate: Apprentice Crafted",  tier: "Apprentice", quality: "green", favor: 30, bundles: [["Bolt of Linen Cloth", 15], ["Light Armor Kit", 10], ["Handful of Copper Bolts", 15]] },
+
+    // Journeyman (Lvl 10–25)
+    { name: "Waylaid Crate: Journeyman Textiles", tier: "Journeyman", quality: "white", favor: 25, bundles: [["Wool Cloth", 40], ["Medium Leather", 20], ["Silk Cloth", 20]] },
+    { name: "Waylaid Crate: Journeyman Ore",      tier: "Journeyman", quality: "white", favor: 25, bundles: [["Tin Ore", 20], ["Iron Ore", 20], ["Coarse Stone", 20], ["Heavy Stone", 20]] },
+    { name: "Waylaid Crate: Journeyman Herbs",    tier: "Journeyman", quality: "white", favor: 25, bundles: [["Bruiseweed", 15], ["Wild Steelbloom", 15], ["Kingsblood", 15], ["Liferoot", 15], ["Stranglekelp", 15]] },
+    { name: "Waylaid Crate: Journeyman Ingots",   tier: "Journeyman", quality: "green", favor: 50, bundles: [["Tin Bar", 20], ["Bronze Bar", 20], ["Iron Bar", 20]] },
+    { name: "Waylaid Crate: Journeyman Crafted",  tier: "Journeyman", quality: "green", favor: 50, bundles: [["Bolt of Woolen Cloth", 15], ["Bolt of Silk Cloth", 10], ["Medium Armor Kit", 10], ["Iron Strut", 10]] },
+
+    // Expert (Lvl 20–40)
+    { name: "Waylaid Crate: Expert Textiles",     tier: "Expert",     quality: "white", favor: 40, bundles: [["Mageweave Cloth", 40], ["Heavy Leather", 20], ["Thick Leather", 20]] },
+    { name: "Waylaid Crate: Expert Ore",          tier: "Expert",     quality: "white", favor: 40, bundles: [["Mithril Ore", 20], ["Solid Stone", 20]] },
+    { name: "Waylaid Crate: Expert Herbs",        tier: "Expert",     quality: "white", favor: 40, bundles: [["Fadeleaf", 15], ["Goldthorn", 15], ["Khadgar's Whisker", 15], ["Firebloom", 15], ["Purple Lotus", 15], ["Sungrass", 15]] },
+    { name: "Waylaid Crate: Expert Ingots",       tier: "Expert",     quality: "green", favor: 80, bundles: [["Mithril Bar", 20], ["Gold Bar", 10], ["Truesilver Bar", 10]] },
+    { name: "Waylaid Crate: Expert Crafted",      tier: "Expert",     quality: "green", favor: 80, bundles: [["Bolt of Mageweave", 15], ["Heavy Armor Kit", 10], ["Thick Armor Kit", 10]] },
+
+    // Artisan (Lvl 35–60)
+    { name: "Waylaid Crate: Artisan Textiles",    tier: "Artisan",    quality: "white", favor: 60, bundles: [["Runecloth", 40], ["Rugged Leather", 20]] },
+    { name: "Waylaid Crate: Artisan Ore",         tier: "Artisan",    quality: "white", favor: 60, bundles: [["Thorium Ore", 20], ["Dense Stone", 20]] },
+    { name: "Waylaid Crate: Artisan Herbs",       tier: "Artisan",    quality: "white", favor: 60, bundles: [["Dreamfoil", 15], ["Golden Sansam", 15], ["Mountain Silversage", 15], ["Plaguebloom", 15], ["Icecap", 15], ["Gromsblood", 15]] },
+    { name: "Waylaid Crate: Artisan Ingots",      tier: "Artisan",    quality: "green", favor: 120, bundles: [["Thorium Bar", 20]] },
+    { name: "Waylaid Crate: Artisan Crafted",     tier: "Artisan",    quality: "green", favor: 120, bundles: [["Bolt of Runecloth", 15], ["Rugged Armor Kit", 10], ["Thorium Widget", 8]] },
+  ];
+
+  // Representative Craftsman's Writs across Journeyman (+175), Expert (+225), Artisan (+300)
+  const WRITS_CATALOG = [
+    { id: "jm-1",  tier: "Journeyman", rep: 175, name: "Craftsman's Writ: Coarse Sharpening Stone", item: "Coarse Sharpening Stone", qty: 10, prof: "blacksmithing" },
+    { id: "jm-2",  tier: "Journeyman", rep: 175, name: "Craftsman's Writ: Rough Dynamite",          item: "Rough Dynamite",          qty: 10, prof: "engineering" },
+    { id: "jm-3",  tier: "Journeyman", rep: 175, name: "Craftsman's Writ: Handful of Copper Bolts", item: "Handful of Copper Bolts", qty: 10, prof: "engineering" },
+    { id: "jm-4",  tier: "Journeyman", rep: 175, name: "Craftsman's Writ: Light Armor Kit",         item: "Light Armor Kit",         qty: 10, prof: "leatherworking" },
+    { id: "jm-5",  tier: "Journeyman", rep: 175, name: "Craftsman's Writ: Linen Bag",               item: "Linen Bag",               qty: 4,  prof: "tailoring" },
+    { id: "jm-6",  tier: "Journeyman", rep: 175, name: "Craftsman's Writ: Elixir of Wisdom",        item: "Elixir of Wisdom",        qty: 5,  prof: "alchemy" },
+    { id: "jm-7",  tier: "Journeyman", rep: 175, name: "Craftsman's Writ: Bolt of Silk Cloth",      item: "Bolt of Silk Cloth",      qty: 6,  prof: "tailoring" },
+    { id: "jm-8",  tier: "Journeyman", rep: 175, name: "Craftsman's Writ: Cured Heavy Hide",        item: "Cured Heavy Hide",        qty: 5,  prof: "leatherworking" },
+    { id: "ex-1",  tier: "Expert",     rep: 225, name: "Craftsman's Writ: Iron Grenade",            item: "Iron Grenade",            qty: 10, prof: "engineering" },
+    { id: "ex-2",  tier: "Expert",     rep: 225, name: "Craftsman's Writ: Solid Sharpening Stone",  item: "Solid Sharpening Stone",  qty: 10, prof: "blacksmithing" },
+    { id: "ex-3",  tier: "Expert",     rep: 225, name: "Craftsman's Writ: Thick Armor Kit",         item: "Thick Armor Kit",         qty: 6,  prof: "leatherworking" },
+    { id: "ex-4",  tier: "Expert",     rep: 225, name: "Craftsman's Writ: Nightscape Headband",     item: "Nightscape Headband",     qty: 2,  prof: "leatherworking" },
+    { id: "ex-5",  tier: "Expert",     rep: 225, name: "Craftsman's Writ: Black Mageweave Leggings",item: "Black Mageweave Leggings",qty: 2,  prof: "tailoring" },
+    { id: "ex-6",  tier: "Expert",     rep: 225, name: "Craftsman's Writ: Iron Shield Spike",       item: "Iron Shield Spike",       qty: 3,  prof: "blacksmithing" },
+    { id: "ex-7",  tier: "Expert",     rep: 225, name: "Craftsman's Writ: Lesser Wizard Oil",       item: "Lesser Wizard Oil",       qty: 4,  prof: "enchanting" },
+    { id: "ex-8",  tier: "Expert",     rep: 225, name: "Craftsman's Writ: Greater Healing Potion",  item: "Greater Healing Potion",  qty: 5,  prof: "first-aid" },
+    { id: "ar-1",  tier: "Artisan",    rep: 300, name: "Craftsman's Writ: Dense Sharpening Stone",  item: "Dense Sharpening Stone",  qty: 10, prof: "blacksmithing" },
+    { id: "ar-2",  tier: "Artisan",    rep: 300, name: "Craftsman's Writ: Thorium Widget",          item: "Thorium Widget",          qty: 6,  prof: "engineering" },
+    { id: "ar-3",  tier: "Artisan",    rep: 300, name: "Craftsman's Writ: Rugged Armor Kit",        item: "Rugged Armor Kit",        qty: 6,  prof: "leatherworking" },
+    { id: "ar-4",  tier: "Artisan",    rep: 300, name: "Craftsman's Writ: Bolt of Runecloth",       item: "Bolt of Runecloth",       qty: 8,  prof: "tailoring" },
+    { id: "ar-5",  tier: "Artisan",    rep: 300, name: "Craftsman's Writ: Elixir of Greater Agility",item: "Elixir of Greater Agility",qty: 5, prof: "alchemy" },
+    { id: "ar-6",  tier: "Artisan",    rep: 300, name: "Craftsman's Writ: Major Healing Potion",    item: "Major Healing Potion",    qty: 5,  prof: "first-aid" },
+    { id: "ar-7",  tier: "Artisan",    rep: 300, name: "Craftsman's Writ: Wizard Oil",              item: "Wizard Oil",              qty: 3,  prof: "enchanting" },
+    { id: "ar-8",  tier: "Artisan",    rep: 300, name: "Craftsman's Writ: Thorium Shield Spike",    item: "Thorium Shield Spike",    qty: 2,  prof: "blacksmithing" },
+  ];
+
+  // Safe one-line in-game WoW Classic / WoW Forever Lua command that reads supply faction rep + active/completed writs into a copyable box
+  const INGAME_WRIT_MACRO = `/run local rep,fac=0,"";for i=1,GetNumFactions() do local n,_,_,_,_,v=GetFactionInfo(i);if n and (n:find("Commerce Authority") or n:find("Supply and Logistics")) then rep=v;fac=n end end;local a={};for i=1,GetNumQuestLogEntries() do local t,_,_,_,_,_,_,id=GetQuestLogTitle(i);if t and t:find("Writ") then a[#a+1]=t end end;local f=CreateFrame("Frame",nil,UIParent,"BasicFrameTemplateWithInset");f:SetSize(420,115);f:SetPoint("CENTER");f.TitleText:SetText("Copy into Web Tool (Ctrl+C)");local e=CreateFrame("EditBox",nil,f);e:SetMultiLine(true);e:SetFontObject(ChatFontNormal);e:SetSize(390,65);e:SetPoint("CENTER",0,-8);e:SetText("WFWRITS:v1:rep="..rep..":active="..table.concat(a,","));e:HighlightText();e:SetFocus();e:SetScript("OnEscapePressed",function() f:Hide() end)`;
+
+  function getWritsState() {
+    try {
+      return JSON.parse(localStorage.getItem("wowForever.writsState") || '{"rep":0,"done":[],"importedCount":0}');
+    } catch {
+      return { rep: 0, done: [], importedCount: 0 };
+    }
+  }
+  function saveWritsState(st) {
+    localStorage.setItem("wowForever.writsState", JSON.stringify(st));
+  }
+
+  function getStandingInfo(rep) {
+    const r = Math.max(0, Math.min(42000, Number(rep) || 0));
+    if (r >= 42000) return { rank: "Exalted", nextRank: "Maxed", cur: 42000, next: 42000, rem: 0 };
+    if (r >= 21000) return { rank: "Revered", nextRank: "Exalted", cur: r - 21000, next: 21000, rem: 42000 - r };
+    if (r >= 9000)  return { rank: "Honored", nextRank: "Revered", cur: r - 9000,  next: 12000, rem: 21000 - r };
+    if (r >= 3000)  return { rank: "Friendly",nextRank: "Honored", cur: r - 3000,  next: 6000,  rem: 9000 - r };
+    return { rank: "Neutral", nextRank: "Friendly", cur: r, next: 3000, rem: 3000 - r };
+  }
+
+  function getAnyItemPrice(itemName, profHint = "") {
+    const c = getCommodity(itemName);
+    if (c != null) return c;
+    if (profHint) {
+      const r = getRecipe(profHint, itemName);
+      if (r && r.value != null) return r.value;
+      if (r && r.cost != null) return r.cost;
+    }
+    if (liveData && liveData.professions) {
+      for (const pk of Object.keys(liveData.professions)) {
+        const r = liveData.professions[pk].recipes && liveData.professions[pk].recipes[itemName];
+        if (r && r.value != null) return r.value;
+        if (r && r.cost != null) return r.cost;
+      }
+    }
+    return null;
+  }
+
+  function setCrateSub(sub) {
+    activeCrateSub = sub === "writs" ? "writs" : "crates";
+    localStorage.setItem("wowForever.crateSub", activeCrateSub);
+    if (els.subCratesBtn) els.subCratesBtn.classList.toggle("active", activeCrateSub === "crates");
+    if (els.subWritsBtn) els.subWritsBtn.classList.toggle("active", activeCrateSub === "writs");
+    if (els.crToolbarCrates) els.crToolbarCrates.hidden = activeCrateSub !== "crates";
+    if (els.crToolbarWrits) els.crToolbarWrits.hidden = activeCrateSub !== "writs";
+    if (els.panelCratesList) els.panelCratesList.hidden = activeCrateSub !== "crates";
+    if (els.panelWritsList) els.panelWritsList.hidden = activeCrateSub !== "writs";
+    renderCratesAndWrits();
+  }
+
+  function renderCratesAndWrits() {
+    if (!els.cratesList || !els.writsList) return;
+    const facLabel = activeFaction === "alliance" ? "Alliance" : "Horde";
+    const facName = activeFaction === "alliance" ? "Azeroth Commerce Authority" : "Durotar Supply & Logistics";
+    if (els.crEyebrow) els.crEyebrow.textContent = `WoW Forever • ${REALM_LABELS[activeRealm]} ${facLabel} • ${facName}`;
+    if (els.crHubLoc) {
+      els.crHubLoc.textContent = activeFaction === "alliance"
+        ? "Marcy Baker — Azeroth Commerce Authority (Redridge Mtns, 9.7, 71.8)"
+        : "Dokimi — Durotar Supply & Logistics (The Barrens, 42.0, 34.0)";
+    }
+
+    const goalFavor = Math.max(10, parseInt(els.crGoal?.value || "360", 10) || 360);
+    const fTier = els.crTier?.value || "all";
+    const fQual = els.crQuality?.value || "all";
+
+    // Evaluate all Waylaid Crates with live prices
+    const evaluated = WAYLAID_CRATES.map((c) => {
+      const opts = c.bundles.map(([item, qty]) => {
+        const unit = getAnyItemPrice(item);
+        return { item, qty, unit, total: unit != null ? unit * qty : null };
+      }).sort((a, b) => (a.total ?? 1e12) - (b.total ?? 1e12));
+      const best = opts.find((o) => o.total != null) || opts[0];
+      const costPerFavor = best && best.total != null ? Math.round(best.total / c.favor) : null;
+      return { ...c, opts, best, costPerFavor };
+    });
+
+    const filteredCrates = evaluated.filter((c) => {
+      if (fTier !== "all" && c.tier !== fTier) return false;
+      if (fQual !== "all" && c.quality !== fQual) return false;
+      return true;
+    }).sort((a, b) => (a.costPerFavor ?? 1e12) - (b.costPerFavor ?? 1e12));
+
+    // Update Crate KPIs
+    const topCrate = filteredCrates.find((c) => c.costPerFavor != null) || evaluated.find((c) => c.costPerFavor != null);
+    if (topCrate) {
+      els.crKpiBest.textContent = `${fmtGold(topCrate.costPerFavor)} / Favor`;
+      els.crKpiBestSub.textContent = `${topCrate.name.replace("Waylaid Crate: ", "")} (${topCrate.best.qty}× ${topCrate.best.item})`;
+      const cratesNeeded = Math.ceil(goalFavor / topCrate.favor);
+      renderCoins(els.crKpiGoal, cratesNeeded * topCrate.best.total, false);
+      els.crKpiGoalSub.textContent = `${cratesNeeded} crates × ${topCrate.favor} Favor = ${cratesNeeded * topCrate.favor} Favor`;
+    } else {
+      els.crKpiBest.textContent = "—";
+      els.crKpiGoal.textContent = "—";
+    }
+
+    // Update Rep & Writs KPIs
+    const wst = getWritsState();
+    const doneSet = new Set(wst.done || []);
+    const stInfo = getStandingInfo(wst.rep);
+    if (els.wrRepInput && document.activeElement !== els.wrRepInput) els.wrRepInput.value = String(wst.rep || 0);
+    els.crKpiStanding.textContent = stInfo.rank;
+    els.crKpiStandingSub.textContent = stInfo.rem > 0
+      ? `${stInfo.cur.toLocaleString()} / ${stInfo.next.toLocaleString()} (${stInfo.rem.toLocaleString()} to ${stInfo.nextRank})`
+      : "Exalted (42,000 / 42,000)";
+    const totalDoneCount = Math.max(doneSet.size, wst.importedCount || 0);
+    els.crKpiWrits.textContent = `${totalDoneCount} / 150`;
+    els.crKpiWritsSub.textContent = `${Math.max(0, 150 - totalDoneCount)} unique writs remaining`;
+
+    if (els.wrRepPlan) {
+      if (stInfo.rem <= 0) {
+        els.wrRepPlan.innerHTML = "<strong>Standing Complete:</strong> You're Exalted — ready to buy the Pack Kodo (6,000 Merchant's Favor) and all recipes!";
+      } else {
+        const jm = Math.ceil(stInfo.rem / 175);
+        const ex = Math.ceil(stInfo.rem / 225);
+        const ar = Math.ceil(stInfo.rem / 300);
+        els.wrRepPlan.innerHTML = `<strong>To ${stInfo.nextRank} (${stInfo.rem.toLocaleString()} Rep):</strong> ~<strong>${jm} Journeyman</strong> writs, or <strong>${ex} Expert</strong> writs, or <strong>${ar} Artisan</strong> writs.`;
+      }
+    }
+
+    // Render Waylaid Crates list
+    els.cratesList.textContent = "";
+    for (const c of filteredCrates) {
+      const card = document.createElement("div");
+      card.className = "mm-card";
+
+      const top = document.createElement("div");
+      top.className = "mm-top";
+
+      const left = document.createElement("div");
+      left.className = "mm-left";
+      const info = document.createElement("div");
+      const row = document.createElement("div");
+      row.className = "title-row";
+
+      const tierPill = document.createElement("span");
+      tierPill.className = "range-pill";
+      tierPill.textContent = c.tier;
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "step-name";
+      nameEl.textContent = c.name.replace("Waylaid Crate: ", "");
+
+      const qBadge = document.createElement("span");
+      qBadge.className = `src-badge ${c.quality === "green" ? "src-trainer" : "src-vendor"}`;
+      qBadge.textContent = c.quality === "green" ? `Green · ${c.favor} Favor (2×)` : `White · ${c.favor} Favor`;
+
+      const detBtn = document.createElement("button");
+      detBtn.type = "button";
+      detBtn.className = "details-btn";
+      detBtn.textContent = `Options (${c.opts.length}) ▾`;
+      detBtn.addEventListener("click", () => {
+        const nowOpen = card.classList.toggle("is-expanded");
+        detBtn.textContent = nowOpen ? "Hide ▴" : `Options (${c.opts.length}) ▾`;
+      });
+
+      row.append(tierPill, nameEl, qBadge, detBtn);
+      const bestLine = document.createElement("div");
+      bestLine.className = "step-meta";
+      bestLine.textContent = c.best && c.best.total != null
+        ? `Cheapest fill: ${c.best.qty}× ${c.best.item} (${fmtGold(c.best.unit)}/ea)`
+        : `Fill with 1 bundle (e.g. ${c.opts[0].qty}× ${c.opts[0].item})`;
+      info.append(row, bestLine);
+      left.append(info);
+
+      const right = document.createElement("div");
+      right.className = "mm-right";
+      const stack = document.createElement("div");
+      stack.className = "price-stack";
+
+      const r1 = document.createElement("div");
+      r1.className = "price-row";
+      const l1 = document.createElement("span");
+      l1.className = "price-lbl";
+      l1.textContent = "Fill Cost:";
+      const v1 = document.createElement("span");
+      if (c.best && c.best.total != null) renderCoins(v1, c.best.total, false);
+      else v1.textContent = "Check AH";
+      r1.append(l1, v1);
+
+      const r2 = document.createElement("div");
+      r2.className = "price-row is-profit c-ok";
+      const l2 = document.createElement("span");
+      l2.className = "price-lbl";
+      l2.textContent = "Cost / Favor:";
+      const v2 = document.createElement("span");
+      if (c.costPerFavor != null) renderCoins(v2, c.costPerFavor, false);
+      else v2.textContent = "—";
+      r2.append(l2, v2);
+
+      stack.append(r1, r2);
+      right.append(stack);
+      top.append(left, right);
+      card.append(top);
+
+      // Expandable all-bundle options comparison
+      const details = document.createElement("div");
+      details.className = "card-details";
+      const mRow = document.createElement("div");
+      mRow.className = "mats-row";
+      const lbl = document.createElement("span");
+      lbl.className = "mats-lbl";
+      lbl.textContent = "Accepted bundles (pick 1):";
+      mRow.append(lbl);
+      c.opts.forEach((o, i) => {
+        const chip = document.createElement("span");
+        chip.className = "mat-chip" + (i === 0 && o.total != null ? " is-best" : "");
+        const q = document.createElement("span");
+        q.className = "mat-qty";
+        q.textContent = `${o.qty}×`;
+        chip.append(q, document.createTextNode(` ${o.item}`));
+        if (o.total != null) {
+          const p = document.createElement("span");
+          p.className = "mat-price";
+          p.textContent = fmtGold(o.total);
+          chip.append(p);
+        }
+        mRow.append(chip);
+      });
+      details.append(mRow);
+      card.append(details);
+      els.cratesList.appendChild(card);
+    }
+
+    // Render Writs Checklist
+    const wTier = els.wrTierFilter?.value || "all";
+    const wHide = els.wrHideDone?.checked || false;
+    const wRows = WRITS_CATALOG.map((w) => {
+      const unit = getAnyItemPrice(w.item, w.prof);
+      const total = unit != null ? unit * w.qty : null;
+      const per100 = total != null ? Math.round((total / w.rep) * 100) : null;
+      return { ...w, unit, total, per100, isDone: doneSet.has(w.id) };
+    }).filter((w) => {
+      if (wTier !== "all" && w.tier !== wTier) return false;
+      if (wHide && w.isDone) return false;
+      return true;
+    }).sort((a, b) => (a.per100 ?? 1e12) - (b.per100 ?? 1e12));
+
+    els.writsList.textContent = "";
+    for (const w of wRows) {
+      const el = document.createElement("div");
+      el.className = "step" + (w.isDone ? " done" : "");
+      el.addEventListener("click", () => {
+        const cur = getWritsState();
+        const s = new Set(cur.done || []);
+        if (s.has(w.id)) s.delete(w.id);
+        else s.add(w.id);
+        cur.done = [...s];
+        saveWritsState(cur);
+        renderCratesAndWrits();
+      });
+
+      const top = document.createElement("div");
+      top.className = "step-top";
+      const left = document.createElement("div");
+      left.className = "step-left";
+      const chk = document.createElement("div");
+      chk.className = "check";
+      chk.textContent = w.isDone ? "✓" : "";
+
+      const info = document.createElement("div");
+      const row = document.createElement("div");
+      row.className = "title-row";
+      const tPill = document.createElement("span");
+      tPill.className = "range-pill";
+      tPill.textContent = `${w.tier} · +${w.rep} Rep`;
+      const nameEl = document.createElement("span");
+      nameEl.className = "step-name";
+      nameEl.textContent = w.name.replace("Craftsman's Writ: ", "");
+      const qtyEl = document.createElement("span");
+      qtyEl.className = "qty";
+      qtyEl.textContent = `(${w.qty}× ${w.item})`;
+      row.append(tPill, nameEl, qtyEl);
+      info.append(row);
+      left.append(chk, info);
+
+      const right = document.createElement("div");
+      right.className = "step-right";
+      const stack = document.createElement("div");
+      stack.className = "price-stack";
+      const r1 = document.createElement("div");
+      r1.className = "price-row";
+      const l1 = document.createElement("span");
+      l1.className = "price-lbl";
+      l1.textContent = "AH Cost:";
+      const v1 = document.createElement("span");
+      if (w.total != null) renderCoins(v1, w.total, false);
+      else v1.textContent = "Check AH";
+      r1.append(l1, v1);
+
+      const r2 = document.createElement("div");
+      r2.className = "price-row is-profit c-pri";
+      const l2 = document.createElement("span");
+      l2.className = "price-lbl";
+      l2.textContent = "Per 100 Rep:";
+      const v2 = document.createElement("span");
+      if (w.per100 != null) renderCoins(v2, w.per100, false);
+      else v2.textContent = "—";
+      r2.append(l2, v2);
+      stack.append(r1, r2);
+      right.append(stack);
+
+      top.append(left, right);
+      el.append(top);
+      els.writsList.appendChild(el);
+    }
+  }
+
+  // Crates & Writs event listeners
+  if (els.viewCratesBtn) {
+    els.viewCratesBtn.addEventListener("click", () => {
+      history.replaceState(null, "", "#crates");
+      applyView("crates");
+    });
+  }
+  if (els.subCratesBtn) els.subCratesBtn.addEventListener("click", () => setCrateSub("crates"));
+  if (els.subWritsBtn) els.subWritsBtn.addEventListener("click", () => setCrateSub("writs"));
+  [els.crGoal, els.crTier, els.crQuality, els.wrTierFilter, els.wrHideDone].forEach((el) => {
+    if (el) el.addEventListener("change", renderCratesAndWrits);
+    if (el && el.tagName === "INPUT" && el.type === "number") el.addEventListener("input", renderCratesAndWrits);
+  });
+  document.querySelectorAll(".cr-goal-preset").forEach((b) => {
+    b.addEventListener("click", () => {
+      if (els.crGoal) els.crGoal.value = b.dataset.goal;
+      renderCratesAndWrits();
+    });
+  });
+  if (els.wrRepInput) {
+    els.wrRepInput.addEventListener("input", (e) => {
+      const cur = getWritsState();
+      cur.rep = Math.max(0, Math.min(42000, parseInt(e.target.value, 10) || 0));
+      saveWritsState(cur);
+      renderCratesAndWrits();
+    });
+  }
+  document.querySelectorAll(".wr-rep-preset").forEach((b) => {
+    b.addEventListener("click", () => {
+      const cur = getWritsState();
+      cur.rep = parseInt(b.dataset.rep, 10) || 0;
+      saveWritsState(cur);
+      if (els.wrRepInput) els.wrRepInput.value = String(cur.rep);
+      renderCratesAndWrits();
+    });
+  });
+  if (els.wrCopyMacro) {
+    els.wrCopyMacro.addEventListener("click", () => {
+      navigator.clipboard?.writeText(INGAME_WRIT_MACRO).then(() => {
+        const orig = els.wrCopyMacro.textContent;
+        els.wrCopyMacro.textContent = "Copied /run Command!";
+        setTimeout(() => { els.wrCopyMacro.textContent = orig; }, 1600);
+      }).catch(() => {});
+    });
+  }
+  if (els.wrImportBtn) {
+    els.wrImportBtn.addEventListener("click", () => {
+      const raw = (els.wrImportInput?.value || "").trim();
+      if (!raw) {
+        if (els.wrImportStatus) els.wrImportStatus.textContent = "Paste your WFWRITS:... string or writ list first.";
+        return;
+      }
+      const cur = getWritsState();
+      const doneSet = new Set(cur.done || []);
+      let matched = 0;
+
+      // Parse WFWRITS:v1:rep=...:done=...:count=...
+      const repM = raw.match(/rep=(\d+)/i);
+      if (repM) cur.rep = Math.max(0, Math.min(42000, parseInt(repM[1], 10)));
+      const cntM = raw.match(/count=(\d+)/i);
+      if (cntM) cur.importedCount = Math.max(cur.importedCount || 0, parseInt(cntM[1], 10));
+
+      // Match any catalog writ names/items mentioned in pasted text (works with WFWRITS, /writs addon output, or manual lists)
+      const lower = raw.toLowerCase();
+      for (const w of WRITS_CATALOG) {
+        if (lower.includes(w.item.toLowerCase()) || lower.includes(w.id.toLowerCase())) {
+          if (!doneSet.has(w.id)) matched++;
+          doneSet.add(w.id);
+        }
+      }
+      cur.done = [...doneSet];
+      saveWritsState(cur);
+      if (els.wrRepInput) els.wrRepInput.value = String(cur.rep);
+      if (els.wrImportStatus) {
+        els.wrImportStatus.textContent = `Imported! Standing set to ${getStandingInfo(cur.rep).rank} (${cur.rep.toLocaleString()} Rep)${matched ? ` · ${matched} writ(s) checked off.` : "."}`;
+      }
+      renderCratesAndWrits();
+    });
+  }
+  if (els.wrClearBtn) {
+    els.wrClearBtn.addEventListener("click", () => {
+      saveWritsState({ rep: 0, done: [], importedCount: 0 });
+      if (els.wrImportInput) els.wrImportInput.value = "";
+      if (els.wrImportStatus) els.wrImportStatus.textContent = "Cleared saved Writs progress.";
+      renderCratesAndWrits();
+    });
   }
 
   els.viewLevelingBtn.addEventListener("click", () => {
@@ -2022,8 +2590,10 @@
   renderAll = function () {
     origRenderAll();
     if (activeView === "money") renderMoneyMakers();
+    if (activeView === "crates") renderCratesAndWrits();
   };
 
+  setCrateSub(activeCrateSub);
   applyView(activeView);
   loadRealmData(activeRealm, activeFaction);
 })();

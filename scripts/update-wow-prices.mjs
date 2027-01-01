@@ -132,14 +132,23 @@ const TRACKED_COMMODITIES = new Set([
   "Arthas' Tears", "Sungrass", "Blindweed", "Ghost Mushroom", "Gromsblood",
   "Golden Sansam", "Dreamfoil", "Mountain Silversage", "Plaguebloom", "Icecap",
   "Black Lotus", "Death Lotus",
-  // Ores & Minerals
+  // Ores, Stones & Bars
   "Copper Ore", "Tin Ore", "Silver Ore", "Iron Ore", "Gold Ore", "Mithril Ore",
   "Truesilver Ore", "Thorium Ore", "Dark Iron Ore", "Heavy Thorium Ore",
-  "Copper Bar", "Tin Bar", "Iron Bar", "Mithril Bar", "Thorium Bar",
+  "Copper Bar", "Tin Bar", "Bronze Bar", "Silver Bar", "Iron Bar", "Gold Bar",
+  "Mithril Bar", "Truesilver Bar", "Thorium Bar",
   "Heavy Thorium Bar", "Arcanite Bar", "Pyrite", "Bauxite", "Pitchblende",
+  "Rough Stone", "Coarse Stone", "Heavy Stone", "Solid Stone", "Dense Stone",
+  // Cloths & Bolts (Waylaid Crates)
+  "Linen Cloth", "Wool Cloth", "Silk Cloth", "Mageweave Cloth", "Runecloth",
+  "Bolt of Linen Cloth", "Bolt of Woolen Cloth", "Bolt of Silk Cloth",
+  "Bolt of Mageweave", "Bolt of Runecloth",
   // Leather (Skinning)
   "Light Leather", "Medium Leather", "Heavy Leather", "Thick Leather",
   "Rugged Leather", "Devilsaur Leather", "Fel Leather", "Fel Hide",
+  // Crafted Crate Items
+  "Light Armor Kit", "Medium Armor Kit", "Heavy Armor Kit", "Thick Armor Kit", "Rugged Armor Kit",
+  "Handful of Copper Bolts", "Iron Strut", "Thorium Widget",
   // Fish
   "Oily Blackmouth", "Firefin Snapper", "Stonescale Eel", "Deviate Fish",
   "Raw Glossy Mightfish", "Large Raw Mightfish", "Raw Winter Squid",
