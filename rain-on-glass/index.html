@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Rain on Glass</title>
+<meta name="description" content="Design water droplets with a baked inverted scene, preview them running down a window, and export TGA sprite sheets for games.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#15171c;color:#e8eaf0;font:13px/1.45 system-ui,sans-serif}
+main{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:100vh}
+aside{padding:14px;background:#1d2027;overflow-y:auto;max-height:100vh}
+aside>a{color:#9aa3b5;text-decoration:none}
+section{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;max-height:100vh;overflow-y:auto}
+h1{font-size:15px;margin:0 0 4px}
+h2{font-size:13px;margin:6px 0 0}
+p{margin:0;color:#9aa3b5;max-width:75ch}
+fieldset{border:1px solid #333844;border-radius:8px;margin:10px 0 0;padding:8px 10px;min-width:0}
+legend{color:#9aa3b5;font-weight:600;padding:0 4px}
+fieldset label{display:grid;grid-template-columns:112px minmax(0,1fr) 40px;align-items:center;gap:6px;margin:5px 0}
+label>select,label>input[type=number]{grid-column:2/4;width:100%}
+input,select,button{font:inherit;color:inherit;background:#2a2e38;border:1px solid #404654;border-radius:5px;padding:4px 6px}
+input[type=range]{padding:0;border:0;background:none;width:100%;min-width:0;accent-color:#6b93ff}
+output{text-align:right;color:#9aa3b5;font-variant-numeric:tabular-nums}
+button,.pick{cursor:pointer;padding:6px 12px}
+.pick{position:relative;background:#2a2e38;border:1px solid #404654;border-radius:5px}
+button.primary{background:#3b6cf0;border-color:#3b6cf0;font-weight:600}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible,.pick:focus-within{outline:2px solid #8fb0ff;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.check{display:flex;gap:5px;align-items:center;white-space:nowrap}
+.check select{width:auto}
+.hide{position:absolute;width:1px;height:1px;opacity:0;padding:0;border:0}
+#view{display:block;width:100%;height:min(58vh,620px);border-radius:10px;background:#20242b}
+#view.drop{outline:2px dashed #8fb0ff}
+#status{min-height:1.45em}
+#sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+figure .frame{border-radius:8px;overflow:hidden;padding:6px}
+figure canvas{display:block;max-width:100%;height:auto;margin:auto}
+figcaption{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#9aa3b5}
+figcaption b{color:#e8eaf0;font-weight:600;display:block;overflow-wrap:anywhere}
+.bg-dark .frame{background:#161a20}
+.bg-mid .frame{background:#68706a}
+.bg-light .frame{background:#d6dce2}
+@media(max-width:760px){
+ main{grid-template-columns:minmax(0,1fr)}
+ aside,section{max-height:none;overflow:visible}
+ aside{order:2}
+ section{padding:12px}
+ #view{height:52vh}
+ input[type=range]{height:28px}
+ button,.pick,select{min-height:38px}
+}
+</style>
+</head>
+<body>
+<main>
+<aside>
+<a href="../">← web-fragments</a>
+<h1>Rain on Glass</h1>
+<form id="controls">
+<fieldset><legend>Drop shape</legend>
+<label>Smallest, px <input name="sizeMin" type="range"><output></output></label>
+<label>Largest, px <input name="sizeMax" type="range"><output></output></label>
+<label>Roundness <input name="roundness" type="range"><output></output></label>
+<label>Irregularity <input name="irregularity" type="range"><output></output></label>
+</fieldset>
+<fieldset><legend>Light</legend>
+<label>Scene <select name="tone"><option value="day">Day</option><option value="overcast">Overcast</option><option value="night">Night</option></select></label>
+<label>Refraction <input name="refraction" type="range"><output></output></label>
+<label>Internal blur <input name="blur" type="range"><output></output></label>
+<label>Opacity <input name="body" type="range"><output></output></label>
+<label>Rim darkness <input name="rim" type="range"><output></output></label>
+<label>Highlight <input name="highlight" type="range"><output></output></label>
+<label>Light from <input name="highlightAngle" type="range" aria-label="Light direction in degrees, clockwise from the top"><output></output></label>
+</fieldset>
+<fieldset><legend>Weather</legend>
+<label>Rain amount <input name="rain" type="range"><output></output></label>
+<label>Fog amount <input name="fog" type="range"><output></output></label>
+<label>Seed <input name="seed" type="number"></label>
+<div class="row"><button type="button" id="reseed">New seed</button></div>
+</fieldset>
+</form>
+<fieldset><legend>Settings</legend>
+<div class="row">
+<button type="button" id="save">Save JSON</button>
+<label class="pick check" style="margin:0">Load JSON<input class="hide" id="load" type="file" accept=".json,application/json"></label>
+<button type="button" id="reset">Reset</button>
+</div>
+</fieldset>
+</aside>
+<section>
+<canvas id="view" role="img" aria-label="Preview of rain drops landing on and running down a window"></canvas>
+<div class="row">
+<button type="button" id="play">Pause</button>
+<label class="pick">Background image<input class="hide" id="image" type="file" accept="image/*"></label>
+<button type="button" id="noImage" hidden>Remove image</button>
+<label class="check"><input type="checkbox" id="panel" checked> Sample panel</label>
+<label class="check"><input type="checkbox" id="falling" checked> Falling rain</label>
+</div>
+<p>The preview draws only the exported sprites. A background image can also be dropped on the preview. It stays in this browser and is not uploaded.</p>
+<div class="row">
+<button type="button" class="primary" id="zip" disabled>Download all (ZIP)</button>
+<label class="check">Show sheets on <select id="bg"><option value="bg-dark">dark</option><option value="bg-mid">mid</option><option value="bg-light">light</option></select></label>
+<span id="status" role="status">Drawing sprites</span>
+</div>
+<div id="sheets" class="bg-dark"></div>
+<h2>How the drops are made</h2>
+<p>A game overlay can draw pictures but cannot bend the image behind them. Each drop therefore carries its own soft scene, upside down and squeezed at the edge as in a real drop. Outline, rim, highlight and scene all come from one height field. Colours are close to neutral so that a game can tint them. The files are 32-bit TGA with straight alpha.</p>
+</section>
+</main>
+<script type="module">
+import { RANGES, DEFAULTS, LAYOUT, cleanSettings, makeRng, sampleScene, encodeTga, buildExport, makeZip, settingsJson } from "./rain-core.js";
+
+const $ = (id) => document.getElementById(id);
+const form = $("controls"), view = $("view"), ctx = view.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let settings = { ...DEFAULTS };
+let sheets = null;          // latest generated pixels
+const sprites = {};         // the same pixels as canvases, by file name
+let picture = null;         // the user's background image
+let playing = !calm.matches;
+
+/* ---------- controls ---------- */
+
+for (const [key, [min, max, step]] of Object.entries(RANGES)) Object.assign(form.elements[key], { min, max, step });
+
+/** Shows the current settings in the controls. */
+function showSettings() {
+  for (const key of Object.keys(DEFAULTS)) {
+    const field = form.elements[key];
+    field.value = settings[key];
+    if (field.type === "range") field.nextElementSibling.value = settings[key] + (key === "highlightAngle" ? "°" : "");
+  }
+}
+
+/** Settings that change the preview only, not the pictures. */
+const LIVE = new Set(["sizeMin", "sizeMax", "rain"]);
+
+/** Takes new settings, then redraws what they affect. */
+function apply(next, changed) {
+  settings = cleanSettings(next);
+  showSettings();
+  if (!sheets || !LIVE.has(changed)) generate();
+  seedScene();
+}
+
+form.addEventListener("input", (event) => {
+  const key = event.target.name;
+  if (key === "seed" && event.target.value === "") return;
+  const next = { ...settings, [key]: event.target.value };
+  if (key === "sizeMin") next.sizeMax = Math.max(next.sizeMax, Number(next.sizeMin));
+  if (key === "sizeMax") next.sizeMin = Math.min(next.sizeMin, Number(next.sizeMax));
+  apply(next, key);
+});
+form.addEventListener("submit", (event) => event.preventDefault());
+$("reseed").onclick = () => apply({ ...settings, seed: Math.floor(Math.random() * 1000000) });
+$("reset").onclick = () => apply(DEFAULTS);
+$("save").onclick = () => download("settings.json", new TextEncoder().encode(settingsJson(settings)));
+$("load").onchange = async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    const read = JSON.parse(await file.text());
+    if (!read || typeof read !== "object") throw new Error("not an object");
+    apply(read.settings || read);
+  } catch {
+    $("status").textContent = "That file is not a settings file.";
+  }
+};
+
+/** Saves bytes as a file. */
+function download(name, bytes) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([bytes]));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
+/* ---------- sprite generation ---------- */
+
+const worker = new Worker("./rain-worker.js", { type: "module" });
+let wanted = 0, busy = false;
+
+/** Asks the worker for new sheets; while it is busy only the newest request is kept. */
+function generate() {
+  wanted++;
+  $("zip").disabled = true;
+  $("status").textContent = "Drawing sprites";
+  if (!busy) send();
+}
+
+/** Sends the current settings to the worker. */
+function send() {
+  busy = true;
+  worker.postMessage({ id: wanted, settings });
+}
+
+worker.onmessage = ({ data }) => {
+  busy = false;
+  if (data.id !== wanted) send();
+  sheets = data.sheets;
+  for (const [name, sheet] of Object.entries(sheets)) {
+    const canvas = (sprites[name] ||= document.createElement("canvas"));
+    canvas.width = sheet.width;
+    canvas.height = sheet.height;
+    canvas.getContext("2d").putImageData(new ImageData(sheet.data, sheet.width, sheet.height), 0, 0);
+  }
+  if (!$("sheets").childElementCount) listSheets();
+  if (data.id === wanted) {
+    $("zip").disabled = false;
+    $("status").textContent = "";
+  }
+  if (!playing) draw();
+};
+worker.onerror = () => { $("status").textContent = "The sprites could not be drawn. This page needs a current browser and a web server."; };
+
+/** Builds the list of sheets with a download button for each. */
+function listSheets() {
+  for (const [name, canvas] of Object.entries(sprites)) {
+    const info = LAYOUT[name], figure = document.createElement("figure");
+    const frame = document.createElement("div");
+    frame.className = "frame";
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", info.use);
+    frame.append(canvas);
+    const caption = document.createElement("figcaption"), text = document.createElement("span"), title = document.createElement("b");
+    title.textContent = name;
+    text.append(title, `${info.width} x ${info.height}, ${info.columns} x ${info.rows} grid`);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "TGA";
+    button.setAttribute("aria-label", `Download ${name}`);
+    button.onclick = () => download(name, encodeTga(sheets[name]));
+    caption.append(text, button);
+    figure.append(frame, caption);
+    $("sheets").append(figure);
+  }
+}
+$("zip").onclick = () => download("rain-on-glass.zip", makeZip(buildExport(settings, sheets)));
+$("bg").onchange = () => { $("sheets").className = $("bg").value; };
+
+/* ---------- background ---------- */
+
+/** Draws the scene that the drops were baked with, so both show the same landscape. */
+const backdrop = document.createElement("canvas");
+function paintBackdrop() {
+  const w = (backdrop.width = 192), h = (backdrop.height = 108), c = backdrop.getContext("2d");
+  const image = c.createImageData(w, h), colour = [0, 0, 0];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    sampleScene((x / w - 0.5) * 2.1, (y / h - 0.5) * 1.9, settings.tone, 0.05, colour);
+    image.data.set([colour[0] * 0.8, colour[1] * 0.8, colour[2] * 0.8, 255], (y * w + x) * 4);
+  }
+  c.putImageData(image, 0, 0);
+}
+
+/** Uses an image file as the background. It is only read into this page. */
+async function usePicture(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  try {
+    picture = await createImageBitmap(file);
+    $("noImage").hidden = false;
+    $("status").textContent = "";
+  } catch {
+    $("status").textContent = "That image could not be read.";
+  }
+  if (!playing) draw();
+}
+$("image").onchange = (event) => { usePicture(event.target.files[0]); event.target.value = ""; };
+$("noImage").onclick = () => { picture = null; $("noImage").hidden = true; $("image").focus(); if (!playing) draw(); };
+view.addEventListener("dragover", (event) => { event.preventDefault(); view.classList.add("drop"); });
+view.addEventListener("dragleave", () => view.classList.remove("drop"));
+view.addEventListener("drop", (event) => { event.preventDefault(); view.classList.remove("drop"); usePicture(event.dataTransfer.files[0]); });
+
+/* ---------- simulation ---------- */
+
+let width = 0, height = 0, ratio = 1, rng = makeRng(1);
+let beads = [], sliders = [], trails = [], streaks = [], splashes = [], debtBead = 0, debtSplash = 0;
+const between = (lo, hi) => lo + (hi - lo) * rng();
+
+/** Where the sample panel is, or null when it is off. */
+function panelBox() {
+  if (!$("panel").checked) return null;
+  const w = Math.min(250, width * 0.6);
+  return { x: width - w - 20, y: height - 112, w, h: 88 };
+}
+
+/** Adds a resting bead. Small ones are far more common. age lets a scene start already wet. */
+function addBead(age = 0, x = rng() * width, y = rng() * height, size = 0) {
+  const t = Math.pow(rng(), 2.6);
+  const px = size || settings.sizeMin + (settings.sizeMax * 0.75 - settings.sizeMin) * t;
+  beads.push({ x, y, size: Math.max(3, px), cell: Math.min(31, Math.floor(t * 20 + rng() * 12)), age, life: between(7, 20) });
+}
+
+/** Adds a heavy drop that sticks until its timer runs out. */
+function addSlider(y = between(-0.05, 0.5) * height) {
+  const size = settings.sizeMax * between(0.85, 1.25);
+  sliders.push({ x: rng() * width, y, size, cell: Math.floor(rng() * 8), wait: between(0.3, 5), left: 0, speed: 0, top: 0, age: 0, drift: 0, trail: null });
+}
+
+/** How many heavy drops the current rain amount supports. */
+const sliderCount = () => Math.round((settings.rain / 100) * (2 + (width * height) / 60000));
+
+/** Starts the scene again from the seed, already wet. */
+function seedScene() {
+  paintBackdrop();
+  rng = makeRng(settings.seed + 77);
+  beads = []; sliders = []; trails = []; streaks = []; splashes = [];
+  const count = (settings.rain / 100) * (width * height) / 1500;
+  for (let i = 0; i < count; i++) addBead(between(0.2, 6));
+  for (let i = 0; i < sliderCount(); i++) addSlider();
+  for (let i = 0; i < 70; i++) streaks.push({ x: rng(), y: rng(), cell: Math.floor(rng() * 8), depth: between(0.35, 1) });
+  // Run a few seconds so that trails are already there, also when motion is off.
+  for (let i = 0; i < 240; i++) step(1 / 30);
+  draw();
+}
+
+/** Moves one heavy drop: wait, then slide in short uneven bursts, taking in the beads it meets. */
+function moveSlider(d, dt) {
+  d.age += dt;
+  if (d.left <= 0) {
+    d.speed = 0;
+    d.wait -= dt;
+    if (d.wait > 0) return;
+    d.left = between(18, 130);
+    d.top = between(50, 250);
+    d.drift = between(-0.1, 0.1);
+  }
+  // Speeds up at once, slows before it sticks, and stumbles on the way.
+  const target = d.top * Math.min(1, 0.15 + d.left / 30) * between(0.55, 1.25);
+  d.speed += (target - d.speed) * Math.min(1, dt * 9);
+  const move = Math.min(d.left, d.speed * dt);
+  d.y += move;
+  d.x += move * d.drift;
+  d.left -= move;
+  if (d.left <= 0.01) { d.left = 0; d.wait = rng() < 0.35 ? between(0.05, 0.3) : between(0.5, 3.5); }
+
+  // The trail picture is uncovered from the top as the drop moves down.
+  const scale = Math.min(0.9, (d.size / 64) * 1.1);
+  if (!d.trail || d.trail.shown + move / scale > 250 || Math.abs(d.trail.x - d.x) > d.size * 0.16) {
+    d.trail = { x: d.x, y: d.y, from: Math.floor(rng() * 90), shown: 0, cell: Math.floor(rng() * 4), scale, age: 0, life: between(5, 10) };
+    trails.push(d.trail);
+  }
+  d.trail.shown = Math.min(256 - d.trail.from, d.trail.shown + move / scale);
+
+  const reach = d.size * 0.42;
+  for (const b of beads) {
+    if (Math.abs(b.x - d.x) < reach + b.size * 0.25 && Math.abs(b.y - d.y) < reach + b.size * 0.25) {
+      b.life = 0;
+      d.size = Math.min(settings.sizeMax * 1.5, Math.cbrt(d.size ** 3 + (b.size ** 3) * 0.5));
+    }
+  }
+}
+
+/** Advances everything by dt seconds. */
+function step(dt) {
+  const rain = settings.rain / 100;
+  for (debtBead += dt * rain * (width * height) / 16000; debtBead > 1; debtBead--) addBead();
+  while (sliders.length < sliderCount()) addSlider(between(-0.1, 0.35) * height);
+  for (const b of beads) b.age += dt;
+  for (const d of sliders) moveSlider(d, dt);
+  for (const t of trails) t.age += dt;
+  for (const s of streaks) {
+    s.y += dt * (1.5 + s.depth * 1.6);
+    if (s.y > 1.3) { s.y = -0.4 - rng() * 0.3; s.x = rng(); }
+  }
+  const box = panelBox();
+  if (box) for (debtSplash += dt * rain * 9; debtSplash > 1; debtSplash--) {
+    splashes.push({ x: box.x + rng() * box.w, y: box.y, age: 0, size: between(26, 46) });
+  }
+  for (const s of splashes) s.age += dt;
+  beads = beads.filter((b) => b.age < b.life);
+  sliders = sliders.filter((d) => d.y < height + d.size);
+  trails = trails.filter((t) => t.age < t.life);
+  splashes = splashes.filter((s) => s.age < 0.4);
+}
+
+/** Draws one cell of a sheet centred on x, y, with the cell at the given size. */
+function sprite(name, cell, x, y, w, h, alpha) {
+  const info = LAYOUT[name];
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(sprites[name], (cell % info.columns) * info.cellWidth, Math.floor(cell / info.columns) * info.cellHeight,
+    info.cellWidth, info.cellHeight, x - w / 2, y - h / 2, w, h);
+}
+
+/** Draws the window: background, falling rain, fog, panel, trails, beads, heavy drops, splashes. */
+function draw() {
+  if (!sheets || !width) return;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  const source = picture || backdrop, fit = Math.max(width / source.width, height / source.height);
+  ctx.drawImage(source, (width - source.width * fit) / 2, (height - source.height * fit) / 2, source.width * fit, source.height * fit);
+
+  if ($("falling").checked) {
+    const count = Math.round(streaks.length * settings.rain / 100);
+    for (let i = 0; i < count; i++) {
+      const s = streaks[i], long = 90 + s.depth * 150;
+      sprite("rain_streaks.tga", s.cell, s.x * width, s.y * height, 8 + s.depth * 10, long, 0.25 + s.depth * 0.4);
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.drawImage(sprites["rain_fog.tga"], 0, 0, width, height);
+
+  const box = panelBox();
+  if (box) {
+    ctx.fillStyle = "#14181fe0";
+    ctx.strokeStyle = "#8a7a4f";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.strokeRect(box.x, box.y, box.w, box.h);
+    ctx.fillStyle = "#d9c68c";
+    ctx.font = "600 13px system-ui, sans-serif";
+    ctx.fillText("Sample panel", box.x + 12, box.y + 24);
+    ctx.fillStyle = "#3f7d46"; ctx.fillRect(box.x + 12, box.y + 38, box.w * 0.78, 12);
+    ctx.fillStyle = "#3b62a8"; ctx.fillRect(box.x + 12, box.y + 56, box.w * 0.6, 12);
+  }
+  for (const t of trails) {
+    if (t.shown < 1) continue;
+    const info = LAYOUT["rain_trails.tga"];
+    ctx.globalAlpha = 0.9 * Math.min(1, (t.life - t.age) / 3);
+    ctx.drawImage(sprites["rain_trails.tga"], t.cell * info.cellWidth, t.from, info.cellWidth, t.shown,
+      t.x - 32 * t.scale, t.y, 64 * t.scale, t.shown * t.scale);
+  }
+  for (const b of beads) {
+    const land = Math.min(1, b.age / 0.1), cell = (b.size * 64) / 52;
+    const size = cell * (0.7 + 0.3 * land);
+    sprite(b.size > 20 ? "rain_beads.tga" : "rain_beads_small.tga", b.cell, b.x, b.y, size, size, land * Math.min(1, (b.life - b.age) / 4));
+  }
+  for (const d of sliders) {
+    const cell = (d.size * 128) / 112, stretch = 1 + Math.min(0.12, d.speed / 1800);
+    sprite("rain_sliders.tga", d.cell, d.x, d.y, cell / Math.sqrt(stretch), cell * stretch, Math.min(1, d.age * 4));
+  }
+  const splash = LAYOUT["rain_splash.tga"];
+  for (const s of splashes) {
+    const frame = Math.min(7, Math.floor(s.age * splash.framesPerSecond));
+    sprite("rain_splash.tga", frame, s.x, s.y - s.size * (splash.baseline / 64 - 0.5), s.size, s.size, 0.9);
+  }
+  ctx.globalAlpha = 1;
+}
+
+let last = 0;
+/** Animation loop; stops itself when paused. */
+function tick(now) {
+  if (!playing) return;
+  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  last = now;
+  step(dt);
+  draw();
+  requestAnimationFrame(tick);
+}
+
+/** Starts or pauses the animation. */
+function setPlaying(on) {
+  const start = on && !playing;
+  playing = on;
+  $("play").textContent = on ? "Pause" : "Play";
+  if (start) { last = performance.now(); requestAnimationFrame(tick); }
+}
+$("play").onclick = () => setPlaying(!playing);
+calm.addEventListener("change", () => setPlaying(!calm.matches));
+for (const id of ["panel", "falling"]) $(id).onchange = () => { if (!playing) draw(); };
+
+new ResizeObserver(() => {
+  const w = view.clientWidth, h = view.clientHeight, r = Math.min(2, devicePixelRatio || 1);
+  if (!w || (w === width && h === height && r === ratio)) return;
+  width = w; height = h; ratio = r;
+  view.width = Math.round(w * r);
+  view.height = Math.round(h * r);
+  seedScene();
+}).observe(view);
+
+$("play").textContent = playing ? "Pause" : "Play";
+showSettings();
+generate();
+if (playing) requestAnimationFrame(tick);
+</script>
+</body>
+</html>
